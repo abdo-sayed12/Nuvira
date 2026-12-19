@@ -49,6 +49,14 @@ Nuvira is not just a chatbot; it's a **Ready-to-Launch Startup**:
 - **Dynamic Markup Commission:** An intelligent algorithm automatically reads the base medical service price, adds the platform's commission (`APP_COMMISSION`), and displays the final transparent price to the patient.
 - **Investor Pitch Simulation:** A specialized interactive window built for investors and judges. Clicking "Book" triggers a breakdown of the "Capital Cycle" and profit distribution (Platform % vs. Provider %), proving the immediate readiness of the commercial model.
 
+--------------
+
+<img width="958" height="475" alt="image" src="https://github.com/user-attachments/assets/71bc3cf8-ed21-4f9e-a693-b1c4bad6dda8" />  <img width="959" height="475" alt="image" src="https://github.com/user-attachments/assets/ac8cdffc-9e28-41f7-8ea2-da0bc52fcf54" />  <img width="959" height="472" alt="image" src="https://github.com/user-attachments/assets/5a9a2721-f2de-4463-a1e8-faf9b6c7dd1e" />  <img width="959" height="475" alt="image" src="https://github.com/user-attachments/assets/907119a6-60ee-4c11-8f8b-56817979fdaa" />  
+
+
+
+
+
 ## 🚀 Getting Started
 
 ### 1. Environment Variables
