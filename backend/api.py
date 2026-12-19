@@ -20,7 +20,7 @@ from backend.retriever import metadata_aware_retrieve, rerank_evidence
 from backend.generator import generate_clinical_answer, greeting_response
 from backend.safety import detect_risk_level
 from backend.auth_middleware import get_current_user, get_verified_user, UserIdentity
-from backend.config import AI_MAX_CONCURRENT_REQUESTS, AI_MAX_QUERY_CHARS, AI_PROVIDER_TIMEOUT_SECONDS, AI_QUEUE_TIMEOUT_SECONDS, SUPABASE_ANON_KEY, SUPABASE_URL
+from backend.config import AI_MAX_CONCURRENT_REQUESTS, AI_MAX_QUERY_CHARS, AI_PROVIDER_TIMEOUT_SECONDS, AI_QUEUE_TIMEOUT_SECONDS, LLM_MODEL_NAME, SUPABASE_ANON_KEY, SUPABASE_URL
 from backend.rate_limit import enforce, route_scope, client_ip, account_dimension, enforce_daily_quota
 
 def required_env(key: str) -> str:
@@ -312,7 +312,7 @@ async def generate_tts(request: TTSRequest, user: UserIdentity = Depends(get_ver
                 f"{text}"
             )
             response = await groq_client.chat.completions.create(
-                model="llama-3.3-70b-versatile",
+                model=LLM_MODEL_NAME,
                 messages=[{"role": "user", "content": prompt}],
                 temperature=0.0,
                 max_tokens=1024,

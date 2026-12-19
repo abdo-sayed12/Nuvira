@@ -87,6 +87,17 @@ function AppContent() {
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
 
+  useEffect(() => {
+    const titles: Record<Page, string> = {
+      home: "Nuvira AI — Evidence-Grounded Medical AI Assistant | المساعد الطبي الذكي",
+      chat: "Nuvira AI — Clinical Chat Assistant",
+      sources: "Nuvira AI — Trusted Medical Sources",
+      safety: "Nuvira AI — Clinical Safety & Boundaries",
+      services: "Nuvira AI — Certified Medical Services",
+    };
+    document.title = titles[page] || titles.home;
+  }, [page]);
+
   const copy = chromeCopy[lang] || chromeCopy.en;
   const isRtl = lang === "ar";
 
