@@ -6,15 +6,15 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://codexteam-nuvira.hf.space/api/:path*"
+      "destination": "https://nuvira-api-codex-team2.vercel.app/api/:path*"
     },
     {
       "source": "/health/:path*",
-      "destination": "https://codexteam-nuvira.hf.space/health/:path*"
+      "destination": "https://nuvira-api-codex-team2.vercel.app/health/:path*"
     },
     {
       "source": "/health",
-      "destination": "https://codexteam-nuvira.hf.space/health"
+      "destination": "https://nuvira-api-codex-team2.vercel.app/health"
     },
     {
       "source": "/((?!assets/|.*\\..*).*)",

@@ -1,2 +1,25 @@
+[project]
+name = "nuvira-api"
+version = "1.0.0"
+requires-python = ">=3.12,<3.14"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn>=0.32.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.6.0",
+    "python-dotenv>=1.0.1",
+    "PyJWT>=2.10.0",
+    "cryptography>=44.0.0",
+    "groq>=0.18.0",
+    "httpx>=0.28.0",
+    "python-multipart>=0.0.18",
+    "faiss-cpu>=1.9.0",
+    "numpy>=2.0.0",
+    "rank-bm25>=0.2.2",
+    "edge-tts>=7.0.0",
+    "pypdf>=5.0.0",
+    "langdetect>=1.0.9",
+]
+
 [tool.vercel]
 entrypoint = "backend.api:app"
