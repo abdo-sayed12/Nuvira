@@ -1,0 +1,2 @@
+# Keep RAG index & manifest byte-identical across Windows and Linux for SHA-256 verification
+data/processed/my_rag/* -text

@@ -9,7 +9,6 @@
 .venv-1
 venv
 node_modules
-frontend
 nuvira_mobile
 tests
 scripts
