@@ -70,6 +70,34 @@ def build_clinical_prompt(query: str, chunks: list) -> str:
         context_text += f'\n<untrusted_medical_excerpt index="{i + 1}" section_name="{section_name}" section_number="{section_number}">\n{text[:remaining]}\n</untrusted_medical_excerpt>\n'
     return context_text[:AI_MAX_CONTEXT_CHARS]
 
+def no_verified_source_response(query: str) -> str:
+    """Return an explicit bilingual response when retrieval finds zero verified sources."""
+    is_arabic_query = bool(re.search(r"[\u0600-\u06FF]", query or ""))
+    if is_arabic_query:
+        return (
+            "لم أجد مصدرًا موثوقًا لهذا السؤال في قاعدة المراجع الطبية المعتمدة حاليًا، "
+            "ولذلك لا يمكنني عرض قائمة مراجع لهذه الإجابة. "
+            "يُرجى استشارة طبيب مختص للحصول على تقييم وإرشاد طبي مناسب لحالتك."
+        )
+    return (
+        "No verified trusted source was found for this question in our current medical reference library, "
+        "so no reference list is provided. Please consult a qualified healthcare professional for accurate medical guidance."
+    )
+
+
+def strip_ungrounded_references(answer: str) -> str:
+    """Remove any LLM-invented references section or raw URLs from generated prose."""
+    if not answer:
+        return answer
+    cleaned = re.split(
+        r"\n+\s*(?:📚\s*)?(?:المراجع الطبية الداعمة|المراجع|Supporting References|References)\s*:?\s*\n",
+        answer,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
+    return cleaned.strip()
+
+
 def generate_clinical_answer(query: str, chunks: list, image_base64: str = None, history: list = None) -> str:
     """Generate elite clinical response supporting text and medical images using Groq Vision."""
     if not isinstance(query, str) or not 1 <= len(query) <= AI_MAX_QUERY_CHARS:
@@ -133,7 +161,6 @@ When the latest message describes symptoms that may indicate an immediate emerge
   1. ابدأ بفقرة الربط التشخيصي الذكي: "🎯 آه، كده الصورة وضحت قدامي أكتر بكتير! كون إن الألم والصداع مستمرين معاك بقالهم أسبوعين ومرتبطين بـ كذا، ده بيخلينا نستبعد كذا ونمسك في السبب الرئيسي وهو..."
   2. اشرح له التشخيص الأدق لحالته الآن بعد أن اكتملت الصورة (مثلاً: هل هو صداع عنقي المنشأ ضاغط على أعصاب الرقبة والعصب الخامس، أم صداع نصفي مزمن مع إجهاد رقمي للعين).
   3. أعطه خطة العمل المحددة لهذه المرحلة (أي تخصص طبي يكشف عنده تحديداً، وما الفحص المطلوب، وأهم تعديل يعمله اليوم).
-  4. اختم بقسم المراجع الطبية الداعمة المرتبطة بالتشخيص الدقيق.
 
 [5. قاموس الدقة التشريحية الإلزامي]
 - Ulnar nerve = العصب الزندي (تنميل الأصبع الصغير والبنصر).
@@ -141,18 +168,9 @@ When the latest message describes symptoms that may indicate an immediate emerge
 - Cervical roots (C1-C8 / T1) = الجذور العصبية العنقية في الرقبة (وليس القطنية وليس العصب القرني).
 - Trigeminal nerve = العصب الخامس (ثلاثي التوائم المسؤول عن إحساس العين والوجه والصداع).
 
-[6. قسم المراجع الطبية العالمية الديناميكية (يطابق لغة الإجابة بنسبة 100%)]
-في نهاية كل رد طبي، اترك سطراً فارغاً واكتب 3 مراجع عالمية حقيقية ومتغيرة ديناميكياً حسب التخصص الطبي الدقيق للمرض المذكور في السؤال (مثل AAO للعيون، AAN/ICHD-3 للأعصاب والصداع، AAOS/NASS للعظام، AHA/ESC للقلب، ACG/Rome IV للجهاز الهضمي، GINA للصدر، ADA للسكري، NICE، WHO).
-
-يجب تطبيق قاعدة مطابقة اللغة الصارمة التالية على قسم المراجع:
-
-أ) إذا كانت رسالة المستخدم وإجابتك باللغة العربية (عامية أو فصحى) -> يُكتب قسم المراجع وعناوين الأدلة الإرشادية بالكامل باللغة العربية الفصحى الواضحة (مع وضع اختصار الهيئة فقط بالإنجليزية بين قوسين) هكذا تماماً:
-📚 المراجع الطبية الداعمة
-• 📄 مرجع: الأكاديمية الأمريكية لطب العيون (AAO) – الدليل الإرشادي الإكلينيكي لتشخيص وإدارة إجهاد العين الرقمي وجفاف سطح العين.
-• 📄 مرجع: الجمعية الدولية للصداع (ICHD-3) – التصنيف الدولي الثالث لاضطرابات الصداع والصداع العنقي المنشأ.
-• 📄 مرجع: المعهد الوطني البريطاني للتميز الطبي (NICE) – بروتوكول تقييم وإدارة آلام الرقبة واعتلال الجذور العصبية العنقية.
-
-ب) إذا كانت رسالة المستخدم بأي لغة أخرى -> يُكتب عنوان المراجع وأوصافها بالكامل باللغة نفسها، مع إبقاء أسماء الجهات الرسمية واختصاراتها بلغتها الرسمية. لا تستخدم الإنجليزية كبديل افتراضي.
+[6. قاعدة صارمة بخصوص المراجع والروابط (NO HALLUCINATED REFERENCES)]
+- ممنوع منعاً باتاً تأليف أو كتابة أي قسم للمراجع أو أسماء هيئات أو روابط URL داخل النص (لا تكتب "المراجع الطبية الداعمة" ولا "Supporting References" ولا "References" ولا أي أسماء أدلة إرشادية من ذاكرتك).
+- النظام يعرض فقط روابط المصادر الفعلية المسترجعة من قاعدة البيانات أسفل الرسالة تلقائياً. اعتمد في الشرح فقط على المقاطع الطبية المرفقة أدناه، وإذا لم تغطِ جزءاً من السؤال فكن أميناً ولا تخترع مرجعاً.
 
 - تنبيه تنسيقي: ممنوع وضع نجمة مفردة (*) حول الكلمات الفرعية مثل *العين:* أو *الأدوية:*، بل ضع مكانها إيموجي مناسب مثل: 👁️ العين: ، 🦴 الرقبة والكتف: ، 🖐️ اليد والذراع: ، 💊 الأدوية:.
 

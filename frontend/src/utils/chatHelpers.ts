@@ -2,12 +2,8 @@
    CHAT HELPERS
    ----------------------------------------------------------------
    Pure, side-effect-free utilities shared across the chat feature:
-   RTL/Arabic detection, translation dictionaries, message-language
-   detection, and evidence-source URL formatting.
-
-   Nothing in this file touches the DOM, Web Speech API, or React
-   state — that logic lives in `hooks/useSpeech.ts` and
-   `hooks/useChat.ts` respectively.
+   RTL/Arabic detection, translation dictionaries, and message-language
+   detection.
    ================================================================ */
 
 /* ----------------------------------------------------------------
@@ -39,96 +35,11 @@ export const detectMessageLanguage = (
     return "ar-SA";
   }
 
-  if (/[\u4E00-\u9FFF]/.test(text)) {
-    return "zh-CN";
-  }
-
-  if (/[\u3040-\u30ff]/.test(text)) {
-    return "ja-JP";
-  }
-
-  if (/[\uAC00-\uD7AF]/.test(text)) {
-    return "ko-KR";
-  }
-
-  if (/[\u0400-\u04FF]/.test(text)) {
-    return "ru-RU";
-  }
-
-  const lower = text.toLowerCase();
-
-  if (/\b(le|la|les|un|une|et|est|vous|nous|que|pour|c'est|des)\b/.test(lower)) {
-    return "fr-FR";
-  }
-
-  if (/\b(der|die|das|und|ist|ein|eine|nicht|sie|ich|wir)\b/.test(lower)) {
-    return "de-DE";
-  }
-
-  if (/\b(el|la|los|las|un|una|y|es|por|para|con)\b/.test(lower)) {
-    return "es-ES";
-  }
-
-  if (/\b(il|la|i|le|un|una|e|è|per|con|sono|che)\b/.test(lower)) {
-    return "it-IT";
-  }
-
-  if (/\b(bir|ve|bu|da|de|için|ile|olarak|bu gün)\b/.test(lower)) {
-    return "tr-TR";
-  }
-
-  const map: Record<string, string> = {
-    ar: "ar-SA",
-    en: "en-US",
-    fr: "fr-FR",
-    de: "de-DE",
-    es: "es-ES",
-    it: "it-IT",
-    ru: "ru-RU",
-    zh: "zh-CN",
-    ja: "ja-JP",
-    ko: "ko-KR",
-    tr: "tr-TR",
-  };
-
-  return map[currentAppLang] || "en-US";
+  return currentAppLang === "ar" ? "ar-SA" : "en-US";
 };
 
 /* ----------------------------------------------------------------
-   EVIDENCE SOURCE URL FORMATTING
-   ---------------------------------------------------------------- */
-
-export const formatSourceUrl = (searchQuery: string, index: number) => {
-  if (!searchQuery) return "#";
-
-  const cleanQuery = searchQuery.split(" ").slice(0, 4).join(" ");
-  const encodedQuery = encodeURIComponent(cleanQuery);
-  const isAr = /[\u0600-\u06FF]/.test(searchQuery);
-
-  if (isAr) {
-    const arSites = [
-      `https://www.who.int/ar/home/search?indexCatalogue=genericsearchindex1&searchQuery=${encodedQuery}`,
-      `https://www.mayoclinic.org/ar/search/search-results?q=${encodedQuery}`,
-      `https://altibbi.com/search?q=${encodedQuery}`,
-      `https://www.webteb.com/search?q=${encodedQuery}`,
-    ];
-
-    return arSites[index % arSites.length];
-  }
-
-  const enSites = [
-    `https://www.who.int/home/search?indexCatalogue=genericsearchindex1&searchQuery=${encodedQuery}`,
-    `https://www.mayoclinic.org/search/search-results?q=${encodedQuery}`,
-    `https://vsearch.nlm.nih.gov/vivisimo/cgi-bin/query-meta?query=${encodedQuery}`,
-    `https://my.clevelandclinic.org/search?q=${encodedQuery}`,
-    `https://www.nhs.uk/search/results?q=${encodedQuery}`,
-  ];
-
-  return enSites[index % enSites.length];
-};
-
-/* ----------------------------------------------------------------
-   UI TRANSLATIONS
+   UI TRANSLATIONS (Arabic & English)
    ---------------------------------------------------------------- */
 
 export const translations: Record<string, any> = {

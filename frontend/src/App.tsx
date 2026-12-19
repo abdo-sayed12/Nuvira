@@ -11,6 +11,24 @@ import { AuroraBackground } from "./components/AuroraBackground";
 import { BrandMark } from "./components/BrandMark";
 import { AuthProvider, useAuth } from "./auth";
 import { AuthPage } from "./auth/pages/AuthPage";
+import { authPaths, navigate, pathToAuthMode } from "./auth/pages/AuthRoutes";
+import type { AuthMode } from "./auth/types/auth.types";
+
+function routeFromPath(pathname: string): { page: Page; authMode: AuthMode | null } {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  if (authPaths.has(normalized)) {
+    return { page: "chat", authMode: pathToAuthMode(normalized) };
+  }
+  if (normalized === "/chat") return { page: "chat", authMode: null };
+  if (normalized === "/sources") return { page: "sources", authMode: null };
+  if (normalized === "/safety") return { page: "safety", authMode: null };
+  if (normalized === "/services") return { page: "services", authMode: null };
+  return { page: "home", authMode: null };
+}
+
+function pageToPath(page: Page): string {
+  return page === "home" ? "/" : `/${page}`;
+}
 
 const chromeCopy: Record<string, Record<string, string>> = {
   ar: {
@@ -70,9 +88,20 @@ export default function App() {
 function AppContent() {
   const { user, isLoading: loading } = useAuth();
   const mfaRequired = false;
-  const [page, setPage] = useState<Page>("home");
+  const [route, setRoute] = useState<{ page: Page; authMode: AuthMode | null }>(() =>
+    routeFromPath(window.location.pathname)
+  );
+  const page = route.page;
+  const authMode = route.authMode;
+  const setPage = (nextPage: Page) => navigate(pageToPath(nextPage));
   const [initialPrompt, setInitialPrompt] = useState<string>();
   const reduceMotion = useReducedMotion();
+
+  useEffect(() => {
+    const syncRoute = () => setRoute(routeFromPath(window.location.pathname));
+    window.addEventListener("popstate", syncRoute);
+    return () => window.removeEventListener("popstate", syncRoute);
+  }, []);
 
   const [lang, setLang] = useState<string>(() => localStorage.getItem("nuvira_lang") || "en");
 
@@ -341,10 +370,12 @@ function AppContent() {
                     </span>
                     <p className="text-sm font-semibold text-slate-400">{copy.loadingSession}</p>
                   </div>
+                ) : authMode === "reset" || authMode === "verify" ? (
+                  <AuthPage mode={authMode} embedded lang={lang} />
                 ) : user && !mfaRequired ? (
                   <ChatPage initialPrompt={initialPrompt} onPromptConsumed={() => setInitialPrompt(undefined)} />
                 ) : (
-                  <AuthPage path="/login" embedded lang={lang} />
+                  <AuthPage mode={authMode ?? "login"} embedded lang={lang} />
                 ))}
 
               {page === "sources" && <SourcesPage />}

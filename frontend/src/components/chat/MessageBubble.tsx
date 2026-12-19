@@ -16,7 +16,7 @@ import { EmergencyCard } from "../EmergencyCard";
 import type { useChat } from "../../hooks/useChat";
 import type { useSpeech } from "../../hooks/useSpeech";
 import type { ChatMessage } from "../../types/api";
-import { formatSourceUrl, isArabic } from "../../utils/chatHelpers";
+import { isArabic } from "../../utils/chatHelpers";
 
 import { useState, useEffect } from "react";
 
@@ -31,10 +31,18 @@ import { useState, useEffect } from "react";
    text originates from the assistant.
    ================================================================ */
 
-const renderFormattedMessage = (text: string) => {
-  if (!text) return null;
+const stripPlainTextReferences = (text: string): string => {
+  if (!text) return "";
+  return text
+    .split(/\n+\s*(?:📚\s*)?(?:المراجع الطبية الداعمة|المراجع|Supporting References|References)\s*:?\s*\n/i)[0]
+    .trim();
+};
 
-  const lines = text.split("\n");
+const renderFormattedMessage = (text: string) => {
+  const cleanText = stripPlainTextReferences(text);
+  if (!cleanText) return null;
+
+  const lines = cleanText.split("\n");
 
   const parseBold = (str: string) => {
     const parts = str.split(/(\*\*.*?\*\*)/g);
@@ -297,30 +305,65 @@ export function MessageBubble({
 
         {/* SOURCES */}
 
-        {message.reply && message.reply.sources.length > 0 && (
-          <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-extrabold text-teal-600 dark:text-teal-400 uppercase tracking-wider">
-              {messageIsArabic ? "المصادر الموثقة:" : "Verified sources:"}
-            </span>
+        {message.role === "assistant" && index > 0 && message.reply && message.reply.risk_level !== "urgent" && (() => {
+          const validSources = (message.reply.sources || []).filter(
+            (s) => typeof s.url === "string" && s.url.startsWith("https://")
+          );
+          if (validSources.length === 0) {
+            return (
+              <div className="mt-5 pt-4 border-t border-slate-100/15 dark:border-slate-800 text-xs text-slate-400">
+                {messageIsArabic
+                  ? "لم نجد مصدرًا موثوقًا لهذا السؤال"
+                  : "No verified source was found for this question"}
+              </div>
+            );
+          }
 
-            {message.reply.sources.map((s, idx) => (
-              <a
-                key={s.source_id}
-                href={formatSourceUrl(s.title || s.topic || "health", idx)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-teal-50/80 dark:bg-slate-800 border border-teal-200/60 dark:border-slate-700 px-3.5 py-1 text-xs font-semibold text-teal-800 dark:text-teal-300 hover:bg-teal-600 hover:text-white dark:hover:bg-teal-600 dark:hover:text-white transition shadow-2xs"
-                title={s.title}
-              >
-                <span className="w-4 h-4 rounded-full bg-teal-200 dark:bg-teal-900 text-teal-900 dark:text-teal-100 flex items-center justify-center text-[10px] font-bold">
-                  {idx + 1}
-                </span>
-                <span className="max-w-[160px] truncate">{s.title}</span>
-                <ExternalLink size={12} className="opacity-70" />
-              </a>
-            ))}
-          </div>
-        )}
+          return (
+            <div className="mt-5 pt-4 border-t border-slate-100/15 dark:border-slate-800 space-y-2.5">
+              <span className="block text-[11px] font-extrabold text-teal-400 uppercase tracking-wider">
+                {messageIsArabic ? "المصادر" : "Sources"}
+              </span>
+
+              <div className="flex flex-col gap-2">
+                {validSources.map((s, idx) => {
+                  let domain = s.url;
+                  try {
+                    domain = new URL(s.url).hostname;
+                  } catch {
+                    domain = s.url;
+                  }
+                  return (
+                    <a
+                      key={`${s.url}-${idx}`}
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group/src flex items-start gap-2.5 rounded-2xl bg-slate-900/70 border border-teal-500/20 px-3.5 py-2.5 text-xs text-slate-200 hover:bg-teal-950/60 hover:border-teal-400/50 transition"
+                      title={s.url}
+                    >
+                      <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center text-[10px] font-bold">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-teal-200 group-hover/src:text-white line-clamp-1">
+                          {s.title}
+                        </div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400" dir="ltr">
+                          <span className="font-medium text-slate-300">{s.publisher}</span>
+                          <span>·</span>
+                          <span className="truncate text-teal-400/90">{s.url}</span>
+                          <span className="text-slate-500">({domain})</span>
+                        </div>
+                      </div>
+                      <ExternalLink size={14} className="mt-1 shrink-0 text-teal-400 opacity-75 group-hover/src:opacity-100" />
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {message.role === "user" && !editingMessageId && (

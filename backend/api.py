@@ -17,8 +17,14 @@ import uvicorn
 import io
 
 from backend.retriever import metadata_aware_retrieve, rerank_evidence
-from backend.generator import generate_clinical_answer, greeting_response
+from backend.generator import (
+    generate_clinical_answer,
+    greeting_response,
+    no_verified_source_response,
+    strip_ungrounded_references,
+)
 from backend.safety import detect_risk_level
+from backend.sources_catalog import resolve_source_metadata, verify_sources
 from backend.auth_middleware import get_current_user, get_verified_user, UserIdentity
 from backend.config import AI_MAX_CONCURRENT_REQUESTS, AI_MAX_QUERY_CHARS, AI_PROVIDER_TIMEOUT_SECONDS, AI_QUEUE_TIMEOUT_SECONDS, LLM_MODEL_NAME, SUPABASE_ANON_KEY, SUPABASE_URL
 from backend.rate_limit import enforce, route_scope, client_ip, account_dimension, enforce_daily_quota
@@ -229,25 +235,13 @@ class QueryRequest(BaseModel):
     file_base64: str | None = None
 
 class SourceItem(BaseModel):
-    """Evidence item returned with a chat answer.
+    """Verified evidence reference returned with a clinical answer."""
 
-    The first block matches the frontend contract; the section_* fields are
-    kept for backward compatibility with older clients.
-    """
-
-    source_id: str = ""
-    title: str = ""
-    organization: str = ""
-    url: str = ""
-    topic: str = ""
-    language: str = "en"
-    source_type: str = "document"
-    publication_date: Optional[str] = None
-    relevance: Optional[float] = None
-    status: Literal["manifested", "indexed"] = "indexed"
-    section_name: str = ""
-    section_number: str = ""
-    text: str = ""
+    model_config = ConfigDict(extra="forbid")
+    title: str
+    publisher: str
+    url: str = Field(pattern=r"^https://.+")
+    retrieved_at: str
 
 class QueryResponse(BaseModel):
     answer: str
@@ -467,49 +461,52 @@ async def chat_endpoint(
             if greeting is not None:
                 answer = greeting
                 top_chunks = []
+                verified_source_dicts = []
             else:
+                from datetime import datetime, timezone
                 from backend.generator import translate_to_english_medical_query
                 english_query = await asyncio.to_thread(translate_to_english_medical_query, search_query_context)
 
                 retrieved_chunks = await asyncio.wait_for(
-                    asyncio.to_thread(metadata_aware_retrieve, english_query, 3, user.user_id),
+                    asyncio.to_thread(metadata_aware_retrieve, english_query, 5, user.user_id),
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
                 )
                 top_chunks = await asyncio.wait_for(
-                    asyncio.to_thread(rerank_evidence, english_query, retrieved_chunks, 3),
+                    asyncio.to_thread(rerank_evidence, english_query, retrieved_chunks, 5),
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
                 )
-                answer = await asyncio.wait_for(
-                    asyncio.to_thread(generate_clinical_answer, final_message, top_chunks, final_file_base64, clean_history),
-                    timeout=AI_PROVIDER_TIMEOUT_SECONDS,
+
+                retrieved_at = datetime.now(timezone.utc).isoformat()
+                candidate_sources = []
+                allowed_urls: set[str] = set()
+                for chunk in top_chunks:
+                    meta = chunk.get("metadata", {}) or {}
+                    resolved = resolve_source_metadata(meta)
+                    if resolved:
+                        allowed_urls.add(resolved["url"])
+                        candidate_sources.append({**resolved, "retrieved_at": retrieved_at})
+
+                verified_source_dicts = verify_sources(
+                    candidate_sources,
+                    allowed_urls=allowed_urls,
+                    max_items=5,
+                    retrieved_at=retrieved_at,
                 )
+
+                if not top_chunks or not verified_source_dicts:
+                    answer = no_verified_source_response(final_message)
+                    verified_source_dicts = []
+                else:
+                    raw_answer = await asyncio.wait_for(
+                        asyncio.to_thread(generate_clinical_answer, final_message, top_chunks, final_file_base64, clean_history),
+                        timeout=AI_PROVIDER_TIMEOUT_SECONDS,
+                    )
+                    answer = strip_ungrounded_references(raw_answer)
         finally:
             if acquired:
                 ai_slots.release()
         
-        sources = []
-        for idx, chunk in enumerate(top_chunks):
-            meta = chunk.get("metadata", {}) or {}
-            source_file = os.path.basename(str(meta.get("source") or ""))
-            page = meta.get("page")
-            page_label = f"Page {page + 1}" if isinstance(page, int) else ""
-            section_name = str(meta.get("section_name") or page_label or source_file or "Medical evidence")
-            relevance = meta.get("relevance")
-            sources.append(SourceItem(
-                source_id=str(meta.get("source_id") or f"src-{idx}"),
-                title=str(meta.get("title") or section_name),
-                organization=str(meta.get("organization") or ""),
-                url=str(meta.get("url") or ""),
-                topic=str(meta.get("topic") or (os.path.splitext(source_file)[0] if source_file else "medical_evidence")),
-                language=str(meta.get("language") or "en"),
-                source_type=str(meta.get("source_type") or "document"),
-                publication_date=meta.get("publication_date"),
-                relevance=float(relevance) if isinstance(relevance, (int, float)) else None,
-                status="indexed",
-                section_name=section_name,
-                section_number=str(meta.get("section_number") or ""),
-                text=str(chunk.get("text", ""))[:1200],
-            ))
+        sources = [SourceItem(**src) for src in verified_source_dicts]
 
         # Include risk_level and conversation_id in response
         response_risk_level = safety_result["risk_level"] if "safety_result" in locals() else "normal"
