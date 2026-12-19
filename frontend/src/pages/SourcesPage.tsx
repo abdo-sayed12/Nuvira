@@ -1,5 +1,6 @@
 import { ExternalLink, Globe, ArrowRight } from "lucide-react";
 import { useState, useEffect } from "react";
+import { motion } from "framer-motion";
 
 const translations: Record<string, any> = {
   en: {
@@ -89,17 +90,22 @@ export function SourcesPage() {
     <main className="relative w-full min-h-[calc(100vh-64px)] bg-[#020617] flex flex-col font-sans py-12 overflow-hidden">
       
       {/* Title Section */}
-      <div className="relative z-20 text-center px-4 mb-10 flex-shrink-0">
-        <span className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-teal-500/10 text-teal-400 text-xs font-bold uppercase tracking-wider mb-4 border border-teal-500/20 backdrop-blur-md shadow-[0_0_20px_rgba(45,212,191,0.1)]">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+        className="relative z-20 mb-10 flex-shrink-0 px-4 text-center"
+      >
+        <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-teal-500/20 bg-teal-500/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-teal-400 shadow-[0_0_20px_rgba(45,212,191,0.1)] backdrop-blur-md">
           <Globe size={14} /> {t.badge}
         </span>
-        <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white mb-4">
+        <h1 className="mb-4 bg-gradient-to-r from-white via-teal-100 to-cyan-200 bg-clip-text text-4xl font-black tracking-tight text-transparent sm:text-5xl lg:text-6xl">
           {t.title}
         </h1>
-        <p className="text-base sm:text-lg leading-relaxed text-slate-400 max-w-2xl mx-auto">
+        <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-400 sm:text-lg">
           {t.subtitle}
         </p>
-      </div>
+      </motion.div>
 
       {/* Marquee Rows Container */}
       <div className="relative z-10 flex flex-col gap-4 sm:gap-6 pause-on-hover flex-grow justify-center py-4">

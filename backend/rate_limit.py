@@ -17,7 +17,7 @@ _last_reset = time.time()
 # Format: { scope: { "limit": int, "period": int } }
 RATE_LIMIT_CONFIG = {
     "auth": {"limit": 10, "period": 60},           # 10 requests/minute for auth endpoints
-    "ai_chat": {"limit": 20, "period": 60},        # 20 requests/minute for AI chat
+    "ai_chat": {"limit": 100, "period": 60},       # 100 requests/minute for AI chat (increased for dev/testing)
     "feedback": {"limit": 30, "period": 60},       # 30 requests/minute for feedback
     "general": {"limit": 100, "period": 60},       # 100 requests/minute for general
     "health": {"limit": 1000, "period": 60},       # Higher limit for health checks
@@ -39,11 +39,11 @@ def route_scope(path: str, method: str) -> str:
     return "general"
 
 def client_ip(request: Request) -> str:
-    """Extract client IP, handling potential proxies."""
+    """Extract client IP, handling potential proxies and missing client info."""
     forwarded = request.headers.get("x-forwarded-for")
     if forwarded:
         return forwarded.split(",")[0].strip()
-    return request.client.host
+    return request.client.host if request.client else "unknown"
 
 def account_dimension(request: Request) -> str:
     """

@@ -223,6 +223,7 @@ export function MessageBubble({
   } = chat;
 
   const { speakingId, toggleSpeech } = speech;
+  const messageIsArabic = isArabic(message.body);
 
   return (
     <div
@@ -232,16 +233,17 @@ export function MessageBubble({
         }`}
     >
       <div
-        dir={isArabic(message.body) ? "rtl" : "ltr"}
+        dir={messageIsArabic ? "rtl" : "ltr"}
+        style={{ overflowWrap: "anywhere" }}
         className={
           message.role === "user"
-            ? "select-none relative rounded-3xl rounded-br-sm rtl:rounded-br-3xl rtl:rounded-bl-sm bg-gradient-to-r from-teal-600 to-emerald-600 px-6 py-4 text-sm leading-relaxed text-white font-medium shadow-md shadow-teal-900/10 space-y-2 cursor-default"
-            : "w-[98%] rounded-3xl rounded-bl-sm rtl:rounded-bl-3xl rtl:rounded-br-sm border border-emerald-500/20 bg-gradient-to-br from-[#0a101c]/80 via-[#0a101c]/60 to-[#0a101c]/80 backdrop-blur-2xl shadow-[0_0_30px_rgba(16,185,129,0.08)] px-7 py-6 text-sm leading-relaxed text-slate-100 relative overflow-hidden before:absolute before:inset-0 before:-z-10 before:bg-gradient-to-r before:from-emerald-500/5 before:via-cyan-500/5 before:to-violet-500/5 before:animate-pulse"
+            ? `relative rounded-3xl rounded-br-sm rtl:rounded-br-3xl rtl:rounded-bl-sm bg-gradient-to-br from-teal-600 to-emerald-600 px-6 py-4 text-sm leading-relaxed text-white font-medium shadow-md shadow-teal-900/10 space-y-2 ${messageIsArabic ? "text-right" : "text-left"}`
+            : `w-[98%] rounded-3xl rounded-bl-sm rtl:rounded-bl-3xl rtl:rounded-br-sm border border-emerald-500/20 bg-gradient-to-br from-[#0a101c]/80 via-[#0a101c]/60 to-[#0a101c]/80 backdrop-blur-2xl shadow-[0_0_30px_rgba(16,185,129,0.08)] px-7 py-6 text-sm leading-relaxed text-slate-100 relative overflow-hidden before:absolute before:inset-0 before:-z-10 before:bg-gradient-to-r before:from-emerald-500/5 before:via-cyan-500/5 before:to-violet-500/5 before:animate-pulse ${messageIsArabic ? "text-right" : "text-left"}`
         }
       >
         {message.reply && message.reply.risk_level === "urgent" && (
           <div className="mb-4">
-            <EmergencyCard arabic={isArabic(message.body)} />
+            <EmergencyCard arabic={messageIsArabic} />
           </div>
         )}
 
@@ -298,7 +300,7 @@ export function MessageBubble({
         {message.reply && message.reply.sources.length > 0 && (
           <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-extrabold text-teal-600 dark:text-teal-400 uppercase tracking-wider">
-              Verified Sources:
+              {messageIsArabic ? "المصادر الموثقة:" : "Verified sources:"}
             </span>
 
             {message.reply.sources.map((s, idx) => (
@@ -386,7 +388,7 @@ export function MessageBubble({
           <button
             onClick={() => void copy(message.id, message.body)}
             className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition"
-            title="Copy"
+            title={messageIsArabic ? "نسخ" : "Copy"}
           >
             {copied === message.id ? (
               <Check size={15} className="text-emerald-600" />
@@ -403,7 +405,7 @@ export function MessageBubble({
                 ? "text-red-500 bg-red-50 dark:bg-red-900/20"
                 : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400"
               }`}
-            title={speakingId === message.id ? "Stop Reading" : "Read aloud"}
+            title={speakingId === message.id ? (messageIsArabic ? "إيقاف القراءة" : "Stop reading") : (messageIsArabic ? "قراءة بصوت عالٍ" : "Read aloud")}
           >
             {speakingId === message.id ? (
               <Square size={15} fill="currentColor" />
@@ -423,7 +425,7 @@ export function MessageBubble({
               }
             }}
             className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition"
-            title="Retry"
+            title={messageIsArabic ? "إعادة المحاولة" : "Retry"}
           >
             <RotateCcw size={15} />
           </button>
@@ -438,7 +440,7 @@ export function MessageBubble({
                 ? "text-teal-600 bg-teal-50 dark:bg-teal-900/30"
                 : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400"
               }`}
-            title="Helpful"
+            title={messageIsArabic ? "مفيد" : "Helpful"}
           >
             <ThumbsUp
               size={15}
@@ -454,7 +456,7 @@ export function MessageBubble({
                 ? "text-red-600 bg-red-50 dark:bg-red-900/30"
                 : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-red-600 dark:hover:text-red-400"
               }`}
-            title="Not helpful"
+            title={messageIsArabic ? "غير مفيد" : "Not helpful"}
           >
             <ThumbsDown
               size={15}

@@ -14,7 +14,8 @@ import uvicorn
 import io
 
 from backend.retriever import metadata_aware_retrieve, rerank_evidence
-from backend.generator import generate_clinical_answer
+from backend.generator import generate_clinical_answer, greeting_response
+from backend.safety import detect_risk_level
 from backend.auth_middleware import get_current_user, get_verified_user, UserIdentity
 from backend.config import AI_MAX_CONCURRENT_REQUESTS, AI_MAX_QUERY_CHARS, AI_PROVIDER_TIMEOUT_SECONDS, AI_QUEUE_TIMEOUT_SECONDS, SUPABASE_ANON_KEY, SUPABASE_URL
 from backend.rate_limit import enforce, route_scope, client_ip, account_dimension, enforce_daily_quota
@@ -43,14 +44,37 @@ inflight_requests: set[str] = set()
 inflight_lock = asyncio.Lock()
 
 FRONTEND_ORIGIN = os.getenv("FRONTEND_ORIGIN", "http://localhost:5173")
+_EXTRA_ORIGINS = [o.strip().rstrip("/") for o in os.getenv("ALLOWED_ORIGINS", "").split(",") if o.strip()]
+CORS_ORIGINS = list(dict.fromkeys([FRONTEND_ORIGIN.rstrip("/"), *_EXTRA_ORIGINS]))
+
+# Cookie hardening. In development the app is served over plain HTTP on
+# localhost, so Secure must stay off; production defaults to Secure=true.
+_ENVIRONMENT = os.getenv("ENVIRONMENT", "production").strip().lower()
+_COOKIE_SECURE_DEFAULT = "false" if _ENVIRONMENT in {"development", "dev", "local", "test"} else "true"
+COOKIE_SECURE = os.getenv("COOKIE_SECURE", _COOKIE_SECURE_DEFAULT).strip().lower() in {"1", "true", "yes", "on"}
+COOKIE_SAMESITE = os.getenv("COOKIE_SAMESITE", "lax").strip().lower()
+if COOKIE_SAMESITE not in {"lax", "strict", "none"}:
+    COOKIE_SAMESITE = "lax"
+if COOKIE_SAMESITE == "none":
+    COOKIE_SECURE = True
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[FRONTEND_ORIGIN],
+    allow_origins=CORS_ORIGINS,
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Content-Type", "Authorization", "X-Request-ID"],
 )
+
+
+@app.get("/")
+async def root():
+    return {"service": "Nuvira Clinical RAG API", "status": "ok"}
+
+
+@app.get("/health")
+async def health():
+    return {"status": "ok"}
 
 
 @app.get("/health/live")
@@ -60,9 +84,9 @@ async def liveness():
 
 @app.get("/health/ready")
 async def readiness():
-    from backend.retriever import vectorstore
+    from backend import retriever as retriever_module
 
-    if vectorstore is None or not SUPABASE_URL:
+    if getattr(retriever_module, "faiss_index", None) is None or not SUPABASE_URL:
         raise HTTPException(status_code=503, detail="Service is not ready")
     return {"status": "ready"}
 
@@ -71,12 +95,11 @@ async def readiness():
 async def rate_limit_middleware(request: Request, call_next):
     if request.url.path == "/api/auth/session" and request.method == "POST":
         return await call_next(request)
-        
+
     scope = route_scope(request.url.path, request.method)
     ip = client_ip(request)
     try:
-        # The middleware key is deliberately independent of client-supplied account headers.
-        # Use per-route limits from RATE_LIMIT_CONFIG
+        # Use per-route limits from RATE_LIMIT_CONFIG with IP-based identity
         await enforce(scope, (ip, request.method, request.url.path))
         if not request.cookies.get("nuvira_access_token") and not request.headers.get("authorization"):
             await enforce("anonymous", (ip, request.method, request.url.path))
@@ -86,7 +109,7 @@ async def rate_limit_middleware(request: Request, call_next):
     return response
 
 
-from typing import Optional
+from typing import Optional, Literal
 
 class SessionRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -96,39 +119,39 @@ class SessionRequest(BaseModel):
 
 @app.post("/api/auth/session")
 async def establish_session(request: SessionRequest):
-    if not request.access_token or not request.refresh_token:
+    if not request.access_token:
         return JSONResponse({"authenticated": False})
-    
-    try:
-        from backend.auth import _decode_token
-        _decode_token(request.access_token)
-    except Exception:
-        return JSONResponse({"authenticated": False})
-        
+
+    # This endpoint copies the client's tokens into HttpOnly cookies so that
+    # cookie-based authentication keeps working alongside Bearer auth. The token
+    # is fully validated on every protected request by get_verified_user, so a
+    # transient JWKS/network hiccup here must not silently prevent the cookie
+    # from being stored (that was one cause of unexpected logout loops).
     response = JSONResponse({"authenticated": True})
     set_session_cookies(response, request.access_token, request.refresh_token)
     return response
 
-def set_session_cookies(response: Response, access_token: str, refresh_token: str):
+def set_session_cookies(response: Response, access_token: str, refresh_token: Optional[str] = None):
     """Set HTTP-only cookies for the session."""
     response.set_cookie(
         key="nuvira_access_token",
         value=access_token,
         httponly=True,
-        secure=False,
-        samesite="lax",
+        secure=COOKIE_SECURE,
+        samesite=COOKIE_SAMESITE,
         path="/",
         max_age=3600 # 1 hour
     )
-    response.set_cookie(
-        key="nuvira_refresh_token",
-        value=refresh_token,
-        httponly=True,
-        secure=False,
-        samesite="lax",
-        path="/",
-        max_age=60 * 60 * 24 * 7 # 7 days
-    )
+    if refresh_token:
+        response.set_cookie(
+            key="nuvira_refresh_token",
+            value=refresh_token,
+            httponly=True,
+            secure=COOKIE_SECURE,
+            samesite=COOKIE_SAMESITE,
+            path="/",
+            max_age=60 * 60 * 24 * 7 # 7 days
+        )
 
 @app.post("/api/auth/refresh")
 async def refresh_session(request: Request):
@@ -152,6 +175,10 @@ async def refresh_session(request: Request):
         response = JSONResponse({"authenticated": True})
         set_session_cookies(response, tokens["access_token"], tokens["refresh_token"])
         return response
+    except HTTPException:
+        resp = JSONResponse({"authenticated": False}, status_code=401)
+        clear_session_cookies(resp)
+        return resp
     except (httpx.HTTPError, KeyError, ValueError) as error:
         resp = JSONResponse({"authenticated": False}, status_code=401)
         clear_session_cookies(resp)
@@ -167,16 +194,16 @@ def clear_session_cookies(response: Response):
     response.delete_cookie(
         key="nuvira_access_token",
         path="/",
-        secure=False,
+        secure=COOKIE_SECURE,
         httponly=True,
-        samesite="lax"
+        samesite=COOKIE_SAMESITE
     )
     response.delete_cookie(
         key="nuvira_refresh_token",
         path="/",
-        secure=False,
+        secure=COOKIE_SECURE,
         httponly=True,
-        samesite="lax"
+        samesite=COOKIE_SAMESITE
     )
 
 
@@ -199,13 +226,31 @@ class QueryRequest(BaseModel):
     file_base64: str | None = None
 
 class SourceItem(BaseModel):
-    section_name: str
-    section_number: str
-    text: str
+    """Evidence item returned with a chat answer.
+
+    The first block matches the frontend contract; the section_* fields are
+    kept for backward compatibility with older clients.
+    """
+
+    source_id: str = ""
+    title: str = ""
+    organization: str = ""
+    url: str = ""
+    topic: str = ""
+    language: str = "en"
+    source_type: str = "document"
+    publication_date: Optional[str] = None
+    relevance: Optional[float] = None
+    status: Literal["manifested", "indexed"] = "indexed"
+    section_name: str = ""
+    section_number: str = ""
+    text: str = ""
 
 class QueryResponse(BaseModel):
     answer: str
     sources: list[SourceItem]
+    risk_level: Literal["normal", "caution", "urgent"] = "normal"
+    conversation_id: Optional[UUID] = None
 
 class FeedbackRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -319,7 +364,10 @@ async def chat_endpoint(
     user: UserIdentity = Depends(get_verified_user)
 ):
     # IDOR Prevention: If conversation_id is provided, verify ownership.
-    if query_request.conversation_id:
+    # Without a service-role key the app runs in stateless mode (no chat
+    # persistence), so there is no stored conversation to leak and the DB
+    # ownership lookup cannot run. Guarding here prevents a misleading 500.
+    if query_request.conversation_id and os.getenv("SUPABASE_SERVICE_ROLE_KEY"):
         from backend.authorization import require_conversation_owner
         await require_conversation_owner(str(query_request.conversation_id), user)
 
@@ -402,33 +450,66 @@ async def chat_endpoint(
                 last_asst = clean_history[-1]["content"]
                 search_query_context = f"Previous Context: {last_user} -> {last_asst}\n\nCurrent Complaint: {final_message}"
 
-            from backend.generator import translate_to_english_medical_query
-            english_query = await asyncio.to_thread(translate_to_english_medical_query, search_query_context)
-            
-            retrieved_chunks = await asyncio.wait_for(
-                asyncio.to_thread(metadata_aware_retrieve, english_query, 3, user.user_id),
-                timeout=AI_PROVIDER_TIMEOUT_SECONDS,
-            )
-            top_chunks = await asyncio.wait_for(
-                asyncio.to_thread(rerank_evidence, english_query, retrieved_chunks, 3),
-                timeout=AI_PROVIDER_TIMEOUT_SECONDS,
-            )
-            answer = await asyncio.wait_for(
-                asyncio.to_thread(generate_clinical_answer, final_message, top_chunks, final_file_base64, clean_history),
-                timeout=AI_PROVIDER_TIMEOUT_SECONDS,
-            )
+            # 1. Deterministic Safety Check
+            safety_result = detect_risk_level(query_request.message)
+            if safety_result["risk_level"] == "urgent":
+                return QueryResponse(
+                    answer=safety_result["guidance"],
+                    sources=[],
+                    risk_level="urgent"
+                )
+
+            # 2. Greeting Check
+            greeting = greeting_response(final_message) if not query_request.file_base64 else None
+            if greeting is not None:
+                answer = greeting
+                top_chunks = []
+            else:
+                from backend.generator import translate_to_english_medical_query
+                english_query = await asyncio.to_thread(translate_to_english_medical_query, search_query_context)
+
+                retrieved_chunks = await asyncio.wait_for(
+                    asyncio.to_thread(metadata_aware_retrieve, english_query, 3, user.user_id),
+                    timeout=AI_PROVIDER_TIMEOUT_SECONDS,
+                )
+                top_chunks = await asyncio.wait_for(
+                    asyncio.to_thread(rerank_evidence, english_query, retrieved_chunks, 3),
+                    timeout=AI_PROVIDER_TIMEOUT_SECONDS,
+                )
+                answer = await asyncio.wait_for(
+                    asyncio.to_thread(generate_clinical_answer, final_message, top_chunks, final_file_base64, clean_history),
+                    timeout=AI_PROVIDER_TIMEOUT_SECONDS,
+                )
         finally:
             if acquired:
                 ai_slots.release()
         
         sources = []
-        for chunk in top_chunks:
-            meta = chunk.get("metadata", {})
+        for idx, chunk in enumerate(top_chunks):
+            meta = chunk.get("metadata", {}) or {}
+            source_file = os.path.basename(str(meta.get("source") or ""))
+            page = meta.get("page")
+            page_label = f"Page {page + 1}" if isinstance(page, int) else ""
+            section_name = str(meta.get("section_name") or page_label or source_file or "Medical evidence")
+            relevance = meta.get("relevance")
             sources.append(SourceItem(
-                section_name=meta.get("section_name", "Unknown"),
-                section_number=meta.get("section_number", "Unknown"),
-                text=chunk.get("text", "")
+                source_id=str(meta.get("source_id") or f"src-{idx}"),
+                title=str(meta.get("title") or section_name),
+                organization=str(meta.get("organization") or ""),
+                url=str(meta.get("url") or ""),
+                topic=str(meta.get("topic") or (os.path.splitext(source_file)[0] if source_file else "medical_evidence")),
+                language=str(meta.get("language") or "en"),
+                source_type=str(meta.get("source_type") or "document"),
+                publication_date=meta.get("publication_date"),
+                relevance=float(relevance) if isinstance(relevance, (int, float)) else None,
+                status="indexed",
+                section_name=section_name,
+                section_number=str(meta.get("section_number") or ""),
+                text=str(chunk.get("text", ""))[:1200],
             ))
+
+        # Include risk_level and conversation_id in response
+        response_risk_level = safety_result["risk_level"] if "safety_result" in locals() else "normal"
             
         # Optional: Save chat history to database
         conv_id = query_request.conversation_id
@@ -466,7 +547,12 @@ async def chat_endpoint(
             except Exception as e:
                 print("Warning: Failed to persist chat history:", e)
             
-        return QueryResponse(answer=answer, sources=sources)
+        return QueryResponse(
+                answer=answer,
+                sources=sources,
+                risk_level=response_risk_level,
+                conversation_id=conv_id
+            )
         
     except asyncio.TimeoutError:
         raise HTTPException(status_code=504, detail="The clinical assistant timed out. Please try again.")

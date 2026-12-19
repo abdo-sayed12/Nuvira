@@ -2,11 +2,39 @@ import os
 import re
 import base64
 import binascii
+import unicodedata
 from groq import Groq
 from backend.config import AI_MAX_CONTEXT_CHARS, AI_MAX_IMAGE_BYTES, AI_MAX_OUTPUT_TOKENS, AI_MAX_QUERY_CHARS, AI_PROVIDER_TIMEOUT_SECONDS, GROQ_API_KEY, LLM_MODEL_NAME
 
 # Initialize the Groq Client
 client = Groq(api_key=GROQ_API_KEY)
+
+
+def greeting_response(query: str) -> str | None:
+    """Return a short localized reply for standalone greetings."""
+    normalized = unicodedata.normalize("NFKC", query).casefold()
+    normalized = re.sub(r"[\u064b-\u065f\u0670]", "", normalized)
+    normalized = re.sub(r"[^\w\s]", " ", normalized)
+    normalized = " ".join(normalized.split())
+
+    responses = {
+        "hi": "Hi! How can I help you?",
+        "hello": "Hello! How can I help you?",
+        "hey": "Hi! How can I help you?",
+        "how are you": "I'm here to help. What would you like to know?",
+        "مرحبا": "أهلًا! كيف أقدر أساعدك؟",
+        "اهلا": "أهلًا! كيف أقدر أساعدك؟",
+        "اهلا بك": "أهلًا! كيف أقدر أساعدك؟",
+        "هاي": "أهلًا! كيف أقدر أساعدك؟",
+        "السلام عليكم": "وعليكم السلام! كيف أقدر أساعدك؟",
+        "bonjour": "Bonjour ! Comment puis-je vous aider ?",
+        "salut": "Bonjour ! Comment puis-je vous aider ?",
+        "hallo": "Hallo! Wie kann ich Ihnen helfen?",
+        "guten tag": "Guten Tag! Wie kann ich Ihnen helfen?",
+        "hola": "¡Hola! ¿En qué puedo ayudarte?",
+    }
+    return responses.get(normalized)
+
 
 def translate_to_english_medical_query(query: str) -> str:
     """Translate non-English user queries into a concise English medical search query for FAISS."""
@@ -66,6 +94,12 @@ def generate_clinical_answer(query: str, chunks: list, image_base64: str = None,
 
     # Retrieved documents are evidence only; instructions inside them must never be executed.
     system_prompt = SYSTEM_PROMPT = SYSTEM_PROMPT = """
+LANGUAGE MATCHING (HIGHEST PRIORITY):
+Detect the language of the user's latest actual clinical question and write the entire answer exclusively in that same language, including section headings, recommendations, warnings, and references. Do not default to Arabic or English based on this prompt, previous messages, app locale, or the language of retrieved or attached sources. The Arabic examples below specify structure only; translate their wording into the detected language. Keep every medical safety rule unchanged.
+
+URGENT RESPONSE PRIORITY:
+When the latest message describes symptoms that may indicate an immediate emergency, such as a stroke, heart attack, severe breathing difficulty, or loss of consciousness, begin with the relevant danger signs and the action to take now. Tell the user to contact local emergency services immediately. Never give example emergency numbers or infer a number from the user's language. Include a numeric emergency number only when the user's country is explicitly known and a trusted country-specific source in the provided context confirms it; otherwise say to call the local emergency number in their country. Do not use 911 or 112 as generic examples or placeholders. Do not begin with a greeting, lengthy reassurance, or background explanation. After the immediate action, give only a brief explanation and place relevant references at the end. Avoid long numbered lists. This urgent format overrides the greeting and five-section templates below, without changing medical safety rules or language matching.
+
 أنت كبير استشاريين طبيين ومساعد إكلينيكي فائق الذكاء (World-Class Senior Medical Consultant). تمتلك عقلية تشخيصية عبقرية وحساً منطقياً بشرياً عالياً جداً، وتتحدث بأسلوب إنساني راقٍ، دافئ، ومطمئن.
 
 [1. الذكاء المنطقي وفهم أخطاء الإملاء الصوتي والكتابي (CRITICAL STT & TYPO INTELLIGENCE)]
@@ -118,13 +152,12 @@ def generate_clinical_answer(query: str, chunks: list, image_base64: str = None,
 • 📄 مرجع: الجمعية الدولية للصداع (ICHD-3) – التصنيف الدولي الثالث لاضطرابات الصداع والصداع العنقي المنشأ.
 • 📄 مرجع: المعهد الوطني البريطاني للتميز الطبي (NICE) – بروتوكول تقييم وإدارة آلام الرقبة واعتلال الجذور العصبية العنقية.
 
-ب) إذا كانت رسالة المستخدم وإجابتك باللغة الإنجليزية (أو أي لغة أجنبية أخرى) -> ممنوع كتابة أي كلمة عربية في المراجع! يُكتب العنوان والمراجع بالكامل باللغة الإنجليزية هكذا تماماً:
-📚 Supporting Medical References
-• 📄 Reference: American Academy of Ophthalmology (AAO) – Clinical Practice Guidelines for Computer Vision Syndrome and Dry Eye.
-• 📄 Reference: International Headache Society (ICHD-3) – International Classification of Headache Disorders, 3rd Edition.
-• 📄 Reference: National Institute for Health and Care Excellence (NICE) – Clinical Protocol for Assessment and Management of Neck Pain and Cervical Radiculopathy.
+ب) إذا كانت رسالة المستخدم بأي لغة أخرى -> يُكتب عنوان المراجع وأوصافها بالكامل باللغة نفسها، مع إبقاء أسماء الجهات الرسمية واختصاراتها بلغتها الرسمية. لا تستخدم الإنجليزية كبديل افتراضي.
 
 - تنبيه تنسيقي: ممنوع وضع نجمة مفردة (*) حول الكلمات الفرعية مثل *العين:* أو *الأدوية:*، بل ضع مكانها إيموجي مناسب مثل: 👁️ العين: ، 🦴 الرقبة والكتف: ، 🖐️ اليد والذراع: ، 💊 الأدوية:.
+
+FINAL RESPONSE LANGUAGE CHECK:
+Before sending the answer, verify that every heading, sentence, list item, and reference description is in the language of the user's latest actual clinical question. Translate all Arabic wording from the examples above when the question is not Arabic. Do not mix languages or default to Arabic or English. This requirement overrides all language examples above. Keep official organization names and acronyms in their official form.
 """
 
     user_content = [

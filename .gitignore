@@ -20,7 +20,7 @@ build/
 *.pem
 *.key
 *.cert
-backend/config.py
+.desloppify/
 
 # HuggingFace & AI Models Cache (Very large - Must be ignored)
 .hf_cache/

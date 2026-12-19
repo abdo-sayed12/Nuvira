@@ -5,7 +5,7 @@
 /* stylelint-enable at-rule-no-unknown */
 
 @layer base {
-  html { background: #020617; color: #e2e8f0; scroll-behavior: smooth; }
+  html { background: #020617; color: #e2e8f0; scroll-behavior: smooth; color-scheme: dark; }
   body { margin: 0; min-width: 320px; background: #020617; font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', sans-serif; }
   h1, h2, h3, h4, h5, h6, .brand-title { font-family: 'Outfit', 'IBM Plex Sans Arabic', sans-serif; font-weight: 700; letter-spacing: -0.015em; }
   button, input, textarea { font: inherit; }
@@ -29,14 +29,16 @@
     radial-gradient(circle at 16% 18%, rgba(14, 165, 233, 0.11), transparent 30%),
     radial-gradient(circle at 78% 72%, rgba(16, 185, 129, 0.08), transparent 34%);
 }
-.aurora-background canvas { display: block; width: 100%; height: 100%; opacity: 0.9; }
+.aurora-background canvas { display: block; width: 100%; height: 100%; opacity: 0.64; }
 .aurora-app::after {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  background: radial-gradient(ellipse at center, transparent 42%, rgba(2, 6, 23, 0.48) 100%);
+  background:
+    linear-gradient(180deg, rgba(2, 6, 23, 0.4) 0%, rgba(2, 6, 23, 0.12) 35%, rgba(2, 6, 23, 0.42) 100%),
+    radial-gradient(ellipse at center, transparent 42%, rgba(2, 6, 23, 0.48) 100%);
 }
 .premium-page { position: relative; background: transparent; color: #e2e8f0; }
 .premium-glass {
@@ -248,3 +250,137 @@
 [dir="rtl"], :lang(ar) { 
   letter-spacing: 0 !important; 
 }
+
+/* ================================================================
+   UI POLISH LAYER (v2)
+   Dark-native scrollbars, safe motion defaults, and small helpers
+   shared by the navigation, tabs, and chat surfaces.
+   ================================================================ */
+
+html {
+  scroll-padding-top: 5rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(45, 212, 191, 0.35);
+  color: #f8fafc;
+}
+
+/* Dark scrollbar (the old track was light-on-dark and looked broken). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(94, 234, 212, 0.35) rgba(2, 6, 23, 0.8);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgba(2, 6, 23, 0.8);
+}
+
+::-webkit-scrollbar-thumb {
+  border: 2px solid rgba(2, 6, 23, 0.9);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(45, 212, 191, 0.55), rgba(14, 165, 233, 0.45));
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(94, 234, 212, 0.75), rgba(56, 189, 248, 0.65));
+}
+
+/* Slim scrollbar for chat panes and menus. */
+.custom-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(148, 163, 184, 0.35) transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  border: 0;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.28);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(94, 234, 212, 0.45);
+}
+
+/* Horizontal fade for chip rails. */
+.fade-mask-x {
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+
+/* Fade-up used by chat answers and cards. */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+/* Soft shimmer used for loading surfaces. */
+@keyframes shimmerSweep {
+  0% { transform: translateX(-120%); }
+  100% { transform: translateX(120%); }
+}
+
+.animate-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.animate-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+  animation: shimmerSweep 1.8s ease-in-out infinite;
+}
+
+/* Premium gradient background animation. */
+@keyframes gradientShift {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Respect reduced-motion preferences everywhere. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .animate-cube-in,
+  .animate-cube-out,
+  .animate-zipper,
+  .animate-fade-in-up,
+  .animate-shimmer::after {
+    animation: none !important;
+  }
+}
+
+/* On small screens keep the aurora calm behind the chat. */
+@media (max-width: 640px) {
+  .aurora-app::after { background: radial-gradient(ellipse at center, transparent 55%, rgba(2, 6, 23, 0.5) 100%); }
+}
+

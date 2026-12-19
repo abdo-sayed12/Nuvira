@@ -1,11 +1,11 @@
 ---
-title: Clinic Care 360
+title: Nuvira Clinical AI
 emoji: 🏥
-colorFrom: blue
-colorTo: green
-sdk: gradio
-app_file: app.py
+colorFrom: teal
+colorTo: slate
+sdk: docker
+app_port: 7860
 pinned: false
 ---
-# Nuvira / Clinic Care 360
+# Nuvira Clinical RAG API
 AI-powered evidence-grounded healthcare assistant.

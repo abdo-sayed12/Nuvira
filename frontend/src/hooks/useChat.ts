@@ -224,7 +224,7 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
         fileBase64
       );
 
-      setConversationId(reply.conversation_id);
+      if (reply.conversation_id) setConversationId(reply.conversation_id);
 
       setMessages((current) => [
         ...current,
