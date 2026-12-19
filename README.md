@@ -51,7 +51,8 @@ Nuvira is not just a chatbot; it's a **Ready-to-Launch Startup**:
 
 --------------
 
-<img width="958" height="475" alt="image" src="https://github.com/user-attachments/assets/71bc3cf8-ed21-4f9e-a693-b1c4bad6dda8" />  <img width="959" height="475" alt="image" src="https://github.com/user-attachments/assets/ac8cdffc-9e28-41f7-8ea2-da0bc52fcf54" />  <img width="959" height="472" alt="image" src="https://github.com/user-attachments/assets/5a9a2721-f2de-4463-a1e8-faf9b6c7dd1e" />  <img width="959" height="475" alt="image" src="https://github.com/user-attachments/assets/907119a6-60ee-4c11-8f8b-56817979fdaa" />  
+<img width="958" height="475" alt="image" src="https://github.com/user-attachments/assets/71bc3cf8-ed21-4f9e-a693-b1c4bad6dda8" />  <img width="959" height="475" alt="image" src="https://github.com/user-attachments/assets/ac8cdffc-9e28-41f7-8ea2-da0bc52fcf54" />  <img width="959" height="472" alt="image" src="https://github.com/user-attachments/assets/5a9a2721-f2de-4463-a1e8-faf9b6c7dd1e" />  <img width="959" height="475" alt="image" src="https://github.com/user-attachments/assets/907119a6-60ee-4c11-8f8b-56817979fdaa" />   <img width="959" height="476" alt="image" src="https://github.com/user-attachments/assets/db20c576-1fed-4d70-a88d-0cb3085500c1" />
+
 
 
 
