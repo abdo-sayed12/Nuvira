@@ -9,6 +9,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 
 from backend.sources_catalog import verify_sources, resolve_source_metadata
 from backend.generator import no_verified_source_response, strip_ungrounded_references
+from backend.external_sources import search_verified_medical_web
 
 
 def test_verify_sources_strips_missing_non_https_and_unretrieved_urls():
@@ -75,18 +76,42 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
     client = TestClient(app)
 
     try:
-        # Case 1: Retriever returns no chunks -> explicit no-source answer, sources == []
+        # Case 1: Local + external retrievers return no chunks -> explicit no-source notice + helpful general answer, sources == []
         with patch("backend.generator.translate_to_english_medical_query", return_value="heel spur pain"), \
              patch("backend.api.metadata_aware_retrieve", return_value=[]), \
-             patch("backend.api.rerank_evidence", return_value=[]):
+             patch("backend.api.rerank_evidence", return_value=[]), \
+             patch("backend.api.search_verified_medical_web", return_value=[]), \
+             patch("backend.api.generate_clinical_answer", return_value="Heel spur pain is often linked to plantar fascia strain.\n\nSupporting References:\n- Fake"):
             res_empty = client.post("/api/chat", json={"message": "What causes heel spur pain?"})
             assert res_empty.status_code == 200
             body = res_empty.json()
             assert body["sources"] == []
             assert "No verified trusted source" in body["answer"]
-            assert "References" not in body["answer"]
+            assert "Heel spur pain is often linked to plantar fascia strain." in body["answer"]
+            assert "Supporting References" not in body["answer"]
 
-        # Case 2: Retriever returns verified WHO chunk -> sources contains exact https object
+        # Case 2: Local returns empty, external MedlinePlus fallback returns verified NIH chunk
+        ext_chunk = {
+            "text": "Tension headaches are the most common type of headache.",
+            "metadata": {
+                "url": "https://medlineplus.gov/tensionheadache.html",
+                "title": "Tension Headache",
+                "publisher": "MedlinePlus (National Library of Medicine / NIH)",
+            },
+        }
+        with patch("backend.generator.translate_to_english_medical_query", return_value="tension headache"), \
+             patch("backend.api.metadata_aware_retrieve", return_value=[]), \
+             patch("backend.api.rerank_evidence", return_value=[]), \
+             patch("backend.api.search_verified_medical_web", return_value=[ext_chunk]), \
+             patch("backend.api.generate_clinical_answer", return_value="Tension headaches are commonly caused by muscle tension."):
+            res_ext = client.post("/api/chat", json={"message": "What causes tension headache?"})
+            assert res_ext.status_code == 200
+            body_ext = res_ext.json()
+            assert len(body_ext["sources"]) == 1
+            assert body_ext["sources"][0]["url"] == "https://medlineplus.gov/tensionheadache.html"
+            assert body_ext["sources"][0]["publisher"] == "MedlinePlus (National Library of Medicine / NIH)"
+
+        # Case 3: Retriever returns verified WHO chunk -> sources contains exact https object
         mock_chunk = {
             "text": "Anaemia prevalence and iron deficiency assessment.",
             "metadata": {
@@ -113,3 +138,74 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
             assert "retrieved_at" in src and src["retrieved_at"]
     finally:
         app.dependency_overrides.clear()
+
+
+def test_external_sources_allowlist_and_xml_parsing():
+    class FakeResponse:
+        def __init__(self, text="", json_data=None):
+            self.text = text
+            self._json = json_data or {}
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self._json
+
+    xml_payload = """<?xml version="1.0" encoding="UTF-8"?>
+    <nlmSearchResult>
+      <list>
+        <document url="http://medlineplus.gov/insecure.html">
+          <content name="title">Insecure</content>
+          <content name="FullSummary">Should be rejected.</content>
+        </document>
+        <document url="https://evil.example.com/fake">
+          <content name="title">Evil</content>
+          <content name="FullSummary">Should be rejected.</content>
+        </document>
+        <document url="https://medlineplus.gov/headache.html">
+          <content name="title">&lt;span class="qt0"&gt;Headache&lt;/span&gt;</content>
+          <content name="FullSummary">&lt;p&gt;Most headaches are tension headaches.&lt;/p&gt;</content>
+        </document>
+      </list>
+    </nlmSearchResult>
+    """
+    pubmed_search = {"esearchresult": {"idlist": ["12345678"]}}
+    pubmed_summary = {
+        "result": {
+            "uids": ["12345678"],
+            "12345678": {
+                "title": "Headache management review.",
+                "fulljournalname": "New England Journal of Medicine",
+                "pubdate": "2025 Jan",
+            },
+        }
+    }
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def get(self, url, params=None):
+            if "wsearch.nlm.nih.gov" in url:
+                return FakeResponse(text=xml_payload)
+            if "esearch.fcgi" in url:
+                return FakeResponse(json_data=pubmed_search)
+            if "esummary.fcgi" in url:
+                return FakeResponse(json_data=pubmed_summary)
+            raise AssertionError(f"Unexpected URL: {url}")
+
+    with patch("backend.external_sources.httpx.Client", FakeClient):
+        results = search_verified_medical_web("tension headache", max_results=4)
+
+    assert len(results) == 2
+    assert results[0]["metadata"]["url"] == "https://medlineplus.gov/headache.html"
+    assert results[0]["metadata"]["title"] == "Headache"
+    assert results[1]["metadata"]["url"] == "https://pubmed.ncbi.nlm.nih.gov/12345678/"
+    assert "PubMed" in results[1]["metadata"]["publisher"]

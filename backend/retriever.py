@@ -20,11 +20,11 @@ CF_AI_WORKER_URL = os.getenv("CF_AI_WORKER_URL", "").strip().rstrip("/")
 CF_AI_WORKER_SECRET = os.getenv("CF_AI_WORKER_SECRET", "").strip()
 
 # L2 squared distance ceiling for normalized BGE vectors (2 * (1 - cosine_sim)).
-# 0.72 corresponds to cosine similarity >= 0.64, rejecting off-topic chunks.
-MAX_FAISS_L2_DIST = 0.72
-MIN_BM25_SCORE = 4.5
-MIN_RERANK_SCORE = 0.25
-MIN_LEX_ONLY_RERANK_SCORE = 0.70
+# 0.85 corresponds to cosine similarity >= 0.575, keeping relevant PDF excerpts.
+MAX_FAISS_L2_DIST = 0.85
+MIN_BM25_SCORE = 4.0
+MIN_RERANK_SCORE = 0.15
+MIN_LEX_ONLY_RERANK_SCORE = 0.65
 
 _QUERY_STOPWORDS = {
     "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does",

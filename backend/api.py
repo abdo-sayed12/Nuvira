@@ -17,9 +17,11 @@ import uvicorn
 import io
 
 from backend.retriever import metadata_aware_retrieve, rerank_evidence
+from backend.external_sources import search_verified_medical_web
 from backend.generator import (
     generate_clinical_answer,
     greeting_response,
+    no_verified_source_notice,
     no_verified_source_response,
     strip_ungrounded_references,
 )
@@ -476,32 +478,50 @@ async def chat_endpoint(
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
                 )
 
-                retrieved_at = datetime.now(timezone.utc).isoformat()
-                candidate_sources = []
-                allowed_urls: set[str] = set()
-                for chunk in top_chunks:
-                    meta = chunk.get("metadata", {}) or {}
-                    resolved = resolve_source_metadata(meta)
-                    if resolved:
-                        allowed_urls.add(resolved["url"])
-                        candidate_sources.append({**resolved, "retrieved_at": retrieved_at})
+                def _extract_verified_sources(chunks_list: list) -> list[dict]:
+                    allowed_urls: set[str] = set()
+                    candidates: list[dict] = []
+                    for chunk in chunks_list:
+                        meta = chunk.get("metadata", {}) or {}
+                        resolved = resolve_source_metadata(meta)
+                        if resolved:
+                            allowed_urls.add(resolved["url"])
+                            candidates.append({**resolved, "retrieved_at": retrieved_at})
+                    return verify_sources(
+                        candidates,
+                        allowed_urls=allowed_urls,
+                        max_items=5,
+                        retrieved_at=retrieved_at,
+                    )
 
-                verified_source_dicts = verify_sources(
-                    candidate_sources,
-                    allowed_urls=allowed_urls,
-                    max_items=5,
-                    retrieved_at=retrieved_at,
-                )
+                retrieved_at = datetime.now(timezone.utc).isoformat()
+                verified_source_dicts = _extract_verified_sources(top_chunks)
 
                 if not top_chunks or not verified_source_dicts:
-                    answer = no_verified_source_response(final_message)
+                    try:
+                        external_chunks = await asyncio.wait_for(
+                            asyncio.to_thread(search_verified_medical_web, english_query, 4),
+                            timeout=5.0,
+                        )
+                    except Exception:
+                        external_chunks = []
+                    if external_chunks:
+                        top_chunks = external_chunks
+                        verified_source_dicts = _extract_verified_sources(top_chunks)
+
+                active_chunks = top_chunks if verified_source_dicts else []
+                raw_answer = await asyncio.wait_for(
+                    asyncio.to_thread(generate_clinical_answer, final_message, active_chunks, final_file_base64, clean_history),
+                    timeout=AI_PROVIDER_TIMEOUT_SECONDS,
+                )
+                cleaned_answer = strip_ungrounded_references(raw_answer)
+
+                if not active_chunks or not verified_source_dicts:
                     verified_source_dicts = []
+                    notice = no_verified_source_notice(final_message)
+                    answer = f"{notice}\n\n{cleaned_answer}".strip() if cleaned_answer else no_verified_source_response(final_message)
                 else:
-                    raw_answer = await asyncio.wait_for(
-                        asyncio.to_thread(generate_clinical_answer, final_message, top_chunks, final_file_base64, clean_history),
-                        timeout=AI_PROVIDER_TIMEOUT_SECONDS,
-                    )
-                    answer = strip_ungrounded_references(raw_answer)
+                    answer = cleaned_answer
         finally:
             if acquired:
                 ai_slots.release()

@@ -70,19 +70,23 @@ def build_clinical_prompt(query: str, chunks: list) -> str:
         context_text += f'\n<untrusted_medical_excerpt index="{i + 1}" section_name="{section_name}" section_number="{section_number}">\n{text[:remaining]}\n</untrusted_medical_excerpt>\n'
     return context_text[:AI_MAX_CONTEXT_CHARS]
 
-def no_verified_source_response(query: str) -> str:
-    """Return an explicit bilingual response when retrieval finds zero verified sources."""
+def no_verified_source_notice(query: str) -> str:
+    """Return an explicit bilingual notice when retrieval finds zero verified sources."""
     is_arabic_query = bool(re.search(r"[\u0600-\u06FF]", query or ""))
     if is_arabic_query:
         return (
-            "لم أجد مصدرًا موثوقًا لهذا السؤال في قاعدة المراجع الطبية المعتمدة حاليًا، "
-            "ولذلك لا يمكنني عرض قائمة مراجع لهذه الإجابة. "
-            "يُرجى استشارة طبيب مختص للحصول على تقييم وإرشاد طبي مناسب لحالتك."
+            "ملاحظة: لم أجد مصدرًا موثوقًا لهذا السؤال في مكتبة المراجع الحالية، "
+            "ولذلك لا تتضمن هذه الإجابة قائمة مراجع. الإرشادات التالية معلومات طبية عامة ولا تغني عن استشارة طبيب مختص."
         )
     return (
-        "No verified trusted source was found for this question in our current medical reference library, "
-        "so no reference list is provided. Please consult a qualified healthcare professional for accurate medical guidance."
+        "Note: No verified trusted source was found for this question in our current medical reference library, "
+        "so no reference list is provided. The following is general medical guidance and does not replace consulting a qualified healthcare professional."
     )
+
+
+def no_verified_source_response(query: str) -> str:
+    """Fallback standalone response if generation is unavailable and retrieval is empty."""
+    return no_verified_source_notice(query)
 
 
 def strip_ungrounded_references(answer: str) -> str:
@@ -103,7 +107,11 @@ def generate_clinical_answer(query: str, chunks: list, image_base64: str = None,
     if not isinstance(query, str) or not 1 <= len(query) <= AI_MAX_QUERY_CHARS:
         raise ValueError("Invalid clinical query")
     if not chunks:
-        context = "No specific evidence retrieved, rely on general safe medical knowledge."
+        context = (
+            "No specific library excerpts were retrieved for this query. "
+            "Provide helpful, safe, accurate general clinical guidance in the user's language, "
+            "and do NOT invent any reference list, guidelines title, or URL."
+        )
     else:
         context = build_clinical_prompt(query, chunks)
 
@@ -170,7 +178,7 @@ When the latest message describes symptoms that may indicate an immediate emerge
 
 [6. قاعدة صارمة بخصوص المراجع والروابط (NO HALLUCINATED REFERENCES)]
 - ممنوع منعاً باتاً تأليف أو كتابة أي قسم للمراجع أو أسماء هيئات أو روابط URL داخل النص (لا تكتب "المراجع الطبية الداعمة" ولا "Supporting References" ولا "References" ولا أي أسماء أدلة إرشادية من ذاكرتك).
-- النظام يعرض فقط روابط المصادر الفعلية المسترجعة من قاعدة البيانات أسفل الرسالة تلقائياً. اعتمد في الشرح فقط على المقاطع الطبية المرفقة أدناه، وإذا لم تغطِ جزءاً من السؤال فكن أميناً ولا تخترع مرجعاً.
+- النظام يعرض فقط روابط المصادر الفعلية المسترجعة من قاعدة البيانات أسفل الرسالة تلقائياً. استند في الشرح إلى المقاطع الطبية المرفقة عند توفرها، وعند عدم توفر مقاطع مرفقة قدّم إرشادًا طبيًا عامًا وآمنًا ومفيدًا للسؤال في حدود العلم الطبي السليم دون أي اختراع لمراجع أو روابط.
 
 - تنبيه تنسيقي: ممنوع وضع نجمة مفردة (*) حول الكلمات الفرعية مثل *العين:* أو *الأدوية:*، بل ضع مكانها إيموجي مناسب مثل: 👁️ العين: ، 🦴 الرقبة والكتف: ، 🖐️ اليد والذراع: ، 💊 الأدوية:.
 

@@ -1,0 +1,198 @@
+import html
+import os
+import re
+import xml.etree.ElementTree as ET
+from typing import Any
+from urllib.parse import urlparse
+
+import httpx
+
+ALLOWED_EXTERNAL_HOSTS = {
+    "medlineplus.gov",
+    "www.medlineplus.gov",
+    "pubmed.ncbi.nlm.nih.gov",
+}
+
+MEDLINEPLUS_SEARCH_URL = "https://wsearch.nlm.nih.gov/ws/query"
+PUBMED_ESEARCH_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi"
+PUBMED_ESUMMARY_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi"
+
+_HTML_TAG_RE = re.compile(r"<[^>]+>")
+_WHITESPACE_RE = re.compile(r"\s+")
+_XML_UNSAFE_RE = re.compile(r"<!\s*(?:DOCTYPE|ENTITY)", re.IGNORECASE)
+
+
+def _strip_html(raw: str) -> str:
+    if not raw:
+        return ""
+    unescaped = html.unescape(raw)
+    no_tags = _HTML_TAG_RE.sub(" ", unescaped)
+    return _WHITESPACE_RE.sub(" ", no_tags).strip()
+
+
+def _is_allowed_external_url(url: str) -> bool:
+    if not isinstance(url, str):
+        return False
+    cleaned = url.strip()
+    if not cleaned.startswith("https://"):
+        return False
+    try:
+        parsed = urlparse(cleaned)
+        return (parsed.hostname or "").lower() in ALLOWED_EXTERNAL_HOSTS
+    except Exception:
+        return False
+
+
+def _clean_search_phrase(query: str) -> str:
+    cleaned = _WHITESPACE_RE.sub(" ", (query or "").strip())
+    return cleaned[:160]
+
+
+def _search_medlineplus(client: httpx.Client, term: str, max_results: int) -> list[dict[str, Any]]:
+    resp = client.get(
+        MEDLINEPLUS_SEARCH_URL,
+        params={"db": "healthTopics", "term": term, "retmax": max_results},
+    )
+    resp.raise_for_status()
+    xml_text = resp.text or ""
+    if _XML_UNSAFE_RE.search(xml_text):
+        return []
+
+    root = ET.fromstring(xml_text)
+    chunks: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
+
+    for doc in root.findall(".//list/document"):
+        url = (doc.attrib.get("url") or "").strip()
+        if not _is_allowed_external_url(url) or url in seen_urls:
+            continue
+
+        fields: dict[str, str] = {}
+        for content in doc.findall("content"):
+            name = (content.attrib.get("name") or "").strip()
+            text_val = "".join(content.itertext())
+            if name and text_val:
+                fields[name.lower()] = _strip_html(text_val)
+
+        title = fields.get("title") or ""
+        summary = fields.get("fullsummary") or fields.get("snippet") or ""
+        if not title or not summary:
+            continue
+
+        seen_urls.add(url)
+        chunks.append({
+            "text": f"{title}\n\n{summary}"[:4000],
+            "metadata": {
+                "url": url,
+                "title": title,
+                "publisher": "MedlinePlus (National Library of Medicine / NIH)",
+                "section_name": title,
+                "section_number": "MedlinePlus Health Topic",
+            },
+        })
+        if len(chunks) >= max_results:
+            break
+
+    return chunks
+
+
+def _search_pubmed(client: httpx.Client, term: str, max_results: int) -> list[dict[str, Any]]:
+    api_key = os.getenv("NCBI_API_KEY", "").strip()
+    search_params: dict[str, Any] = {
+        "db": "pubmed",
+        "term": f"{term}[Title/Abstract]",
+        "retmode": "json",
+        "retmax": max_results,
+        "sort": "relevance",
+    }
+    if api_key:
+        search_params["api_key"] = api_key
+
+    s_resp = client.get(PUBMED_ESEARCH_URL, params=search_params)
+    s_resp.raise_for_status()
+    pmids = [
+        str(p).strip()
+        for p in (s_resp.json().get("esearchresult") or {}).get("idlist", [])
+        if str(p).strip().isdigit()
+    ]
+    if not pmids:
+        return []
+
+    sum_params: dict[str, Any] = {
+        "db": "pubmed",
+        "id": ",".join(pmids[:max_results]),
+        "retmode": "json",
+    }
+    if api_key:
+        sum_params["api_key"] = api_key
+
+    sum_resp = client.get(PUBMED_ESUMMARY_URL, params=sum_params)
+    sum_resp.raise_for_status()
+    result_obj = sum_resp.json().get("result") or {}
+
+    chunks: list[dict[str, Any]] = []
+    for pmid in result_obj.get("uids", []):
+        pmid_str = str(pmid).strip()
+        if not pmid_str.isdigit():
+            continue
+        article = result_obj.get(pmid_str) or {}
+        title = _strip_html(str(article.get("title") or "")).rstrip(".")
+        journal = _strip_html(str(article.get("fulljournalname") or article.get("source") or ""))
+        pubdate = _strip_html(str(article.get("pubdate") or ""))
+        url = f"https://pubmed.ncbi.nlm.nih.gov/{pmid_str}/"
+        if not title or not _is_allowed_external_url(url):
+            continue
+
+        publisher = f"{journal} (PubMed / NIH)" if journal else "PubMed (NIH)"
+        meta_line = f"{title}. Published in {journal} ({pubdate})." if journal else title
+        chunks.append({
+            "text": meta_line[:2000],
+            "metadata": {
+                "url": url,
+                "title": title,
+                "publisher": publisher,
+                "section_name": title,
+                "section_number": f"PMID {pmid_str}",
+            },
+        })
+        if len(chunks) >= max_results:
+            break
+
+    return chunks
+
+
+def search_verified_medical_web(query: str, max_results: int = 4) -> list[dict[str, Any]]:
+    """Query official NIH MedlinePlus and PubMed endpoints for verified https:// evidence."""
+    term = _clean_search_phrase(query)
+    if not term:
+        return []
+
+    max_results = max(1, min(int(max_results), 5))
+    chunks: list[dict[str, Any]] = []
+    seen_urls: set[str] = set()
+
+    try:
+        with httpx.Client(timeout=4.0, follow_redirects=False) as client:
+            try:
+                for item in _search_medlineplus(client, term, max_results):
+                    url = item["metadata"]["url"]
+                    if url not in seen_urls:
+                        seen_urls.add(url)
+                        chunks.append(item)
+            except Exception as e:
+                print(f"[WARN] MedlinePlus lookup skipped: {e}")
+
+            if len(chunks) < 2 and len(term.split()) >= 2:
+                try:
+                    remaining = max_results - len(chunks)
+                    for item in _search_pubmed(client, term, remaining):
+                        url = item["metadata"]["url"]
+                        if url not in seen_urls:
+                            seen_urls.add(url)
+                            chunks.append(item)
+                except Exception as e:
+                    print(f"[WARN] PubMed lookup skipped: {e}")
+    except Exception as e:
+        print(f"[WARN] External medical search failed: {e}")
+
+    return chunks[:max_results]
