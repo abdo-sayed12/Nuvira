@@ -1,8 +1,11 @@
 import os
 import asyncio
 import hashlib
-# ده السطر اللي بيمنع تحميل الموديل على السي ويقراه من الإي مباشرة
-os.environ["HF_HOME"] = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".hf_cache")
+# Use /tmp on serverless read-only filesystems; locally keep model cache on repo drive
+if os.getenv("VERCEL"):
+    os.environ.setdefault("HF_HOME", "/tmp/.hf_cache")
+else:
+    os.environ["HF_HOME"] = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".hf_cache")
 
 from fastapi import FastAPI, HTTPException, Request, Depends, UploadFile, File, Form
 from fastapi.middleware.cors import CORSMiddleware
