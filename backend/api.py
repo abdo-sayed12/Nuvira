@@ -34,6 +34,7 @@ from backend.sources_catalog import (
     verify_sources,
 )
 from backend.arabic_sources import catalog_sources
+from backend.english_sources import catalog_sources as english_catalog_sources
 from backend.scope import classify_scope, detect_language, refusal_text
 from backend.auth_middleware import get_current_user, get_verified_user, UserIdentity
 from backend.config import AI_MAX_CONCURRENT_REQUESTS, AI_MAX_QUERY_CHARS, AI_PROVIDER_TIMEOUT_SECONDS, AI_QUEUE_TIMEOUT_SECONDS, LLM_MODEL_NAME, SUPABASE_ANON_KEY, SUPABASE_URL
@@ -503,8 +504,8 @@ async def chat_endpoint(
                 cleaned_answer = strip_ungrounded_references(raw_answer)
                 answer_is_arabic = is_arabic_text(cleaned_answer or query_request.message)
 
-                def _topic_catalog(topic_text, *, max_items=3, retrieved_at=None):
-                    """Pick Arabic links from the patient's own words first.
+                def _topic_catalog(catalog_fn):
+                    """Pick catalog links from the patient's own words first.
 
                     The answer mentions everything the model explained (headache,
                     breathing, chest pain), so letting it drive the catalog pulled
@@ -512,24 +513,29 @@ async def chat_endpoint(
                     question decides the topic; the answer only fills in when the
                     question alone matches too little.
                     """
-                    items = catalog_sources(query_request.message, max_items=max_items, retrieved_at=retrieved_at)
-                    if len(items) >= 3:
+
+                    def pick(topic_text, *, max_items=3, retrieved_at=None):
+                        items = catalog_fn(query_request.message, max_items=max_items, retrieved_at=retrieved_at)
+                        if len(items) >= 3:
+                            return items
+                        seen = {item["url"] for item in items}
+                        for item in catalog_fn(topic_text, max_items=max_items, retrieved_at=retrieved_at):
+                            if item["url"] in seen:
+                                continue
+                            items.append(item)
+                            seen.add(item["url"])
+                            if len(items) >= max_items:
+                                break
                         return items
-                    seen = {item["url"] for item in items}
-                    for item in catalog_sources(topic_text, max_items=max_items, retrieved_at=retrieved_at):
-                        if item["url"] in seen:
-                            continue
-                        items.append(item)
-                        seen.add(item["url"])
-                        if len(items) >= max_items:
-                            break
-                    return items
+
+                    return pick
 
                 verified_source_dicts = select_language_matched_sources(
                     answer_is_arabic=answer_is_arabic,
                     topic_text=f"{query_request.message}\n{cleaned_answer}",
                     retrieved_sources=verified_source_dicts,
-                    catalog_sources_fn=_topic_catalog,
+                    catalog_sources_fn=_topic_catalog(catalog_sources),
+                    english_catalog_sources_fn=_topic_catalog(english_catalog_sources),
                     max_items=5,
                     retrieved_at=retrieved_at,
                 )

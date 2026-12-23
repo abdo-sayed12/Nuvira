@@ -140,32 +140,68 @@ def select_language_matched_sources(
     topic_text: str,
     retrieved_sources: list[dict[str, str]],
     catalog_sources_fn: Callable[..., list[dict[str, str]]],
+    english_catalog_sources_fn: Optional[Callable[..., list[dict[str, str]]]] = None,
     max_items: int = 5,
     retrieved_at: Optional[str] = None,
 ) -> list[dict[str, str]]:
-    """Return Arabic-only sources for Arabic answers, and English-only sources for all other languages."""
-    seen_urls: set[str] = set()
+    """Return citations in the language of the answer, retrieved evidence first.
+
+    Order: what retrieval actually found (the strongest evidence, and never
+    suppressed by a catalog), then the curated catalog for the answer language,
+    and only then the other language's catalog, labelled so the reader knows the
+    page is not in their language.
+    """
+    other_language_label = "English" if answer_is_arabic else "العربية"
+    other_language_catalog = (
+        english_catalog_sources_fn if answer_is_arabic else catalog_sources_fn
+    )
+    own_language_catalog = (
+        catalog_sources_fn if answer_is_arabic else english_catalog_sources_fn
+    )
+
     selected: list[dict[str, str]] = []
+    seen_urls: set[str] = set()
 
-    if answer_is_arabic:
-        catalog_items = catalog_sources_fn(topic_text, max_items=max_items, retrieved_at=retrieved_at)
-        candidates = [*catalog_items, *[s for s in retrieved_sources if is_arabic_source(s)]]
-        for item in candidates:
-            url = str(item.get("url") or "").strip()
-            if not is_valid_https_url(url) or not is_arabic_source(item) or url in seen_urls:
-                continue
-            seen_urls.add(url)
-            selected.append(item)
-            if len(selected) >= max_items:
-                break
-        return selected
-
-    for item in retrieved_sources:
+    def _take(item: dict[str, str], label: Optional[str] = None) -> bool:
         url = str(item.get("url") or "").strip()
-        if not is_valid_https_url(url) or is_arabic_source(item) or url in seen_urls:
-            continue
+        if not is_valid_https_url(url) or url in seen_urls:
+            return False
         seen_urls.add(url)
-        selected.append(item)
-        if len(selected) >= max_items:
-            break
+        entry = dict(item)
+        entry["url"] = url
+        if label:
+            publisher = str(entry.get("publisher") or "").strip()
+            entry["publisher"] = f"{publisher} · {label}" if publisher else label
+        selected.append(entry)
+        return True
+
+    # 1. Retrieved evidence in the answer's language.
+    for item in retrieved_sources or []:
+        if is_arabic_source(item) != answer_is_arabic:
+            continue
+        if _take(item) and len(selected) >= max_items:
+            return selected
+
+    # 2. The curated catalog for the answer's language.
+    if own_language_catalog is not None:
+        for item in own_language_catalog(
+            topic_text, max_items=max_items, retrieved_at=retrieved_at
+        ):
+            if _take(item) and len(selected) >= max_items:
+                return selected
+
+    # 3. Nothing in the asked language: fall back and say so on each source.
+    for item in retrieved_sources or []:
+        if is_arabic_source(item) == answer_is_arabic:
+            continue
+        if _take(item, other_language_label) and len(selected) >= max_items:
+            return selected
+
+    if other_language_catalog is not None:
+        for item in other_language_catalog(
+            topic_text, max_items=max_items, retrieved_at=retrieved_at
+        ):
+            if _take(item, other_language_label) and len(selected) >= max_items:
+                return selected
+
     return selected
