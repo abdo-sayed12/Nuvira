@@ -90,7 +90,7 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
             assert "General safe guidance follows." in body["answer"]
             assert "Supporting References" not in body["answer"]
 
-        # Case 2: Local returns empty, external MedlinePlus fallback returns verified NIH chunk
+        # Case 2: English answer -> returns ONLY English MedlinePlus/NIH links (never Arabic catalog links)
         ext_chunk = {
             "text": "Tension headaches are the most common type of headache.",
             "metadata": {
@@ -103,17 +103,14 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
              patch("backend.api.metadata_aware_retrieve", return_value=[]), \
              patch("backend.api.rerank_evidence", return_value=[]), \
              patch("backend.api.search_verified_medical_web", return_value=[ext_chunk]), \
-             patch("backend.api.generate_clinical_answer", return_value="Tension headaches are commonly caused by muscle tension."):
-            res_ext = client.post("/api/chat", json={"message": "What causes tension headache?"})
+             patch("backend.api.generate_clinical_answer", return_value="Tension headaches and diabetes advice in English."):
+            res_ext = client.post("/api/chat", json={"message": "What causes tension headache and diabetes?"})
             assert res_ext.status_code == 200
             body_ext = res_ext.json()
             ext_urls = [s["url"] for s in body_ext["sources"]]
-            assert "https://medlineplus.gov/tensionheadache.html" in ext_urls
-            # Curated Arabic catalog links for the topic may come first.
-            assert all(u.startswith("https://") for u in ext_urls)
-            assert len(ext_urls) <= 5
+            assert ext_urls == ["https://medlineplus.gov/tensionheadache.html"]
 
-        # Case 3: Retriever returns verified WHO chunk -> sources contains exact https object
+        # Case 3: English answer with retrieved WHO chunk -> returns ONLY English WHO source
         mock_chunk = {
             "text": "Anaemia prevalence and iron deficiency assessment.",
             "metadata": {
@@ -131,15 +128,41 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
             assert res_ok.status_code == 200
             body = res_ok.json()
             assert "Supporting References" not in body["answer"]
-            who = [
-                s for s in body["sources"]
-                if s["url"] == "https://www.who.int/publications/i/item/9789241513067"
+            assert [s["url"] for s in body["sources"]] == [
+                "https://www.who.int/publications/i/item/9789241513067"
             ]
-            assert who, "the retrieved WHO publication must stay in sources"
-            assert who[0]["title"] == "Nutritional anaemias: tools for effective prevention and control"
-            assert who[0]["publisher"] == "World Health Organization (WHO)"
-            assert all(s["url"].startswith("https://") for s in body["sources"])
-            assert all(s["retrieved_at"] for s in body["sources"])
+            assert body["sources"][0]["title"] == "Nutritional anaemias: tools for effective prevention and control"
+            assert body["sources"][0]["publisher"] == "World Health Organization (WHO)"
+            assert body["sources"][0]["retrieved_at"]
+
+        # Case 4: Non-Arabic non-English answer (French) -> returns ONLY English sources, never Arabic
+        with patch("backend.generator.translate_to_english_medical_query", return_value="anemia"), \
+             patch("backend.api.metadata_aware_retrieve", return_value=[mock_chunk]), \
+             patch("backend.api.rerank_evidence", return_value=[mock_chunk]), \
+             patch("backend.api.generate_clinical_answer", return_value="La carence en fer provoque une anemie et affecte le diabete."):
+            res_fr = client.post("/api/chat", json={"message": "Quelles sont les causes de l'anemie ?"})
+            assert res_fr.status_code == 200
+            body_fr = res_fr.json()
+            assert [s["url"] for s in body_fr["sources"]] == [
+                "https://www.who.int/publications/i/item/9789241513067"
+            ]
+
+        # Case 5: Arabic answer -> returns ONLY Arabic sources, excludes English WHO/MedlinePlus URLs
+        with patch("backend.generator.translate_to_english_medical_query", return_value="hypertension"), \
+             patch("backend.api.metadata_aware_retrieve", return_value=[mock_chunk]), \
+             patch("backend.api.rerank_evidence", return_value=[mock_chunk]), \
+             patch("backend.api.generate_clinical_answer", return_value="ارتفاع ضغط الدم يحتاج إلى متابعة طبية منتظمة وتقليل الملح."):
+            res_ar = client.post("/api/chat", json={"message": "ما هي أعراض ارتفاع ضغط الدم؟"})
+            assert res_ar.status_code == 200
+            body_ar = res_ar.json()
+            assert body_ar["sources"], "Arabic medical answer should return Arabic official links"
+            assert all(
+                "/ar/" in s["url"] or "moh.gov.sa" in s["url"] or "sfda.gov.sa" in s["url"]
+                for s in body_ar["sources"]
+            )
+            assert "https://www.who.int/publications/i/item/9789241513067" not in [
+                s["url"] for s in body_ar["sources"]
+            ]
     finally:
         app.dependency_overrides.clear()
 

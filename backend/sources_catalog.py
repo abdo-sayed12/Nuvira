@@ -1,6 +1,7 @@
 import os
+import re
 from datetime import datetime, timezone
-from typing import Any, Optional
+from typing import Any, Callable, Optional
 
 # Verified official publications backing the indexed PDFs in data/pdfs/.
 # Every URL here is an official https:// publication landing page or DOI record.
@@ -107,3 +108,64 @@ def verify_sources(
             break
 
     return verified
+
+
+_ARABIC_SCRIPT_RE = re.compile(r"[\u0600-\u06FF]")
+_LATIN_SCRIPT_RE = re.compile(r"[A-Za-z]")
+
+
+def is_arabic_text(text: str) -> bool:
+    """Return True when the text is primarily written in Arabic script."""
+    if not isinstance(text, str) or not text.strip():
+        return False
+    ar_count = len(_ARABIC_SCRIPT_RE.findall(text))
+    if ar_count < 2:
+        return False
+    latin_count = len(_LATIN_SCRIPT_RE.findall(text))
+    return ar_count >= max(2, int(latin_count * 0.25))
+
+
+def is_arabic_source(item: dict[str, Any]) -> bool:
+    """Return True when a source item points to an Arabic-language page."""
+    url = str(item.get("url") or "").strip().lower()
+    title = str(item.get("title") or "")
+    if "/ar/" in url or "%d8%" in url or "%d9%" in url:
+        return True
+    return bool(_ARABIC_SCRIPT_RE.search(title))
+
+
+def select_language_matched_sources(
+    *,
+    answer_is_arabic: bool,
+    topic_text: str,
+    retrieved_sources: list[dict[str, str]],
+    catalog_sources_fn: Callable[..., list[dict[str, str]]],
+    max_items: int = 5,
+    retrieved_at: Optional[str] = None,
+) -> list[dict[str, str]]:
+    """Return Arabic-only sources for Arabic answers, and English-only sources for all other languages."""
+    seen_urls: set[str] = set()
+    selected: list[dict[str, str]] = []
+
+    if answer_is_arabic:
+        catalog_items = catalog_sources_fn(topic_text, max_items=max_items, retrieved_at=retrieved_at)
+        candidates = [*catalog_items, *[s for s in retrieved_sources if is_arabic_source(s)]]
+        for item in candidates:
+            url = str(item.get("url") or "").strip()
+            if not is_valid_https_url(url) or not is_arabic_source(item) or url in seen_urls:
+                continue
+            seen_urls.add(url)
+            selected.append(item)
+            if len(selected) >= max_items:
+                break
+        return selected
+
+    for item in retrieved_sources:
+        url = str(item.get("url") or "").strip()
+        if not is_valid_https_url(url) or is_arabic_source(item) or url in seen_urls:
+            continue
+        seen_urls.add(url)
+        selected.append(item)
+        if len(selected) >= max_items:
+            break
+    return selected

@@ -27,7 +27,12 @@ from backend.generator import (
 )
 from backend.safety import detect_risk_level
 from backend import tts as tts_engine
-from backend.sources_catalog import resolve_source_metadata, verify_sources
+from backend.sources_catalog import (
+    is_arabic_text,
+    resolve_source_metadata,
+    select_language_matched_sources,
+    verify_sources,
+)
 from backend.arabic_sources import catalog_sources
 from backend.scope import classify_scope, detect_language, refusal_text
 from backend.auth_middleware import get_current_user, get_verified_user, UserIdentity
@@ -496,16 +501,15 @@ async def chat_endpoint(
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
                 )
                 cleaned_answer = strip_ungrounded_references(raw_answer)
-                # Re-pick catalog links now that the answer names the condition.
-                catalog_dicts = catalog_sources(
-                    f"{query_request.message}\n{cleaned_answer}", max_items=3, retrieved_at=retrieved_at
+                answer_is_arabic = is_arabic_text(cleaned_answer or query_request.message)
+                verified_source_dicts = select_language_matched_sources(
+                    answer_is_arabic=answer_is_arabic,
+                    topic_text=f"{query_request.message}\n{cleaned_answer}",
+                    retrieved_sources=verified_source_dicts,
+                    catalog_sources_fn=catalog_sources,
+                    max_items=5,
+                    retrieved_at=retrieved_at,
                 )
-
-                catalog_urls = {item["url"] for item in catalog_dicts}
-                merged_sources = catalog_dicts + [
-                    item for item in verified_source_dicts if item["url"] not in catalog_urls
-                ][: max(0, 5 - len(catalog_dicts))]
-                verified_source_dicts = merged_sources
 
                 if not verified_source_dicts:
                     notice = no_verified_source_notice(final_message)
