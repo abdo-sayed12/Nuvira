@@ -358,7 +358,7 @@ export function TopNav({ page, setPage, lang, onLangChange }: TopNavProps) {
               animate={{ y: 0, opacity: 1 }}
               exit={{ y: -14, opacity: 0 }}
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              className="relative max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-white/10 bg-slate-950/95 px-5 pb-8 pt-4 shadow-2xl custom-scrollbar"
+              className="relative max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-white/10 bg-slate-950 px-5 pb-8 pt-4 shadow-2xl custom-scrollbar"
             >
               <div className="mx-auto flex max-w-md flex-col gap-1.5">
                 {links.map(({ id, label, Icon }) => {
