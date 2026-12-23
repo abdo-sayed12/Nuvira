@@ -81,13 +81,13 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
              patch("backend.api.metadata_aware_retrieve", return_value=[]), \
              patch("backend.api.rerank_evidence", return_value=[]), \
              patch("backend.api.search_verified_medical_web", return_value=[]), \
-             patch("backend.api.generate_clinical_answer", return_value="Heel spur pain is often linked to plantar fascia strain.\n\nSupporting References:\n- Fake"):
+             patch("backend.api.generate_clinical_answer", return_value="General safe guidance follows.\n\nSupporting References:\n- Fake"):
             res_empty = client.post("/api/chat", json={"message": "What causes hiccups?"})
             assert res_empty.status_code == 200
             body = res_empty.json()
             assert body["sources"] == []
             assert "No verified trusted source" in body["answer"]
-            assert "Heel spur pain is often linked to plantar fascia strain." in body["answer"]
+            assert "General safe guidance follows." in body["answer"]
             assert "Supporting References" not in body["answer"]
 
         # Case 2: Local returns empty, external MedlinePlus fallback returns verified NIH chunk

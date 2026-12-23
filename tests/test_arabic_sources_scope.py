@@ -74,7 +74,7 @@ def test_scope_gate():
 
 
 def test_refusal_is_in_the_user_language():
-    assert "صحة" in refusal_text("ar")
+    assert "الصحية" in refusal_text("ar")
     assert "health" in refusal_text("en")
     assert "santé" in refusal_text("fr")
     assert refusal_text("ja")
