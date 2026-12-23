@@ -14,6 +14,7 @@ import {
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BrandMark } from "./BrandMark";
+import { LiquidButton } from "./LiquidButton";
 import { useAuth } from "../auth";
 
 export type Page = "home" | "chat" | "sources" | "safety" | "services";
@@ -162,28 +163,17 @@ export function TopNav({ page, setPage, lang, onLangChange }: TopNavProps) {
             {links.map(({ id, label, Icon }) => {
               const active = page === id;
               return (
-                <button
+                <LiquidButton
                   key={id}
+                  variant={active ? "navActive" : "nav"}
+                  size="sm"
                   onClick={() => go(id)}
                   aria-current={active ? "page" : undefined}
-                  className={`relative z-10 flex items-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-semibold transition-colors duration-200 xl:gap-2 xl:px-4 xl:text-sm ${
-                    active ? "text-white" : "text-slate-400 hover:text-slate-100"
-                  }`}
+                  className="px-3 py-2 text-[13px] font-semibold xl:gap-2 xl:px-4 xl:text-sm"
                 >
-                  {active && (
-                    <motion.span
-                      layoutId="nav-active-pill"
-                      className="absolute inset-0 -z-10 rounded-full bg-gradient-to-r from-teal-500/25 via-cyan-500/20 to-emerald-400/25 ring-1 ring-cyan-300/30 shadow-[0_0_22px_-6px_rgba(34,211,238,0.6)]"
-                      transition={
-                        reduceMotion
-                          ? { duration: 0 }
-                          : { type: "spring", stiffness: 420, damping: 34 }
-                      }
-                    />
-                  )}
                   <Icon size={15} className={active ? "text-cyan-300" : "text-slate-500"} />
-                  {label}
-                </button>
+                  <span>{label}</span>
+                </LiquidButton>
               );
             })}
           </div>
@@ -193,8 +183,9 @@ export function TopNav({ page, setPage, lang, onLangChange }: TopNavProps) {
         <div className="flex items-center gap-1.5 justify-self-end sm:gap-2.5">
           {/* Language */}
           <div className="relative hidden md:block" ref={langRef}>
-            <button
-              type="button"
+            <LiquidButton
+              variant="ghost"
+              size="sm"
               onClick={() => {
                 setLangMenuOpen((value) => !value);
                 setAccountOpen(false);
@@ -202,7 +193,7 @@ export function TopNav({ page, setPage, lang, onLangChange }: TopNavProps) {
               aria-haspopup="listbox"
               aria-expanded={langMenuOpen}
               aria-label={t.language}
-              className="group flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-slate-300 transition hover:border-cyan-300/30 hover:bg-white/10 hover:text-white"
+              className="px-3 py-2 text-xs font-bold hover:border-cyan-300/30"
             >
               <Globe size={15} className="text-cyan-400 transition-transform duration-300 group-hover:rotate-12" />
               <span className="uppercase tracking-wide">{currentLanguage.code}</span>
@@ -210,7 +201,7 @@ export function TopNav({ page, setPage, lang, onLangChange }: TopNavProps) {
                 size={13}
                 className={`text-slate-500 transition-transform duration-200 ${langMenuOpen ? "rotate-180" : ""}`}
               />
-            </button>
+            </LiquidButton>
 
             <AnimatePresence>
               {langMenuOpen && (
@@ -254,27 +245,27 @@ export function TopNav({ page, setPage, lang, onLangChange }: TopNavProps) {
           </div>
 
           {/* Chat CTA */}
-          <button
+          <LiquidButton
+            variant="primary"
+            size="sm"
             onClick={() => go("chat")}
             aria-current={page === "chat" ? "page" : undefined}
             aria-label={t.startChat}
             title={t.startChat}
-            className={`group relative hidden items-center gap-2 overflow-hidden rounded-full px-3 py-2.5 text-sm font-bold text-white shadow-lg transition-all duration-300 md:inline-flex lg:px-4 ${
-              page === "chat"
-                ? "bg-gradient-to-r from-teal-500 to-emerald-500 shadow-emerald-500/30 ring-2 ring-cyan-300/40"
-                : "bg-gradient-to-r from-teal-600 to-emerald-600 shadow-teal-900/30 hover:-translate-y-0.5 hover:shadow-teal-500/30"
+            className={`hidden px-3 py-2.5 text-sm font-bold md:inline-flex lg:px-4 ${
+              page === "chat" ? "ring-2 ring-cyan-300/40" : ""
             }`}
           >
-            <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/25 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-            <Sparkles size={15} className="relative text-cyan-100" />
-            <span className="relative hidden lg:inline">{t.startChat}</span>
-          </button>
+            <Sparkles size={15} />
+            <span className="hidden lg:inline">{t.startChat}</span>
+          </LiquidButton>
 
           {/* Account */}
           {user && (
             <div className="relative hidden md:block" ref={accountRef}>
-              <button
-                type="button"
+              <LiquidButton
+                variant="ghost"
+                size="icon"
                 onClick={() => {
                   setAccountOpen((value) => !value);
                   setLangMenuOpen(false);
@@ -282,10 +273,10 @@ export function TopNav({ page, setPage, lang, onLangChange }: TopNavProps) {
                 aria-haspopup="menu"
                 aria-expanded={accountOpen}
                 aria-label={user.email || "Account"}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-cyan-300/25 bg-gradient-to-br from-teal-500/25 to-cyan-500/15 text-sm font-black text-cyan-100 transition hover:border-cyan-300/50 hover:shadow-[0_0_18px_-4px_rgba(34,211,238,0.55)]"
+                className="border-cyan-300/25 bg-gradient-to-br from-teal-500/25 to-cyan-500/15 text-sm font-black text-cyan-100 hover:border-cyan-300/50 hover:shadow-[0_0_18px_-4px_rgba(34,211,238,0.55)]"
               >
                 {initial}
-              </button>
+              </LiquidButton>
 
               <AnimatePresence>
                 {accountOpen && (
@@ -321,9 +312,10 @@ export function TopNav({ page, setPage, lang, onLangChange }: TopNavProps) {
           )}
 
           {/* Mobile trigger */}
-          <button
-            type="button"
-            className="rounded-xl border border-white/10 bg-white/5 p-2 text-slate-200 transition hover:bg-white/10 md:hidden"
+          <LiquidButton
+            variant="ghost"
+            size="icon"
+            className="rounded-xl md:hidden"
             aria-label={t.menu}
             aria-expanded={open}
             aria-controls="mobile-nav"
@@ -341,7 +333,7 @@ export function TopNav({ page, setPage, lang, onLangChange }: TopNavProps) {
                 {open ? <X size={20} /> : <Menu size={20} />}
               </motion.span>
             </AnimatePresence>
-          </button>
+          </LiquidButton>
         </div>
       </div>
 
@@ -368,22 +360,16 @@ export function TopNav({ page, setPage, lang, onLangChange }: TopNavProps) {
               transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
               className="relative max-h-[calc(100dvh-4rem)] overflow-y-auto border-b border-white/10 bg-slate-950/95 px-5 pb-8 pt-4 shadow-2xl custom-scrollbar"
             >
-              <div className="mx-auto flex max-w-md flex-col gap-1">
-                {links.map(({ id, label, Icon }, index) => {
+              <div className="mx-auto flex max-w-md flex-col gap-1.5">
+                {links.map(({ id, label, Icon }) => {
                   const active = page === id;
                   return (
-                    <motion.button
+                    <LiquidButton
                       key={id}
-                      initial={reduceMotion ? false : { opacity: 0, x: -10 }}
-                      animate={{ opacity: 1, x: 0 }}
-                      transition={{ delay: 0.04 * index, duration: 0.2 }}
+                      variant={active ? "navActive" : "nav"}
                       onClick={() => go(id)}
                       aria-current={active ? "page" : undefined}
-                      className={`relative flex items-center gap-3 overflow-hidden rounded-2xl px-4 py-3.5 text-start text-sm font-bold transition ${
-                        active
-                          ? "bg-gradient-to-r from-teal-500/20 to-cyan-500/10 text-white ring-1 ring-cyan-300/25"
-                          : "text-slate-300 hover:bg-white/5"
-                      }`}
+                      className="w-full justify-start rounded-2xl px-4 py-3 text-start text-sm font-bold"
                     >
                       <span
                         className={`flex h-9 w-9 items-center justify-center rounded-xl ${
@@ -392,22 +378,20 @@ export function TopNav({ page, setPage, lang, onLangChange }: TopNavProps) {
                       >
                         <Icon size={17} />
                       </span>
-                      {label}
+                      <span>{label}</span>
                       {active && <span className="ms-auto h-1.5 w-1.5 rounded-full bg-cyan-300 shadow-[0_0_10px_2px_rgba(34,211,238,0.7)]" />}
-                    </motion.button>
+                    </LiquidButton>
                   );
                 })}
 
-                <motion.button
-                  initial={reduceMotion ? false : { opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.18, duration: 0.2 }}
+                <LiquidButton
+                  variant="primary"
                   onClick={() => go("chat")}
-                  className="mt-2 flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 px-4 py-3.5 text-sm font-black text-white shadow-lg shadow-teal-900/30"
+                  className="mt-2 w-full rounded-2xl px-4 py-3.5 text-sm font-black"
                 >
                   <Sparkles size={16} />
-                  {t.startChat}
-                </motion.button>
+                  <span>{t.startChat}</span>
+                </LiquidButton>
 
                 <div className="mt-5 border-t border-white/5 pt-4">
                   <p className="mb-2 px-1 text-[10px] font-black uppercase tracking-[0.18em] text-slate-500">

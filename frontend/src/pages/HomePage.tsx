@@ -2,6 +2,7 @@ import { Activity, Apple, ArrowRight, BedDouble, Brain, Dumbbell, HeartPulse, Sh
 import { motion, useReducedMotion } from "framer-motion";
 import { useState, useEffect } from "react";
 import { AnimatedWaveText } from "../components/AnimatedWaveText";
+import { LiquidButton } from "../components/LiquidButton";
 
 const translations: Record<string, any> = {
   en: { eyebrow: "Nuvira AI · Evidence before answers", title1: "Your Evidence-Grounded", title2: "Health Assistant", desc: "Get clear health information grounded in trusted medical sources. Nuvira makes its evidence visible, so you can explore everyday health questions with context—not guesswork.", start: "Start a conversation", explore: "Explore topics", disclaimer: "Nuvira provides educational information only. It does not diagnose, prescribe personal doses, or replace a clinician or emergency services.", signal: "Care signal", signalTitle: "Helpful, transparent, careful.", grounded: "Grounded answers", groundedDesc: "Retrieved evidence informs every answer. If the evidence is not enough, Nuvira says so.", aware: "Emergency-aware by design", awareDesc: "Potential emergency signals receive a prominent, immediate safety message.", familiar: "Start somewhere familiar", everyday: "Everyday health topics", askOwn: "Ask your own question →", t1: "Heart health", d1: "Learn about warning signs and cardiovascular wellbeing.", t2: "Blood pressure", d2: "Evidence-led information on hypertension.", t3: "Diabetes", d3: "General education from trusted global health sources.", t4: "Pain & posture", d4: "Back, neck, ergonomics, and movement wellbeing.", t5: "Sleep & wellness", d5: "Healthy routines that support daily wellbeing.", t6: "Digestive health", d6: "Educational information on IBS and common topics.", exploreTopic: "Explore →" },
@@ -63,8 +64,13 @@ export function HomePage({ startChat }: { startChat: (prompt?: string) => void }
             transition={{ duration: shouldReduceMotion ? 0.15 : 0.6, delay: shouldReduceMotion ? 0 : 1.02, ease: [0.22, 1, 0.36, 1] }}
             className="mt-8 flex flex-wrap gap-4"
           >
-            <motion.button whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.02 }} whileTap={shouldReduceMotion ? undefined : { scale: 0.975 }} transition={{ type: "spring", stiffness: 380, damping: 28 }} className="button-primary text-base px-6 py-3" onClick={() => startChat()}>{t.start} <ArrowRight size={19} className="rtl:-scale-x-100 inline-block ml-2 rtl:mr-2 rtl:ml-0" /></motion.button>
-            <motion.button whileHover={shouldReduceMotion ? undefined : { y: -2, scale: 1.015 }} whileTap={shouldReduceMotion ? undefined : { scale: 0.975 }} transition={{ type: "spring", stiffness: 380, damping: 28 }} className="button-secondary button-glass text-base px-6 py-3" onClick={() => document.getElementById("topics")?.scrollIntoView({ behavior: "smooth" })}>{t.explore}</motion.button>
+            <LiquidButton variant="primary" size="lg" className="px-7 py-3 text-base font-bold" onClick={() => startChat()}>
+              <span>{t.start}</span>
+              <ArrowRight size={19} className="rtl:-scale-x-100 shrink-0" />
+            </LiquidButton>
+            <LiquidButton variant="secondary" size="lg" className="px-7 py-3 text-base font-bold" onClick={() => document.getElementById("topics")?.scrollIntoView({ behavior: "smooth" })}>
+              <span>{t.explore}</span>
+            </LiquidButton>
           </motion.div>
           <p className="mt-6 max-w-xl text-xs leading-5 text-slate-500">{t.disclaimer}</p>
         </motion.div>
@@ -105,7 +111,9 @@ export function HomePage({ startChat }: { startChat: (prompt?: string) => void }
           <p className="eyebrow text-teal-600 dark:text-teal-400">{t.familiar}</p>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
             <h2 className="font-display text-3xl font-bold tracking-tight text-white"><AnimatedWaveText text={t.everyday} /></h2>
-            <button onClick={() => startChat()} className="text-sm font-bold text-teal-700 dark:text-teal-400 hover:text-teal-800 transition">{t.askOwn}</button>
+            <LiquidButton variant="nav" size="sm" onClick={() => startChat()} className="text-sm font-bold text-teal-400">
+              {t.askOwn}
+            </LiquidButton>
           </div>
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {topics.map(([Icon, title, description]) => (

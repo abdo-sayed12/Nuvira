@@ -9,6 +9,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { AlertTriangle, Activity, PhoneCall, ShieldAlert, X } from "lucide-react";
 import { AuroraBackground } from "./components/AuroraBackground";
 import { BrandMark } from "./components/BrandMark";
+import { LiquidButton } from "./components/LiquidButton";
 import { AuthProvider, useAuth } from "./auth";
 import { AuthPage } from "./auth/pages/AuthPage";
 import { authPaths, navigate, pathToAuthMode } from "./auth/pages/AuthRoutes";
@@ -255,14 +256,14 @@ function AppContent() {
                 </label>
               </div>
 
-              <motion.button
-                whileHover={reduceMotion ? undefined : { scale: 1.02 }}
-                whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+              <LiquidButton
+                variant="primary"
+                size="lg"
                 onClick={handleAcceptDisclaimer}
-                className="mt-6 w-full rounded-2xl bg-gradient-to-r from-teal-500 to-emerald-500 px-4 py-3.5 font-bold text-white shadow-lg shadow-teal-900/30"
+                className="mt-6 w-full rounded-2xl px-4 py-3.5 font-bold"
               >
                 {copy.agree}
-              </motion.button>
+              </LiquidButton>
             </motion.div>
           </motion.div>
         )}
@@ -332,14 +333,13 @@ function AppContent() {
                     {copy.callAmbulance}
                   </motion.a>
                 )}
-                <motion.button
-                  whileHover={reduceMotion ? undefined : { scale: 1.03 }}
-                  whileTap={reduceMotion ? undefined : { scale: 0.97 }}
+                <LiquidButton
+                  variant="ghost"
                   onClick={() => setShowEmergency(false)}
-                  className="flex-1 rounded-2xl bg-white/5 px-4 py-3 font-bold text-slate-300 ring-1 ring-white/10 transition-colors hover:bg-white/10"
+                  className="flex-1 rounded-2xl px-4 py-3 font-bold"
                 >
                   {copy.cancel}
-                </motion.button>
+                </LiquidButton>
               </div>
             </motion.div>
           </motion.div>
@@ -420,22 +420,25 @@ function AppContent() {
 
         {/* Floating emergency button */}
         {page !== "chat" && (
-        <motion.button
+        <motion.div
           initial={reduceMotion ? false : { opacity: 0, y: 20, scale: 0.9 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ delay: 0.7, type: "spring", stiffness: 260, damping: 22 }}
-          whileHover={reduceMotion ? undefined : { scale: 1.05, y: -2 }}
-          whileTap={reduceMotion ? undefined : { scale: 0.95 }}
-          onClick={handleEmergencyClick}
-          className="fixed bottom-5 end-5 z-[1000] flex items-center gap-2.5 rounded-full border border-red-400/30 bg-red-500/95 px-5 py-3 text-sm font-bold text-white shadow-[0_12px_35px_-8px_rgba(239,68,68,0.65)] backdrop-blur transition-colors hover:bg-red-600 md:bottom-7 md:end-7"
-          aria-label={copy.emergency}
+          className="fixed bottom-5 end-5 z-[1000] md:bottom-7 md:end-7"
         >
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
-            <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
-          </span>
-          {copy.emergency}
-        </motion.button>
+          <LiquidButton
+            variant="emergency"
+            onClick={handleEmergencyClick}
+            className="min-h-0 px-5 py-3 text-sm font-bold"
+            aria-label={copy.emergency}
+          >
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
+            </span>
+            <span>{copy.emergency}</span>
+          </LiquidButton>
+        </motion.div>
         )}
       </div>
     </div>

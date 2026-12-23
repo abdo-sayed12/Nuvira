@@ -9,6 +9,7 @@
 
 import { useEffect, useState } from "react";
 import { Clock, Stethoscope } from "lucide-react";
+import { LiquidButton } from "../components/LiquidButton";
 
 export const SERVICES_LIVE = false;
 
@@ -56,15 +57,15 @@ export function MedicalServices() {
           <p className="mt-4 text-sm leading-7 text-slate-300 sm:text-base">
             {t.description}
           </p>
-          <button
-            type="button"
+          <LiquidButton
+            variant="ghost"
             disabled
             aria-disabled="true"
-            className="mt-7 inline-flex cursor-not-allowed items-center justify-center gap-2 rounded-2xl border border-white/15 bg-white/5 px-6 py-3 text-sm font-bold text-slate-400 opacity-75"
+            className="mt-7 cursor-not-allowed px-6 py-3 text-sm font-bold text-slate-400 opacity-75"
           >
             <Clock size={16} />
-            {t.button}
-          </button>
+            <span>{t.button}</span>
+          </LiquidButton>
         </section>
       </main>
     );

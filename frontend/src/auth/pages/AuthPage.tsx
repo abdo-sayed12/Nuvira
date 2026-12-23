@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type InputHTMLAttributes } from "react";
 import { ArrowLeft, CheckCircle2, Eye, EyeOff, HeartPulse, Mail, RefreshCw, ShieldCheck } from "lucide-react";
 import { BrandMark } from "../../components/BrandMark";
+import { LiquidButton } from "../../components/LiquidButton";
 import { useAuth } from "../hooks/useAuth";
 import { AuthError, type AuthMode } from "../types/auth.types";
 import { getPasswordError, isValidEmail, validatePassword } from "../validation/auth.validation";
@@ -421,30 +422,30 @@ export function AuthPage({
                 )}
 
                 {user ? (
-                  <button
-                    type="button"
+                  <LiquidButton
+                    variant="primary"
                     onClick={() => navigate("/chat")}
-                    className="button-primary w-full"
+                    className="w-full"
                   >
                     {copy.continueChat}
-                  </button>
+                  </LiquidButton>
                 ) : (
                   <>
-                    <button
-                      type="button"
+                    <LiquidButton
+                      variant="primary"
                       onClick={resend}
                       disabled={busy || cooldown > 0 || !email.trim()}
-                      className="button-primary w-full disabled:cursor-not-allowed disabled:opacity-50"
+                      className="w-full"
                     >
                       {cooldown > 0 ? `${copy.resend} (${cooldown}s)` : copy.resend}
-                    </button>
-                    <button
-                      type="button"
+                    </LiquidButton>
+                    <LiquidButton
+                      variant="secondary"
                       onClick={() => navigate("/login")}
-                      className="button-secondary w-full"
+                      className="w-full"
                     >
                       {copy.backLogin}
-                    </button>
+                    </LiquidButton>
                   </>
                 )}
               </div>
@@ -547,9 +548,9 @@ export function AuthPage({
                   </p>
                 )}
 
-                <button type="submit" disabled={busy} className="button-primary w-full">
+                <LiquidButton type="submit" variant="primary" disabled={busy} className="w-full">
                   {busy ? copy.loading : copy[`submit${mode[0].toUpperCase()}${mode.slice(1)}`]}
-                </button>
+                </LiquidButton>
               </form>
             )}
 
