@@ -45,19 +45,40 @@ const renderFormattedMessage = (text: string) => {
   const lines = cleanText.split("\n");
 
   const parseBold = (str: string) => {
-    const parts = str.split(/(\*\*.*?\*\*)/g);
+    /* Answers sometimes arrive with single-asterisk emphasis or a stray
+       asterisk. Render **bold** and *italic* properly and drop what is left
+       over so the user never sees markdown punctuation. */
+    const nodes: React.ReactNode[] = [];
+    const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*)/g;
+    let cursor = 0;
+    let match: RegExpExecArray | null;
 
-    return parts.map((part, i) => {
-      if (part.startsWith("**") && part.endsWith("**")) {
-        return (
-          <strong key={i} className="font-bold text-teal-900 dark:text-teal-200">
-            {part.slice(2, -2)}
+    while ((match = pattern.exec(str)) !== null) {
+      if (match.index > cursor) {
+        nodes.push(str.slice(cursor, match.index).replace(/\*/g, ""));
+      }
+      const token = match[0];
+      if (token.startsWith("**")) {
+        nodes.push(
+          <strong key={`b${match.index}`} className="font-bold text-teal-900 dark:text-teal-200">
+            {token.slice(2, -2)}
           </strong>
         );
+      } else {
+        nodes.push(
+          <em key={`i${match.index}`} className="italic">
+            {token.slice(1, -1)}
+          </em>
+        );
       }
+      cursor = match.index + token.length;
+    }
 
-      return part;
-    });
+    if (cursor < str.length) {
+      nodes.push(str.slice(cursor).replace(/\*/g, ""));
+    }
+
+    return nodes.length ? nodes : [str.replace(/\*/g, "")];
   };
 
   return lines.map((line, idx) => {

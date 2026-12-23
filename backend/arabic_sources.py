@@ -443,6 +443,19 @@ def detect_specialties(text: str, max_specialties: int = 2) -> list[str]:
     return picked
 
 
+_TITLE_STOPWORDS = {
+    "التوعية", "أمراض", "الطبي", "الطبية", "دليل", "بالعربية", "منظمة", "العالمية",
+    "الاعراض", "الأعراض", "الاسباب", "الأسباب", "والاسباب", "والأعراض", "و", "في", "من", "على",
+}
+
+
+def _title_tokens(text: str) -> list[str]:
+    """Distinctive words of a page title, for matching it to the topic."""
+    normalized = _normalize(text)
+    tokens = [token for token in _WORD_SPLIT.split(normalized) if len(token) >= 3]
+    return [token for token in tokens if token not in _TITLE_STOPWORDS]
+
+
 def catalog_sources(text: str, max_items: int = 3, retrieved_at: str | None = None) -> list[dict[str, str]]:
     """Pick verified Arabic deep links for the topic of `text`.
 
@@ -473,20 +486,32 @@ def catalog_sources(text: str, max_items: int = 3, retrieved_at: str | None = No
     if not specialties:
         return sources
 
-    for key in specialties:
+    # Rank every candidate page by how many of its own title words appear in the
+    # topic. Taking each specialty's list in catalog order put stroke and MS
+    # pages in front of the hypertension page for a blood-pressure question.
+    haystack = _normalize(text)
+    ranked: list[tuple[int, int, int, str, str, str]] = []
+    for specialty_rank, key in enumerate(specialties):
         label, links = CATALOG[key]
-        for title, publisher, url in links:
+        for position, (title, publisher, url) in enumerate(links):
             if url in seen:
                 continue
-            seen.add(url)
-            sources.append({
-                "title": title,
-                "publisher": f"{publisher} · {label}",
-                "url": url,
-                "retrieved_at": timestamp,
-            })
-            if len(sources) >= max_items:
-                return sources
+            score = sum(1 for token in _title_tokens(title) if token in haystack)
+            ranked.append((-score, specialty_rank, position, title, f"{publisher} · {label}", url))
+
+    ranked.sort()
+    for _score, _specialty_rank, _position, title, publisher, url in ranked:
+        if url in seen:
+            continue
+        seen.add(url)
+        sources.append({
+            "title": title,
+            "publisher": publisher,
+            "url": url,
+            "retrieved_at": timestamp,
+        })
+        if len(sources) >= max_items:
+            return sources
     return sources
 
 

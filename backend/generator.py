@@ -101,6 +101,28 @@ def strip_ungrounded_references(answer: str) -> str:
     return cleaned.strip()
 
 
+_LANGUAGE_NAMES = {
+    "ar": "Arabic", "en": "English", "fr": "French", "de": "German", "es": "Spanish",
+    "it": "Italian", "ru": "Russian", "zh": "Chinese", "ja": "Japanese", "ko": "Korean",
+    "tr": "Turkish", "pt": "Portuguese", "hi": "Hindi", "ur": "Urdu", "fa": "Persian",
+    "id": "Indonesian", "ms": "Malay", "nl": "Dutch", "pl": "Polish", "uk": "Ukrainian",
+    "sv": "Swedish", "da": "Danish", "nb": "Norwegian", "fi": "Finnish", "cs": "Czech",
+    "el": "Greek", "he": "Hebrew", "th": "Thai", "vi": "Vietnamese", "ro": "Romanian",
+    "hu": "Hungarian", "bn": "Bengali", "ta": "Tamil", "fil": "Filipino",
+}
+
+
+def _answer_language_name(query: str) -> str | None:
+    """Human name of the language the reply must be written in.
+
+    The system prompt states the rule, but a long Arabic prompt still pulls the
+    model towards Arabic. Repeating the target language next to the patient's
+    own message is what actually holds it.
+    """
+    code = (detect_language(query or "") or "en").split("-")[0].lower()
+    return _LANGUAGE_NAMES.get(code)
+
+
 def generate_clinical_answer(query: str, chunks: list, image_base64: str = None, history: list = None) -> str:
     """Generate elite clinical response supporting text and medical images using Groq Vision."""
     if not isinstance(query, str) or not 1 <= len(query) <= AI_MAX_QUERY_CHARS:
@@ -133,6 +155,15 @@ def generate_clinical_answer(query: str, chunks: list, image_base64: str = None,
     user_content = [
         {"type": "text", "text": f"Retrieved Medical Excerpts:\n{context}\n\n<patient_query>{query}</patient_query>"}
     ]
+
+    answer_language = _answer_language_name(query)
+    if answer_language:
+        user_content[0]["text"] += (
+            f"\n\n<answer_language>The patient wrote in {answer_language}. "
+            f"Write the entire reply in {answer_language} only: headings, bullets, warnings "
+            f"and the closing note. Never answer in Arabic unless the patient wrote in Arabic."
+            f"</answer_language>"
+        )
 
     if image_base64:
         image_url = f"data:image/jpeg;base64,{image_base64}" if not image_base64.startswith("data:") else image_base64

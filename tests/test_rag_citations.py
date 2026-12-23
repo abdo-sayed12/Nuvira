@@ -108,7 +108,10 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
             assert res_ext.status_code == 200
             body_ext = res_ext.json()
             ext_urls = [s["url"] for s in body_ext["sources"]]
-            assert ext_urls == ["https://medlineplus.gov/tensionheadache.html"]
+            # Retrieved evidence leads; the English catalog may follow it.
+            assert ext_urls[0] == "https://medlineplus.gov/tensionheadache.html"
+            assert all("/ar/" not in url and "moh.gov.sa" not in url and "sfda.gov.sa" not in url for url in ext_urls)
+            assert len(ext_urls) <= 5
 
         # Case 3: English answer with retrieved WHO chunk -> returns ONLY English WHO source
         mock_chunk = {
@@ -128,12 +131,12 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
             assert res_ok.status_code == 200
             body = res_ok.json()
             assert "Supporting References" not in body["answer"]
-            assert [s["url"] for s in body["sources"]] == [
-                "https://www.who.int/publications/i/item/9789241513067"
-            ]
+            urls = [s["url"] for s in body["sources"]]
+            assert urls[0] == "https://www.who.int/publications/i/item/9789241513067"
             assert body["sources"][0]["title"] == "Nutritional anaemias: tools for effective prevention and control"
             assert body["sources"][0]["publisher"] == "World Health Organization (WHO)"
             assert body["sources"][0]["retrieved_at"]
+            assert all("/ar/" not in url and "moh.gov.sa" not in url for url in urls)
 
         # Case 4: Non-Arabic non-English answer (French) -> returns ONLY English sources, never Arabic
         with patch("backend.generator.translate_to_english_medical_query", return_value="anemia"), \
@@ -143,9 +146,9 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
             res_fr = client.post("/api/chat", json={"message": "Quelles sont les causes de l'anemie ?"})
             assert res_fr.status_code == 200
             body_fr = res_fr.json()
-            assert [s["url"] for s in body_fr["sources"]] == [
-                "https://www.who.int/publications/i/item/9789241513067"
-            ]
+            fr_urls = [s["url"] for s in body_fr["sources"]]
+            assert fr_urls[0] == "https://www.who.int/publications/i/item/9789241513067"
+            assert all("/ar/" not in url and "moh.gov.sa" not in url for url in fr_urls)
 
         # Case 5: Arabic answer -> returns ONLY Arabic sources, excludes English WHO/MedlinePlus URLs
         with patch("backend.generator.translate_to_english_medical_query", return_value="hypertension"), \
@@ -163,6 +166,28 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
             assert "https://www.who.int/publications/i/item/9789241513067" not in [
                 s["url"] for s in body_ar["sources"]
             ]
+    finally:
+        app.dependency_overrides.clear()
+
+
+def test_english_answer_without_retrieval_cites_english_catalog():
+    """An English answer must never be left without citations."""
+    from fastapi.testclient import TestClient
+    from backend.api import app
+
+    client = TestClient(app)
+    try:
+        with patch("backend.generator.translate_to_english_medical_query", return_value="high blood pressure"), \
+             patch("backend.api.metadata_aware_retrieve", return_value=[]), \
+             patch("backend.api.rerank_evidence", return_value=[]), \
+             patch("backend.api.search_verified_medical_web", return_value=[]), \
+             patch("backend.api.generate_clinical_answer", return_value="Blood pressure is influenced by salt, weight and activity."):
+            res = client.post("/api/chat", json={"message": "What causes high blood pressure?"})
+            assert res.status_code == 200
+            urls = [s["url"] for s in res.json()["sources"]]
+            assert urls, "English medical answer should return English official links"
+            assert any("who.int" in u or "medlineplus.gov" in u or "nhs.uk" in u or "mayoclinic.org" in u for u in urls)
+            assert all("/ar/" not in u and "moh.gov.sa" not in u for u in urls)
     finally:
         app.dependency_overrides.clear()
 
