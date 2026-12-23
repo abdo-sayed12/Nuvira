@@ -502,11 +502,34 @@ async def chat_endpoint(
                 )
                 cleaned_answer = strip_ungrounded_references(raw_answer)
                 answer_is_arabic = is_arabic_text(cleaned_answer or query_request.message)
+
+                def _topic_catalog(topic_text, *, max_items=3, retrieved_at=None):
+                    """Pick Arabic links from the patient's own words first.
+
+                    The answer mentions everything the model explained (headache,
+                    breathing, chest pain), so letting it drive the catalog pulled
+                    stroke and asthma pages into a blood-pressure answer. The
+                    question decides the topic; the answer only fills in when the
+                    question alone matches too little.
+                    """
+                    items = catalog_sources(query_request.message, max_items=max_items, retrieved_at=retrieved_at)
+                    if len(items) >= 3:
+                        return items
+                    seen = {item["url"] for item in items}
+                    for item in catalog_sources(topic_text, max_items=max_items, retrieved_at=retrieved_at):
+                        if item["url"] in seen:
+                            continue
+                        items.append(item)
+                        seen.add(item["url"])
+                        if len(items) >= max_items:
+                            break
+                    return items
+
                 verified_source_dicts = select_language_matched_sources(
                     answer_is_arabic=answer_is_arabic,
                     topic_text=f"{query_request.message}\n{cleaned_answer}",
                     retrieved_sources=verified_source_dicts,
-                    catalog_sources_fn=catalog_sources,
+                    catalog_sources_fn=_topic_catalog,
                     max_items=5,
                     retrieved_at=retrieved_at,
                 )
