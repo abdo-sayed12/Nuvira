@@ -81,13 +81,13 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
              patch("backend.api.metadata_aware_retrieve", return_value=[]), \
              patch("backend.api.rerank_evidence", return_value=[]), \
              patch("backend.api.search_verified_medical_web", return_value=[]), \
-             patch("backend.api.generate_clinical_answer", return_value="Heel spur pain is often linked to plantar fascia strain.\n\nSupporting References:\n- Fake"):
-            res_empty = client.post("/api/chat", json={"message": "What causes heel spur pain?"})
+             patch("backend.api.generate_clinical_answer", return_value="General safe guidance follows.\n\nSupporting References:\n- Fake"):
+            res_empty = client.post("/api/chat", json={"message": "What causes hiccups?"})
             assert res_empty.status_code == 200
             body = res_empty.json()
             assert body["sources"] == []
             assert "No verified trusted source" in body["answer"]
-            assert "Heel spur pain is often linked to plantar fascia strain." in body["answer"]
+            assert "General safe guidance follows." in body["answer"]
             assert "Supporting References" not in body["answer"]
 
         # Case 2: Local returns empty, external MedlinePlus fallback returns verified NIH chunk
@@ -107,9 +107,11 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
             res_ext = client.post("/api/chat", json={"message": "What causes tension headache?"})
             assert res_ext.status_code == 200
             body_ext = res_ext.json()
-            assert len(body_ext["sources"]) == 1
-            assert body_ext["sources"][0]["url"] == "https://medlineplus.gov/tensionheadache.html"
-            assert body_ext["sources"][0]["publisher"] == "MedlinePlus (National Library of Medicine / NIH)"
+            ext_urls = [s["url"] for s in body_ext["sources"]]
+            assert "https://medlineplus.gov/tensionheadache.html" in ext_urls
+            # Curated Arabic catalog links for the topic may come first.
+            assert all(u.startswith("https://") for u in ext_urls)
+            assert len(ext_urls) <= 5
 
         # Case 3: Retriever returns verified WHO chunk -> sources contains exact https object
         mock_chunk = {
@@ -129,13 +131,15 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
             assert res_ok.status_code == 200
             body = res_ok.json()
             assert "Supporting References" not in body["answer"]
-            assert len(body["sources"]) == 1
-            src = body["sources"][0]
-            assert src["title"] == "Nutritional anaemias: tools for effective prevention and control"
-            assert src["publisher"] == "World Health Organization (WHO)"
-            assert src["url"] == "https://www.who.int/publications/i/item/9789241513067"
-            assert src["url"].startswith("https://")
-            assert "retrieved_at" in src and src["retrieved_at"]
+            who = [
+                s for s in body["sources"]
+                if s["url"] == "https://www.who.int/publications/i/item/9789241513067"
+            ]
+            assert who, "the retrieved WHO publication must stay in sources"
+            assert who[0]["title"] == "Nutritional anaemias: tools for effective prevention and control"
+            assert who[0]["publisher"] == "World Health Organization (WHO)"
+            assert all(s["url"].startswith("https://") for s in body["sources"])
+            assert all(s["retrieved_at"] for s in body["sources"])
     finally:
         app.dependency_overrides.clear()
 

@@ -26,7 +26,10 @@ from backend.generator import (
     strip_ungrounded_references,
 )
 from backend.safety import detect_risk_level
+from backend import tts as tts_engine
 from backend.sources_catalog import resolve_source_metadata, verify_sources
+from backend.arabic_sources import catalog_sources
+from backend.scope import classify_scope, detect_language, refusal_text
 from backend.auth_middleware import get_current_user, get_verified_user, UserIdentity
 from backend.config import AI_MAX_CONCURRENT_REQUESTS, AI_MAX_QUERY_CHARS, AI_PROVIDER_TIMEOUT_SECONDS, AI_QUEUE_TIMEOUT_SECONDS, LLM_MODEL_NAME, SUPABASE_ANON_KEY, SUPABASE_URL
 from backend.rate_limit import enforce, route_scope, client_ip, account_dimension, enforce_daily_quota
@@ -258,102 +261,69 @@ class FeedbackRequest(BaseModel):
 
 class TTSRequest(BaseModel):
     text: str
+    lang: str | None = None
 
 TTS_CACHE = {}
 
 @app.post("/api/tts")
 async def generate_tts(request: TTSRequest, user: UserIdentity = Depends(get_verified_user)):
-    text = request.text
-    import re
-    import hashlib
+    """Speak an answer with the neural voice that matches its language/dialect."""
     from fastapi.responses import StreamingResponse
-    from backend.config import GROQ_API_KEY
-    from groq import AsyncGroq
-    
-    # Exclude references section from TTS
-    if "المراجع الطبية الداعمة" in text:
-        text = text.split("المراجع الطبية الداعمة")[0]
-        
-    # Fast initial cleanup
-    text = re.sub(r'(\*\*|##|\*|__|_|~|`|\||-{3,})', '', text)
-    text = re.sub(r'\[([^\]]+)\]\([^)]+\)', r'\1', text)
-    # Remove structural headers and lists aggressively
-    text = re.sub(r'^(التقييم الأولي|التحليل الطبي والأسباب المحتملة|الإرشادات|المراجع|Initial Assessment|Medical Analysis|Recommendations|References).*$', '', text, flags=re.MULTILINE)
-    text = re.sub(r'^#{1,6}\s*', '', text, flags=re.MULTILINE)
-    text = re.sub(r'^[\s]*[-*•◦▪▫]\s*', '', text, flags=re.MULTILINE)
-    text = re.sub(r'https?:\/\/[^\s]+', '', text)
-    text = re.sub(r'[\U00010000-\U0010ffff]', '', text)
-    text = text.replace('🩺', '').replace('💡', '').replace('🚩', '').replace('📋', '').replace('👨‍⚕️', '').replace('📚', '')
-    text = text.replace('\n', ' ').strip()
-    
-    if not text:
-        return Response(content=b"", media_type="audio/mpeg")
-    
-    try:
-        from langdetect import detect
-        lang = detect(text)
-    except Exception:
-        lang = 'en'
-        
-    base_lang = lang.split('-')[0]
-    
-    # Groq Processing for Arabic (Diacritization and Conversational tone)
-    if base_lang == 'ar' and GROQ_API_KEY:
-        try:
-            groq_client = AsyncGroq(api_key=GROQ_API_KEY)
-            prompt = (
-                "حول هذا النص الطبي إلى حديث طبيب بشري متصل بالعامية المصرية الراقية والمريحة. "
-                "احذف أي بقايا عناوين رسمية، واضبط التشكيل الصوتي للكلمات العامية (مثل وَجَعَك، ضَهْرَك) ليقرأها محرك الصوت كنطق إنساني طبيعي 100%. "
-                "استبدل النقاط الفاصلة بأدوات ربط طبيعية (مثل 'وكمان' أو 'عشان كده'). أخرج النص فقط دون أي تعليقات أو مقدمات:\n\n"
-                f"{text}"
-            )
-            response = await groq_client.chat.completions.create(
-                model=LLM_MODEL_NAME,
-                messages=[{"role": "user", "content": prompt}],
-                temperature=0.0,
-                max_tokens=1024,
-                timeout=10.0
-            )
-            text = response.choices[0].message.content.strip()
-        except Exception as e:
-            print(f"Groq TTS processing failed: {e}")
 
-    voice_map = {
-        'ar': 'ar-EG-SalmaNeural',
-        'en': 'en-US-AriaNeural',
-        'es': 'es-ES-ElviraNeural',
-        'de': 'de-DE-KatjaNeural',
-        'fr': 'fr-FR-DeniseNeural',
-        'it': 'it-IT-ElsaNeural',
-        'zh-cn': 'zh-CN-XiaoxiaoNeural',
-        'ru': 'ru-RU-SvetlanaNeural'
-    }
-    
-    voice = voice_map.get(base_lang, 'en-US-AriaNeural')
-    rate = "+5%" if base_lang == 'ar' else "+0%"
-    pitch = "-2Hz" if base_lang == 'ar' else "+0Hz"
-    
-    cache_key = hashlib.md5(f"{voice}:{rate}:{pitch}:{text}".encode()).hexdigest()
-    if cache_key in TTS_CACHE:
-        return Response(content=TTS_CACHE[cache_key], media_type="audio/mpeg")
-    
-    import edge_tts
-    
+    spoken, locale, voice, rate = tts_engine.prepare(request.text, request.lang)
+    if not spoken:
+        # Nothing readable: answer 204 so the client falls back instead of hanging.
+        return Response(status_code=204)
+
+    pitch = tts_engine.pitch_for(locale)
+    key = tts_engine.cache_key(voice, rate, pitch, spoken)
+    cached = tts_engine.cache_get(key)
+    if cached:
+        return Response(content=cached, media_type="audio/mpeg",
+                        headers={"X-Nuvira-Voice": voice, "X-Nuvira-Locale": locale})
+
     async def audio_stream():
-        communicate = edge_tts.Communicate(text, voice, rate=rate, pitch=pitch)
-        audio_data = b""
-        async for chunk in communicate.stream():
-            if chunk["type"] == "audio":
-                audio_data += chunk["data"]
-                yield chunk["data"]
-                
-        # Cache after completion
-        if len(TTS_CACHE) > 1000:
-            TTS_CACHE.clear()
-        TTS_CACHE[cache_key] = audio_data
+        buffer = b""
+        async for chunk in tts_engine.stream_audio(spoken, voice, rate, pitch):
+            buffer += chunk
+            yield chunk
+        if buffer:
+            tts_engine.cache_put(key, buffer)
 
-    return StreamingResponse(audio_stream(), media_type="audio/mpeg")
+    headers = {"X-Nuvira-Voice": voice, "X-Nuvira-Locale": locale}
+    try:
+        # Prime the stream so a failing voice can fall back before any audio is sent.
+        generator = tts_engine.stream_audio(spoken, voice, rate, pitch)
+        first = await generator.__anext__()
+    except StopAsyncIteration:
+        return Response(status_code=204)
+    except Exception as error:
+        print(f"TTS voice {voice} failed ({error}); trying fallbacks")
+        for fallback in tts_engine.fallback_voices(locale)[1:]:
+            try:
+                generator = tts_engine.stream_audio(spoken, fallback, rate, tts_engine.pitch_for(fallback))
+                first = await generator.__anext__()
+                headers["X-Nuvira-Voice"] = fallback
+                break
+            except Exception as inner:
+                print(f"TTS fallback {fallback} failed: {inner}")
+                continue
+        else:
+            # Every neural voice failed: the client switches to browser speech.
+            raise HTTPException(status_code=503, detail="Speech is temporarily unavailable")
 
+    async def relay():
+        buffer = first
+        yield first
+        try:
+            async for chunk in generator:
+                buffer += chunk
+                yield chunk
+        finally:
+            if buffer:
+                tts_engine.cache_put(key, buffer)
+
+    return StreamingResponse(relay(), media_type="audio/mpeg", headers=headers)
 
 
 @app.post("/api/chat", response_model=QueryResponse)
@@ -458,12 +428,22 @@ async def chat_endpoint(
                     risk_level="urgent"
                 )
 
-            # 2. Greeting Check
+            # 2. Scope gate: Nuvira answers health questions only.
+            scope = classify_scope(query_request.message)
+            if scope == "off_topic" and not query_request.file_base64:
+                return QueryResponse(
+                    answer=refusal_text(detect_language(query_request.message)),
+                    sources=[],
+                    risk_level="normal",
+                )
+
+            # 3. Greeting Check
             greeting = greeting_response(final_message) if not query_request.file_base64 else None
             if greeting is not None:
                 answer = greeting
                 top_chunks = []
                 verified_source_dicts = []
+                catalog_dicts = []
             else:
                 from datetime import datetime, timezone
                 from backend.generator import translate_to_english_medical_query
@@ -496,6 +476,7 @@ async def chat_endpoint(
 
                 retrieved_at = datetime.now(timezone.utc).isoformat()
                 verified_source_dicts = _extract_verified_sources(top_chunks)
+                catalog_dicts = []
 
                 if not top_chunks or not verified_source_dicts:
                     try:
@@ -515,9 +496,18 @@ async def chat_endpoint(
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
                 )
                 cleaned_answer = strip_ungrounded_references(raw_answer)
+                # Re-pick catalog links now that the answer names the condition.
+                catalog_dicts = catalog_sources(
+                    f"{query_request.message}\n{cleaned_answer}", max_items=3, retrieved_at=retrieved_at
+                )
 
-                if not active_chunks or not verified_source_dicts:
-                    verified_source_dicts = []
+                catalog_urls = {item["url"] for item in catalog_dicts}
+                merged_sources = catalog_dicts + [
+                    item for item in verified_source_dicts if item["url"] not in catalog_urls
+                ][: max(0, 5 - len(catalog_dicts))]
+                verified_source_dicts = merged_sources
+
+                if not verified_source_dicts:
                     notice = no_verified_source_notice(final_message)
                     answer = f"{notice}\n\n{cleaned_answer}".strip() if cleaned_answer else no_verified_source_response(final_message)
                 else:
