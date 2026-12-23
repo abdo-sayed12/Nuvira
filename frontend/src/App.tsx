@@ -410,7 +410,9 @@ function AppContent() {
             <div className="border-t border-white/5">
               <div className="container-page flex flex-col items-center justify-between gap-1 py-4 text-[11px] text-slate-600 sm:flex-row">
                 <p>© {new Date().getFullYear()} Nuvira · Evidence-Grounded Health Intelligence</p>
-                <p className="font-medium text-teal-500/80">Built for clarity, safety, and trust.</p>
+                <p className="font-medium text-teal-500/80" dir="auto">
+                  من تطوير عبدالرحمن السيد · Developed by Abdelrahman El-Sayed
+                </p>
               </div>
             </div>
           </footer>
