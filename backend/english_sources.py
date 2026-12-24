@@ -331,8 +331,13 @@ def catalog_sources(text: str, max_items: int = 3, retrieved_at: str | None = No
             ranked.append((-score, specialty_rank, position, title, f"{publisher} · {label}", url))
 
     ranked.sort()
+    relevant = [row for row in ranked if row[0] < 0]
+    if len(relevant) >= 3:
+        ranked = relevant
     for _score, _rank, _position, title, publisher, url in ranked:
         if url in seen:
+            continue
+        if _score == 0 and len(sources) >= 3:
             continue
         seen.add(url)
         sources.append({"title": title, "publisher": publisher, "url": url, "retrieved_at": timestamp})

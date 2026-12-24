@@ -190,7 +190,10 @@ def select_language_matched_sources(
             if _take(item) and len(selected) >= max_items:
                 return selected
 
-    # 3. Nothing in the asked language: fall back and say so on each source.
+    # 3. Nothing at all in the asked language: fall back and say so on each source.
+    if selected:
+        return selected
+
     for item in retrieved_sources or []:
         if is_arabic_source(item) == answer_is_arabic:
             continue

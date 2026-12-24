@@ -26,6 +26,7 @@ from backend.generator import (
     strip_ungrounded_references,
 )
 from backend.safety import detect_risk_level
+from backend.dosing import contains_personal_dose, is_personal_dose_request, safe_dose_answer
 from backend import tts as tts_engine
 from backend.sources_catalog import (
     is_arabic_text,
@@ -502,6 +503,12 @@ async def chat_endpoint(
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
                 )
                 cleaned_answer = strip_ungrounded_references(raw_answer)
+                # Personal doses are never acceptable, whatever the model produced.
+                if is_personal_dose_request(query_request.message) and contains_personal_dose(cleaned_answer):
+                    print("Dosing guard: replaced a personal-dose answer with the safe response")
+                    cleaned_answer = safe_dose_answer(
+                        detect_language(cleaned_answer or query_request.message)
+                    )
                 answer_is_arabic = is_arabic_text(cleaned_answer or query_request.message)
 
                 def _topic_catalog(catalog_fn):
