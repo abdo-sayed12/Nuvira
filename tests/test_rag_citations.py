@@ -292,6 +292,14 @@ def test_medlineplus_rejects_palliative_noise_and_ranks_title_match():
           <content name="title">Hospice Care</content>
           <content name="FullSummary">End-of-life symptom management.</content>
         </document>
+        <document url="https://medlineplus.gov/chroniclymphocyticleukemia.html">
+          <content name="title">Chronic Lymphocytic Leukemia</content>
+          <content name="FullSummary">Includes migraine and pain mentions.</content>
+        </document>
+        <document url="https://medlineplus.gov/genetictesting.html">
+          <content name="title">Genetic Testing</content>
+          <content name="FullSummary">Testing for conditions such as migraine.</content>
+        </document>
         <document url="https://medlineplus.gov/migraine.html">
           <content name="title">Migraine</content>
           <content name="FullSummary">Migraine is a neurological condition causing throbbing headache.</content>

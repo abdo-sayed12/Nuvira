@@ -30,7 +30,12 @@ _FILLER_WORDS = {
     "prevention", "prevent", "preventing", "diagnosis", "diagnose", "overview",
     "guidance", "guide", "help", "explain", "tell", "patient", "patients",
     "person", "people", "should", "could", "would", "handled", "handle",
+    "chronic", "acute", "severe", "mild", "syndrome", "disease", "diseases",
+    "disorder", "disorders", "condition", "conditions", "illness", "problem",
+    "problems", "issue", "issues", "test", "testing", "health", "medical",
+    "general", "common",
 }
+_GENERIC_BODY_WORDS = {"pain", "ache", "care", "drug", "drugs", "medicine", "medicines"}
 _NOISE_TITLES = ("palliative care", "hospice care", "end of life")
 
 
@@ -69,10 +74,19 @@ def _query_tokens(term: str) -> list[str]:
     return [t.lower() for t in re.findall(r"[A-Za-z0-9]{3,}", term or "") if t.lower() not in _FILLER_WORDS]
 
 
+def _token_matches_title(tok: str, title_lower: str) -> bool:
+    if tok in title_lower:
+        return True
+    if len(tok) >= 6:
+        stem = tok[:5]
+        return any(word.startswith(stem) for word in re.findall(r"[a-z0-9]+", title_lower))
+    return False
+
+
 def _search_medlineplus(client: httpx.Client, term: str, max_results: int) -> list[dict[str, Any]]:
     resp = client.get(
         MEDLINEPLUS_SEARCH_URL,
-        params={"db": "healthTopics", "term": term, "retmax": max(max_results * 2, 6)},
+        params={"db": "healthTopics", "term": term, "retmax": max(max_results * 2, 8)},
     )
     resp.raise_for_status()
     xml_text = resp.text or ""
@@ -81,7 +95,8 @@ def _search_medlineplus(client: httpx.Client, term: str, max_results: int) -> li
 
     root = ET.fromstring(xml_text)
     tokens = _query_tokens(term)
-    scored: list[tuple[int, int, int, dict[str, Any]]] = []
+    specific_tokens = [tok for tok in tokens if tok not in _GENERIC_BODY_WORDS] or tokens
+    scored: list[tuple[int, int, int, int, dict[str, Any]]] = []
     seen_urls: set[str] = set()
 
     for idx, doc in enumerate(root.findall(".//list/document")):
@@ -108,14 +123,17 @@ def _search_medlineplus(client: httpx.Client, term: str, max_results: int) -> li
         ):
             continue
 
-        title_hits = sum(1 for tok in tokens if tok in title_lower)
-        summary_hits = sum(1 for tok in tokens if tok in summary_head)
-        if tokens and title_hits == 0 and summary_hits == 0:
+        specific_title_hits = sum(1 for tok in specific_tokens if _token_matches_title(tok, title_lower))
+        if specific_tokens and specific_title_hits == 0:
             continue
+
+        total_title_hits = sum(1 for tok in tokens if _token_matches_title(tok, title_lower))
+        summary_hits = sum(1 for tok in tokens if tok in summary_head)
 
         seen_urls.add(url)
         scored.append((
-            -title_hits,
+            -specific_title_hits,
+            -total_title_hits,
             -summary_hits,
             idx,
             {
@@ -130,8 +148,8 @@ def _search_medlineplus(client: httpx.Client, term: str, max_results: int) -> li
             },
         ))
 
-    scored.sort(key=lambda row: (row[0], row[1], row[2]))
-    return [row[3] for row in scored[:max_results]]
+    scored.sort(key=lambda row: (row[0], row[1], row[2], row[3]))
+    return [row[4] for row in scored[:max_results]]
 
 
 def _search_pubmed(client: httpx.Client, term: str, max_results: int) -> list[dict[str, Any]]:

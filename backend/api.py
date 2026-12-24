@@ -486,9 +486,10 @@ async def chat_endpoint(
                 catalog_dicts = []
 
                 if not top_chunks or not verified_source_dicts:
+                    web_query = query_request.message if detect_language(query_request.message) == "en" else english_query
                     try:
                         external_chunks = await asyncio.wait_for(
-                            asyncio.to_thread(search_verified_medical_web, english_query, 4),
+                            asyncio.to_thread(search_verified_medical_web, web_query, 4),
                             timeout=5.0,
                         )
                     except Exception:
