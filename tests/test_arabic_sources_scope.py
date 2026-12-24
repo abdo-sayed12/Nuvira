@@ -53,8 +53,11 @@ def test_catalog_sources_shape():
 
 
 def test_condition_link_wins_over_specialty_link():
-    titles = [s["title"] for s in catalog_sources("عندي صداع نصفي ومحتاج مساعدة", max_items=1)]
+    items = catalog_sources("ما هي أعراض الصداع النصفي وكيف أتعامل معه؟", max_items=5)
+    titles = [s["title"] for s in items]
+    urls = [s["url"] for s in items]
     assert titles and "صداع نصفي" in titles[0]
+    assert not any("Stroke" in u or "MultipleSclerosis" in u for u in urls)
 
 
 def test_unknown_topic_returns_nothing():

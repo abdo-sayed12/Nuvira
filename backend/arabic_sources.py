@@ -327,7 +327,7 @@ KEYWORDS: dict[str, tuple[str, ...]] = {
 # Condition-level deep links for the complaints people ask about most often.
 # (keywords, Arabic page title, publisher, url) - checked on the same date.
 CONDITIONS: list[tuple[tuple[str, ...], str, str, str]] = [
-    (("صداع نصفي", "الشقيقة", "شقيقه", "migraine"),
+    (("صداع نصفي", "الصداع النصفي", "الشقيقة", "شقيقه", "migraine"),
      "صداع نصفي: الأعراض والأسباب", MAYO,
      "https://www.mayoclinic.org/ar/diseases-conditions/migraine-headache/symptoms-causes/syc-20360201"),
     (("الم في الظهر", "ألم في الظهر", "وجع في الظهر", "اسفل الظهر", "أسفل الظهر", "ضهر", "ضهري",
@@ -456,6 +456,10 @@ def _title_tokens(text: str) -> list[str]:
     return [token for token in tokens if token not in _TITLE_STOPWORDS]
 
 
+def _strip_al(text: str) -> str:
+    return re.sub(r"(?:^|(?<=\s))ال", "", text)
+
+
 def catalog_sources(text: str, max_items: int = 3, retrieved_at: str | None = None) -> list[dict[str, str]]:
     """Pick verified Arabic deep links for the topic of `text`.
 
@@ -469,10 +473,15 @@ def catalog_sources(text: str, max_items: int = 3, retrieved_at: str | None = No
 
     # Condition-specific pages first: they are the closest match to the topic.
     haystack = _normalize(text)
+    haystack_no_al = _strip_al(haystack)
     for words, title, publisher, url in CONDITIONS:
         if url in seen:
             continue
-        if any(matches_word(_normalize(word), haystack) for word in words):
+        if any(
+            matches_word(_normalize(word), haystack)
+            or matches_word(_strip_al(_normalize(word)), haystack_no_al)
+            for word in words
+        ):
             seen.add(url)
             sources.append({
                 "title": title,
@@ -489,26 +498,25 @@ def catalog_sources(text: str, max_items: int = 3, retrieved_at: str | None = No
     # Rank every candidate page by how many of its own title words appear in the
     # topic. Taking each specialty's list in catalog order put stroke and MS
     # pages in front of the hypertension page for a blood-pressure question.
-    haystack = _normalize(text)
     ranked: list[tuple[int, int, int, str, str, str]] = []
     for specialty_rank, key in enumerate(specialties):
         label, links = CATALOG[key]
         for position, (title, publisher, url) in enumerate(links):
             if url in seen:
                 continue
-            score = sum(1 for token in _title_tokens(title) if token in haystack)
+            score = sum(
+                1 for token in _title_tokens(title)
+                if token in haystack or _strip_al(token) in haystack_no_al
+            )
             ranked.append((-score, specialty_rank, position, title, f"{publisher} · {label}", url))
 
     ranked.sort()
     relevant = [row for row in ranked if row[0] < 0]
-    if len(relevant) >= 3:
-        # Enough on-topic pages: never pad the list with a page about another
-        # condition just because it sits in the same specialty.
+    if sources or relevant:
+        # Already found on-topic pages: never pad with unrelated conditions in the same specialty.
         ranked = relevant
     for _score, _specialty_rank, _position, title, publisher, url in ranked:
         if url in seen:
-            continue
-        if _score == 0 and len(sources) >= 3:
             continue
         seen.add(url)
         sources.append({
