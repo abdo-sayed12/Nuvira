@@ -500,8 +500,15 @@ def catalog_sources(text: str, max_items: int = 3, retrieved_at: str | None = No
             ranked.append((-score, specialty_rank, position, title, f"{publisher} · {label}", url))
 
     ranked.sort()
+    relevant = [row for row in ranked if row[0] < 0]
+    if len(relevant) >= 3:
+        # Enough on-topic pages: never pad the list with a page about another
+        # condition just because it sits in the same specialty.
+        ranked = relevant
     for _score, _specialty_rank, _position, title, publisher, url in ranked:
         if url in seen:
+            continue
+        if _score == 0 and len(sources) >= 3:
             continue
         seen.add(url)
         sources.append({
