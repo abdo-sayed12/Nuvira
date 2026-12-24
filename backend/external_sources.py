@@ -20,6 +20,18 @@ PUBMED_ESUMMARY_URL = "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fc
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 _WHITESPACE_RE = re.compile(r"\s+")
 _XML_UNSAFE_RE = re.compile(r"<!\s*(?:DOCTYPE|ENTITY)", re.IGNORECASE)
+_FILLER_WORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "by", "can", "do", "does",
+    "for", "from", "how", "i", "in", "is", "it", "me", "my", "of", "on",
+    "or", "the", "to", "what", "when", "where", "which", "who", "why", "with",
+    "about", "cause", "causes", "symptom", "symptoms", "sign", "signs",
+    "management", "manage", "managing", "treatment", "treat", "treating",
+    "therapy", "therapies", "remedy", "remedies", "cure", "cures", "relief",
+    "prevention", "prevent", "preventing", "diagnosis", "diagnose", "overview",
+    "guidance", "guide", "help", "explain", "tell", "patient", "patients",
+    "person", "people", "should", "could", "would", "handled", "handle",
+}
+_NOISE_TITLES = ("palliative care", "hospice care", "end of life")
 
 
 def _strip_html(raw: str) -> str:
@@ -45,13 +57,22 @@ def _is_allowed_external_url(url: str) -> bool:
 
 def _clean_search_phrase(query: str) -> str:
     cleaned = _WHITESPACE_RE.sub(" ", (query or "").strip())
-    return cleaned[:160]
+    if not cleaned:
+        return ""
+    tokens = re.findall(r"[A-Za-z0-9-]+", cleaned)
+    focused = [t for t in tokens if t.lower() not in _FILLER_WORDS]
+    phrase = " ".join(focused) if focused else cleaned
+    return phrase[:160]
+
+
+def _query_tokens(term: str) -> list[str]:
+    return [t.lower() for t in re.findall(r"[A-Za-z0-9]{3,}", term or "") if t.lower() not in _FILLER_WORDS]
 
 
 def _search_medlineplus(client: httpx.Client, term: str, max_results: int) -> list[dict[str, Any]]:
     resp = client.get(
         MEDLINEPLUS_SEARCH_URL,
-        params={"db": "healthTopics", "term": term, "retmax": max_results},
+        params={"db": "healthTopics", "term": term, "retmax": max(max_results * 2, 6)},
     )
     resp.raise_for_status()
     xml_text = resp.text or ""
@@ -59,10 +80,11 @@ def _search_medlineplus(client: httpx.Client, term: str, max_results: int) -> li
         return []
 
     root = ET.fromstring(xml_text)
-    chunks: list[dict[str, Any]] = []
+    tokens = _query_tokens(term)
+    scored: list[tuple[int, int, int, dict[str, Any]]] = []
     seen_urls: set[str] = set()
 
-    for doc in root.findall(".//list/document"):
+    for idx, doc in enumerate(root.findall(".//list/document")):
         url = (doc.attrib.get("url") or "").strip()
         if not _is_allowed_external_url(url) or url in seen_urls:
             continue
@@ -79,21 +101,37 @@ def _search_medlineplus(client: httpx.Client, term: str, max_results: int) -> li
         if not title or not summary:
             continue
 
-        seen_urls.add(url)
-        chunks.append({
-            "text": f"{title}\n\n{summary}"[:4000],
-            "metadata": {
-                "url": url,
-                "title": title,
-                "publisher": "MedlinePlus (National Library of Medicine / NIH)",
-                "section_name": title,
-                "section_number": "MedlinePlus Health Topic",
-            },
-        })
-        if len(chunks) >= max_results:
-            break
+        title_lower = title.lower()
+        summary_head = summary[:500].lower()
+        if any(noise in title_lower for noise in _NOISE_TITLES) and not any(
+            noise_tok in tokens for noise_tok in ("palliative", "hospice", "life")
+        ):
+            continue
 
-    return chunks
+        title_hits = sum(1 for tok in tokens if tok in title_lower)
+        summary_hits = sum(1 for tok in tokens if tok in summary_head)
+        if tokens and title_hits == 0 and summary_hits == 0:
+            continue
+
+        seen_urls.add(url)
+        scored.append((
+            -title_hits,
+            -summary_hits,
+            idx,
+            {
+                "text": f"{title}\n\n{summary}"[:4000],
+                "metadata": {
+                    "url": url,
+                    "title": title,
+                    "publisher": "MedlinePlus (National Library of Medicine / NIH)",
+                    "section_name": title,
+                    "section_number": "MedlinePlus Health Topic",
+                },
+            },
+        ))
+
+    scored.sort(key=lambda row: (row[0], row[1], row[2]))
+    return [row[3] for row in scored[:max_results]]
 
 
 def _search_pubmed(client: httpx.Client, term: str, max_results: int) -> list[dict[str, Any]]:

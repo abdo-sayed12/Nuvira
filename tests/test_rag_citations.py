@@ -267,3 +267,60 @@ def test_external_sources_allowlist_and_xml_parsing():
     assert results[0]["metadata"]["title"] == "Headache"
     assert results[1]["metadata"]["url"] == "https://pubmed.ncbi.nlm.nih.gov/12345678/"
     assert "PubMed" in results[1]["metadata"]["publisher"]
+
+
+def test_medlineplus_rejects_palliative_noise_and_ranks_title_match():
+    class FakeResponse:
+        def __init__(self, text="", json_data=None):
+            self.text = text
+            self._json = json_data or {}
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self._json
+
+    xml_payload = """<?xml version="1.0" encoding="UTF-8"?>
+    <nlmSearchResult>
+      <list>
+        <document url="https://medlineplus.gov/palliativecare.html">
+          <content name="title">Palliative Care</content>
+          <content name="FullSummary">Pain and symptom management for serious illness and migraine pain.</content>
+        </document>
+        <document url="https://medlineplus.gov/hospicecare.html">
+          <content name="title">Hospice Care</content>
+          <content name="FullSummary">End-of-life symptom management.</content>
+        </document>
+        <document url="https://medlineplus.gov/migraine.html">
+          <content name="title">Migraine</content>
+          <content name="FullSummary">Migraine is a neurological condition causing throbbing headache.</content>
+        </document>
+      </list>
+    </nlmSearchResult>
+    """
+    captured_terms = []
+
+    class FakeClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            return False
+
+        def get(self, url, params=None):
+            if "wsearch.nlm.nih.gov" in url:
+                captured_terms.append(params.get("term"))
+                return FakeResponse(text=xml_payload)
+            if "esearch.fcgi" in url:
+                return FakeResponse(json_data={"esearchresult": {"idlist": []}})
+            raise AssertionError(f"Unexpected URL: {url}")
+
+    with patch("backend.external_sources.httpx.Client", FakeClient):
+        results = search_verified_medical_web("What are the symptoms and management of migraine?", max_results=4)
+
+    assert captured_terms == ["migraine"]
+    assert [r["metadata"]["url"] for r in results] == ["https://medlineplus.gov/migraine.html"]
