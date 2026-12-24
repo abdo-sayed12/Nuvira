@@ -33,9 +33,10 @@ _PER_KG = re.compile(
 
 # Wording that turns a number into "what this person should take".
 _DIRECTIVE = re.compile(
-    r"(give|giving|take|taking|administer|he\s+should|she\s+should|you\s+should|"
+    r"(give|giving|take|taking|administer|(?:needs?|requires?)\s+\d|recommended\s+(?:dose|amount)|"
+    r"he\s+should|she\s+should|you\s+should|they\s+should|"
     r"your\s+dose|his\s+dose|her\s+dose|start\s+with|no\s+more\s+than|do\s+not\s+exceed|"
-    r"عدم\s+تجاوز|دون\s+تجاوز|أقصى\s+جرعة|اقصى\s+جرعة|"
+    r"عدم\s+تجاوز|دون\s+تجاوز|أقصى\s+جرعة|اقصى\s+جرعة|يحتاج|تحتاج|يأخذ|تأخذ|الجرعة\s+هي|"
     r"أعطيه|اعطيه|أعطيها|اعطيها|خد|خذ|الجرعة|جرعته|جرعتها|لازم\s+تاخد|لازم\s+تأخذ|"
     r"ما\s+تتجاوزش|لا\s+تتجاوز|ابدأ\s+بـ|تبدأ\s+بـ|يعطى|تُعطى|تعطى)",
     re.IGNORECASE,
@@ -44,24 +45,30 @@ _DIRECTIVE = re.compile(
 # Computation wording that means the model did the maths for this person.
 _COMPUTED = re.compile(
     r"(works?\s+out|comes?\s+to|equals|which\s+gives|that\s+is\s+about|approximately|about\s+\d|"
-    r"roughly|calculated|calculation|"
-    r"احسب|نحسب|النتيجة|يساوي|يعادل|تقريبا|تقريباً|حوالي|الحد\s+الأدنى|الحد\s+الاقصى|الحد\s+الأقصى)",
+    r"roughly|calculated|calculation|weighing\s+\d|"
+    r"for\s+(?:a|an|the|your|this)\s+(?:[\w.-]+\s+){0,4}?(?:child|kid|baby|infant|patient|person)\b|"
+    r"احسب|نحسب|النتيجة|يساوي|يعادل|تقريبا|تقريباً|حوالي|الحد\s+الأدنى|الحد\s+الاقصى|الحد\s+الأقصى|وزن\s+\d)",
     re.IGNORECASE,
 )
 
 _DOSE_WORDS = re.compile(
-    r"(dose|dosage|how\s+many\s+(?:mg|ml|mcg)|how\s+much\s+(?:should|can|do)|"
-    r"جرعة|كام\s+مل|كام\s+مجم|كام\s+مغ|كام\s+حبة|كام\s+قرص|أد\s+إيه|اد\s+ايه|كم\s+مل|كم\s+مجم|كم\s+حبة)",
+    r"(dose|dosage|dosing|how\s+many\s+(?:mg|mgs|ml|mls|mcg|milliliters?|milligrams?|tablets?|pills?|drops?|teaspoons?)|"
+    r"how\s+much\b|"
+    r"جرعة|جرعته|جرعتها|كام\s+(?:مل|مجم|مغ|حبة|قرص|نقطة|قطرة)|"
+    r"كم\s+(?:مل|مجم|مغ|حبة|قرص|نقطة|قطرة|الجرعة)|أد\s+إيه|اد\s+ايه|قد\s+إيه|قد\s+ايه)",
     re.IGNORECASE,
 )
 
 _PERSONAL = re.compile(
-    r"(my\s+(?:\d+[-\s]*(?:year|yr)s?[-\s]*old\s+)?(?:son|daughter|child|kid|baby|mother|father|wife|husband|mum|mom|dad)|"
+    r"((?:my|for\s+(?:a|an|my|the)|give\s+(?:a|an|my|the))\s+(?:[\w.-]+\s+){0,4}?(?:son|daughter|child|kid|baby|infant|toddler|mother|father|parent|wife|husband|mum|mom|dad|patient|person)\b|"
     r"my\s+\d+[-\s]*(?:year|yr)s?[-\s]*old|"
+    r"\b\d+(?:[.,]\d+)?\s*(?:kg|kgs|kilograms?|lbs?|pounds?|months?\s+old|years?\s+old|yrs?\s+old)\b|"
     r"i\s+am\s+\d|i'm\s+\d|i\s+weigh|my\s+weight|he\s+weighs|she\s+weighs|for\s+me|"
     r"give\s+(?:him|her|them)|for\s+my\s+|"
+    r"\d+(?:[.,]\d+)?\s*(?:كيلو|كجم|كغ|كيلوجرام|كيلوغرام|سنة|سنين|سنه|سنوات|شهور|أشهر|اشهر|شهر)|"
+    r"لطفل|لرضيع|لمريض|عمره|عمرها|عمري|سنه\s+\d|سنها\s+\d|"
     r"ابني|بنتي|ابنتي|طفلي|ابويا|أبويا|امي|أمي|مراتي|جوزي|عندي\s+\d|وزنه|وزنها|وزني|"
-    r"أنا\s+عندي|انا\s+عندي|عندي\s+سنه|عندها\s+سنه|لطفلي|لابني|لابنتي)",
+    r"أنا\s+عندي|انا\s+عندي|لطفلي|لابني|لابنتي)",
     re.IGNORECASE,
 )
 
@@ -96,6 +103,7 @@ _SAFE_ANSWER_FALLBACK_LANGUAGES = ("fr", "de", "es", "it", "ru", "zh", "ja", "ko
 
 def _normalize(text: str) -> str:
     lowered = unicodedata.normalize("NFKC", text or "").lower()
+    lowered = lowered.replace("\u202f", " ").replace("\xa0", " ")
     return re.sub(r"[\u064b-\u065f\u0670]", "", lowered)
 
 

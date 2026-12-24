@@ -174,7 +174,13 @@ def test_english_answer_without_retrieval_cites_english_catalog():
     """An English answer must never be left without citations."""
     from fastapi.testclient import TestClient
     from backend.api import app
+    from backend.auth_middleware import UserIdentity, get_verified_user
 
+    app.dependency_overrides[get_verified_user] = lambda: UserIdentity(
+        user_id="test-user-2",
+        email="tester2@nuvira.local",
+        email_verified=True,
+    )
     client = TestClient(app)
     try:
         with patch("backend.generator.translate_to_english_medical_query", return_value="high blood pressure"), \
