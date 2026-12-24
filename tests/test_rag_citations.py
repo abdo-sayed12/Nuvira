@@ -166,6 +166,18 @@ def test_chat_endpoint_zero_retrieval_and_verified_sources():
             assert "https://www.who.int/publications/i/item/9789241513067" not in [
                 s["url"] for s in body_ar["sources"]
             ]
+        # Case 6: Arabic migraine question whose answer mentions vision/eyes must NOT pull eye/blindness links
+        with patch("backend.generator.translate_to_english_medical_query", return_value="migraine"), \
+             patch("backend.api.metadata_aware_retrieve", return_value=[]), \
+             patch("backend.api.rerank_evidence", return_value=[]), \
+             patch("backend.api.search_verified_medical_web", return_value=[]), \
+             patch("backend.api.generate_clinical_answer", return_value="الصداع النصفي قد يسبب تشوش الرؤية وحساسية العيون للضوء."):
+            res_migraine_ar = client.post("/api/chat", json={"message": "ما هي أعراض الصداع النصفي وكيف أتعامل معه؟"})
+            assert res_migraine_ar.status_code == 200
+            migraine_urls = [s["url"] for s in res_migraine_ar.json()["sources"]]
+            assert migraine_urls == [
+                "https://www.mayoclinic.org/ar/diseases-conditions/migraine-headache/symptoms-causes/syc-20360201"
+            ]
     finally:
         app.dependency_overrides.clear()
 

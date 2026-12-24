@@ -524,17 +524,9 @@ async def chat_endpoint(
 
                     def pick(topic_text, *, max_items=3, retrieved_at=None):
                         items = catalog_fn(query_request.message, max_items=max_items, retrieved_at=retrieved_at)
-                        if len(items) >= 3:
+                        if items:
                             return items
-                        seen = {item["url"] for item in items}
-                        for item in catalog_fn(topic_text, max_items=max_items, retrieved_at=retrieved_at):
-                            if item["url"] in seen:
-                                continue
-                            items.append(item)
-                            seen.add(item["url"])
-                            if len(items) >= max_items:
-                                break
-                        return items
+                        return catalog_fn(topic_text, max_items=max_items, retrieved_at=retrieved_at)
 
                     return pick
 
