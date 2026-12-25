@@ -12,7 +12,11 @@ or export it before starting the server. Never commit real keys.
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
+
+# Verified interpreter: CPython 3.10. backend/config.py refuses anything older.
+VERIFIED_PYTHON = (3, 10)
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 

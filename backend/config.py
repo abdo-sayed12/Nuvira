@@ -12,7 +12,25 @@ only ever imports ``backend.config``.
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
+
+# The project is verified on CPython 3.10: that is the interpreter the pinned
+# requirements were resolved and installed on. Older interpreters are refused
+# outright; newer ones run with a warning, because the pins were not tested
+# there.
+VERIFIED_PYTHON = (3, 10)
+if sys.version_info < VERIFIED_PYTHON:
+    raise RuntimeError(
+        f"Nuvira requires Python {VERIFIED_PYTHON[0]}.{VERIFIED_PYTHON[1]} or newer; "
+        f"this interpreter is {sys.version.split()[0]}"
+    )
+if sys.version_info[:2] != VERIFIED_PYTHON:
+    print(
+        f"WARNING: this project is verified on Python {VERIFIED_PYTHON[0]}.{VERIFIED_PYTHON[1]}, "
+        f"and this interpreter is {sys.version.split()[0]}. The pinned requirements "
+        "were not tested here."
+    )
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 

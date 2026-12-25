@@ -26,13 +26,13 @@
 
 ## 🚀 Running it locally from a clean clone
 
-Prerequisites: Python 3.12+, Node 20+, and a Supabase project.
+Prerequisites: Python 3.10 (the version this project is verified on), Node 20+, and a Supabase project.
 
 ```bash
 # 1. Code and dependencies
 git clone https://github.com/abdo-sayed12/Nuvira.git
 cd Nuvira
-python -m venv .venv
+python3.10 -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
