@@ -1,7 +1,8 @@
-import os
 import jwt
 from fastapi import HTTPException
+
 from backend.auth_middleware import SupabaseConfig, UserIdentity
+from backend.token_verifier import TokenVerificationError, TokenVerificationUnavailable, get_verifier
 
 def _decode_token(token: str) -> UserIdentity:
     """
@@ -9,19 +10,15 @@ def _decode_token(token: str) -> UserIdentity:
     Validates the JWT signature and returns a UserIdentity object.
     """
     config = SupabaseConfig()
-    if not config.jwt_secret:
+    verifier = get_verifier(config.url or "", config.jwt_secret or "")
+    if verifier is None:
         raise HTTPException(
-            status_code=500, 
-            detail="Server authentication not configured. Contact administrator."
+            status_code=500,
+            detail="Server authentication not configured. Contact administrator.",
         )
 
     try:
-        payload = jwt.decode(
-            token, 
-            config.jwt_secret, 
-            algorithms=["HS256"], 
-            options={"verify_exp": True}
-        )
+        payload = verifier.verify(token)
 
         user_id = payload.get("sub")
         email = payload.get("email")
@@ -35,7 +32,7 @@ def _decode_token(token: str) -> UserIdentity:
             email=email,
             email_verified=email_verified
         )
-    except jwt.ExpiredSignatureError:
-        raise HTTPException(status_code=401, detail="Token has expired")
-    except jwt.InvalidTokenError:
+    except TokenVerificationUnavailable:
+        raise HTTPException(status_code=503, detail="Authentication is temporarily unavailable")
+    except (TokenVerificationError, jwt.InvalidTokenError):
         raise HTTPException(status_code=401, detail="Invalid authentication token")

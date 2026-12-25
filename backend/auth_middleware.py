@@ -26,6 +26,7 @@ from backend.security_config import (
     DEVELOPMENT_FALLBACK_USER_ID,
     dev_fallback_enabled,
 )
+from backend.token_verifier import TokenVerificationUnavailable, get_verifier
 
 logger = logging.getLogger(__name__)
 
@@ -140,17 +141,27 @@ async def get_supabase_user(request: Request) -> UserIdentity:
     # Supabase JWT tokens are signed with a secret key
     # For development/testing: can be found in Supabase dashboard → Project Settings → API
     # For production: must be obtained securely from environment
-    if not config.jwt_secret:
-        # Use the required_env helper to fail closed if the secret is missing
-        from backend.config import required_env
+    # Verification uses the project's published keys when the project signs
+    # asymmetrically, and the shared secret only when one is configured (legacy
+    # projects). See backend/token_verifier.py.
+    verifier = get_verifier(config.url or "", config.jwt_secret or "")
+    if verifier is None:
         raise HTTPException(
-            status_code=500, detail=f"Server authentication not configured: {required_env('SUPABASE_JWT_SECRET')}"
+            status_code=500,
+            detail=(
+                "Server authentication not configured. Set SUPABASE_URL so the "
+                "project's published keys can be used, or SUPABASE_JWT_SECRET for "
+                "a project that still signs tokens with the shared secret."
+            ),
         )
 
     try:
-        # Decode JWT token (verify signature and expiration)
-        payload = jwt.decode(
-            token, config.jwt_secret, algorithms=["HS256"], options={"verify_exp": True}
+        payload = verifier.verify(token)
+    except TokenVerificationUnavailable as error:
+        # The keys could not be fetched: a server problem, not a bad token.
+        logger.warning("Could not fetch the project's signing keys: %s", error)
+        raise HTTPException(
+            status_code=503, detail="Authentication is temporarily unavailable"
         )
     except HTTPException:
         # An HTTPException raised while decoding must keep its own status code.

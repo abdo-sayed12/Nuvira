@@ -58,6 +58,8 @@ TRUSTED_PROXY_IPS = _str("TRUSTED_PROXY_IPS", "")
 SUPABASE_URL = _str("SUPABASE_URL", "")
 SUPABASE_ANON_KEY = _str("SUPABASE_ANON_KEY", "")
 SUPABASE_SERVICE_ROLE_KEY = _str("SUPABASE_SERVICE_ROLE_KEY", "")  # server only
+# Optional: only for a project that still signs tokens with the legacy shared
+# secret. Without it, tokens are verified against the project's published keys.
 SUPABASE_JWT_SECRET = _str("SUPABASE_JWT_SECRET", "")
 
 # --- Models ------------------------------------------------------------------

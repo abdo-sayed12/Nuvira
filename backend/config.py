@@ -100,7 +100,9 @@ SUPABASE_URL = _str("SUPABASE_URL", "")
 SUPABASE_ANON_KEY = _str("SUPABASE_ANON_KEY", "")
 # Server-only key. Bypasses Row Level Security: never send it to a client.
 SUPABASE_SERVICE_ROLE_KEY = _str("SUPABASE_SERVICE_ROLE_KEY", "")
-# Used to verify the signature of user JWTs.
+# Optional. Only a project that still signs user tokens with the legacy shared
+# secret needs it; otherwise the project's published keys are used (see
+# backend/token_verifier.py).
 SUPABASE_JWT_SECRET = _str("SUPABASE_JWT_SECRET", "")
 
 # ---------------------------------------------------------------------------

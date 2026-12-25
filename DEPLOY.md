@@ -1,47 +1,59 @@
 # Deploying the backend
 
-The service is a single Python web process. `render.yaml` in the repository root
-describes it completely, so the shortest path is:
+The service is one Python web process, and `render.yaml` describes it completely.
+
+## The shortest path
 
 1. Open <https://dashboard.render.com/blueprints> and choose **New Blueprint Instance**.
 2. Pick the `abdo-sayed12/Nuvira` repository. Render reads `render.yaml`.
-3. Render asks for the values marked `sync: false`. Paste these five from your
-   `.env`:
+3. Render asks for the values marked `sync: false` in `render.yaml`. There are four:
 
-   | Variable | Where it comes from |
+   | Variable | Where to copy it from |
    | --- | --- |
-   | `SUPABASE_URL` | Supabase, Project Settings, API |
-   | `SUPABASE_ANON_KEY` | same page, the `anon` key |
-   | `SUPABASE_SERVICE_ROLE_KEY` | same page, the `service_role` key |
-   | `SUPABASE_JWT_SECRET` | same page, JWT Settings |
-   | `GROQ_API_KEY` | Groq console |
+   | `SUPABASE_URL` | Supabase, Project Settings, **API**, "Project URL" |
+   | `SUPABASE_ANON_KEY` | same page, the **anon / public** key |
+   | `SUPABASE_SERVICE_ROLE_KEY` | same page, the **service_role** key (server only, never in a client) |
+   | `GROQ_API_KEY` | <https://console.groq.com/keys> |
 
-4. Apply. The first build installs 73 packages and takes a few minutes.
-5. When it is live, open `https://<service-name>.onrender.com/health/ready`. It
-   must answer `{"status":"ready"}`. If it answers 503, the index or the
-   Supabase URL is missing.
+   `SUPABASE_JWT_SECRET` is **not** required. If your project still signs user
+   tokens with the legacy shared secret (HS256) rather than asymmetric keys,
+   add it from Supabase, Project Settings, **API**, "JWT Settings". If you are
+   not sure, leave it out: with `SUPABASE_URL` set, the backend verifies tokens
+   against the project's published keys at
+   `<SUPABASE_URL>/auth/v1/.well-known/jwks.json`.
+
+   The Supabase URL and anon key that were once committed in the mobile source
+   are stale: that project ref no longer resolves, so copy the current ones
+   from the dashboard rather than from git history.
+
+4. Apply. The build installs 73 packages and takes a few minutes.
+5. Open `https://<service-name>.onrender.com/health/ready`. It must answer
+   `{"status":"ready"}`. If it answers 503, the index or `SUPABASE_URL` is
+   missing; the log line says which.
 6. Set `FRONTEND_ORIGIN` to the web client's address (for CORS) and redeploy.
 
 ## What the free plan does
 
-- **It sleeps.** After 15 minutes without traffic the service stops, and the
-  next request waits for a cold start. That cold start downloads the 90 MB
-  embedding model again, because the free plan has no persistent disk, so the
-  first request after a sleep takes roughly 20 to 40 seconds.
-- **512 MB of memory.** The service measures about 250 MB with the model and
-  the index loaded, so there is room, but do not raise `EMBEDDING_THREADS`
-  without measuring again.
-- **No background workers.** Everything runs in the web process, which is how
-  this project is built anyway.
+- **It sleeps** after 15 minutes without traffic. The next request waits for a
+  cold start, which re-downloads the 90 MB embedding model because the free plan
+  has no persistent disk. Expect roughly 20 to 40 seconds on that first request.
+- **512 MB of memory.** The service measures about 250 MB with the model and the
+  index loaded, so there is room, but do not raise `EMBEDDING_THREADS` without
+  measuring again.
+- **No background workers.** Everything runs in the web process.
 
 ## Doing it by hand instead
 
-If you would rather not use the blueprint: create a **Web Service**, connect
-the repository, set
+Create a **Web Service**, connect the repository, and set:
 
 - Runtime: **Python 3**
 - Build command: `pip install -r requirements.txt`
 - Start command: `uvicorn backend.api:app --host 0.0.0.0 --port $PORT`
 - Health check path: `/health/ready`
+- `ENVIRONMENT=production`, plus the four values above.
 
-and add the same environment variables, with `ENVIRONMENT=production`.
+## After the first deploy
+
+The web client needs the same backend address: set `VITE_API_BASE_URL` to the
+Render URL when you build the frontend, and set `FRONTEND_ORIGIN` on the backend
+to the address the frontend is served from. CORS allows exactly that one origin.
