@@ -22,38 +22,55 @@ from backend.services.tts_service import TtsService
 # ---------------------------------------------------------------------------
 # Chat collaborators
 # ---------------------------------------------------------------------------
-class RagRetriever:
-    """backend.retriever behind the ChatService Retriever interface."""
-
-    def retrieve(self, query: str, k: int, user_id: Optional[str]) -> list[dict]:
-        from backend import retriever
-
-        return retriever.metadata_aware_retrieve(query, k, user_id)
-
-    def rerank(self, query: str, chunks: list[dict], top_k: int) -> list[dict]:
-        from backend import retriever
-
-        return retriever.rerank_evidence(query, chunks, top_k)
+_retriever = None
+_generator = None
 
 
-class GroqGenerator:
-    """backend.generator behind the ChatService Generator interface."""
+def get_retriever():
+    """The FAISS retriever, configured from the environment."""
+    global _retriever
+    if _retriever is None:
+        import os
 
-    def to_search_query(self, text: str) -> str:
-        from backend import generator
+        from backend.retriever import FaissRetriever, RetrieverSettings
 
-        return generator.translate_to_english_medical_query(text)
+        _retriever = FaissRetriever(
+            RetrieverSettings(
+                embedding_model_name=config.EMBEDDING_MODEL_NAME,
+                reranker_model_name=config.RERANKER_MODEL_NAME,
+                index_dir=os.path.join(config.PROCESSED_DATA_DIR, "my_rag"),
+                max_chunks=config.AI_MAX_RETRIEVAL_CHUNKS,
+                max_context_chars=config.AI_MAX_CONTEXT_CHARS,
+                condition_map=config.CONDITION_MAP,
+            )
+        )
+    return _retriever
 
-    def answer(
-        self,
-        message: str,
-        chunks: list[dict],
-        image_base64: Optional[str],
-        history: list[dict],
-    ) -> str:
-        from backend import generator
 
-        return generator.generate_clinical_answer(message, chunks, image_base64, history)
+def get_generator():
+    """The Groq generator, configured from the environment."""
+    global _generator
+    if _generator is None:
+        from backend.generator import GeneratorSettings, GroqGenerator
+
+        _generator = GroqGenerator(
+            GeneratorSettings(
+                api_key=config.GROQ_API_KEY,
+                model_name=config.LLM_MODEL_NAME,
+                vision_model_name=config.VISION_MODEL_NAME,
+                max_output_tokens=config.AI_MAX_OUTPUT_TOKENS,
+                timeout_seconds=config.AI_PROVIDER_TIMEOUT_SECONDS,
+                max_query_chars=config.AI_MAX_QUERY_CHARS,
+                max_context_chars=config.AI_MAX_CONTEXT_CHARS,
+                max_image_bytes=config.AI_MAX_IMAGE_BYTES,
+            )
+        )
+    return _generator
+
+
+def load_retriever(force: bool = False) -> bool:
+    """Load the models. Called once from the app lifespan."""
+    return get_retriever().load(force=force)
 
 
 class SupabaseChatRepository:
@@ -176,8 +193,8 @@ def get_chat_service() -> ChatService:
         from backend.repositories import supabase
 
         _chat_service = ChatService(
-            retriever=RagRetriever(),
-            generator=GroqGenerator(),
+            retriever=get_retriever(),
+            generator=get_generator(),
             repository=SupabaseChatRepository() if supabase.is_configured() else None,
             limits=ChatLimits(
                 max_concurrent_requests=config.AI_MAX_CONCURRENT_REQUESTS,
@@ -227,8 +244,6 @@ def get_readiness_probe():
     """A callable that reports whether the service can answer requests."""
 
     def probe() -> bool:
-        from backend import retriever
-
-        return retriever.vectorstore is not None and bool(config.SUPABASE_URL)
+        return get_retriever().is_ready() and bool(config.SUPABASE_URL)
 
     return probe
