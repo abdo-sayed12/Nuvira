@@ -35,12 +35,12 @@ from backend.services.session import (  # noqa: F401  (re-exported for tests)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Load the retrieval models once, explicitly, instead of at import time."""
-    from backend import retriever
+    from backend import providers
 
     try:
-        retriever.load_retriever()
+        providers.load_retriever()
     except Exception as error:  # a broken model must not look like a broken app
-        retriever.load_error = str(error)
+        providers.get_retriever().load_error = str(error)
         print(f"WARNING: retrieval models failed to load: {error}")
     yield
 
