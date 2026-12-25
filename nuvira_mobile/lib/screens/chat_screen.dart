@@ -296,10 +296,16 @@ class _ChatScreenState extends State<ChatScreen> {
         message: text,
         historyPayload: memoryHistory,
         lang: widget.lang,
+        conversationId: session.conversationId,
         fileBase64: currentFileB64,
         extractedFileText: currentFileText,
         fileName: currentFileName,
       );
+
+      // Keep the server's conversation id so the next question continues the
+      // same thread instead of starting a new one.
+      session.conversationId =
+          (result['conversation_id'] ?? session.conversationId)?.toString();
 
       final aiMsg = ChatMessage(
         id: '${DateTime.now().millisecondsSinceEpoch}_ai',

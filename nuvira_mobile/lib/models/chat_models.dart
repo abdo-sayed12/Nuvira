@@ -48,12 +48,17 @@ class ChatSession {
   DateTime updatedAt;
   bool isPinned;
 
+  /// The conversation this session belongs to on the backend, once the server
+  /// has stored the first exchange. Null until then.
+  String? conversationId;
+
   ChatSession({
     required this.id,
     required this.title,
     required this.messages,
     required this.updatedAt,
     this.isPinned = false,
+    this.conversationId,
   });
 
   Map<String, dynamic> toJson() => {
@@ -62,6 +67,7 @@ class ChatSession {
         'messages': messages.map((m) => m.toJson()).toList(),
         'updatedAt': updatedAt.toIso8601String(),
         'isPinned': isPinned,
+        'conversationId': conversationId,
       };
 
   factory ChatSession.fromJson(Map<String, dynamic> json) => ChatSession(
@@ -73,5 +79,6 @@ class ChatSession {
             [],
         updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? '') ?? DateTime.now(),
         isPinned: json['isPinned'] == true,
+        conversationId: json['conversationId']?.toString(),
       );
 }

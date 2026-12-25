@@ -2,12 +2,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import '../config/app_config.dart';
 import '../models/chat_models.dart';
 
 class ApiService {
   static const String _prefKeyUrl = 'nuvira_backend_url';
-  static const String supabaseUrl = 'https://your-project.supabase.co';
-  static const String supabaseAnonKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV3YmxmZXdpbnRqdmhnZGhkYXd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODc5NTEzMTAsImV4cCI6MjEwMzUyNzMxMH0.-Li2hjYySDeNDHOpMEhGX7dF0ISapR5AJjgjwW01pGI';
+
+  /// Supabase settings come from --dart-define; see lib/config/app_config.dart.
+  static String get supabaseUrl => AppConfig.supabaseUrl;
+  static String get supabaseAnonKey => AppConfig.supabaseAnonKey;
 
   static Future<String> getBaseUrl() async {
     final prefs = await SharedPreferences.getInstance();
@@ -15,8 +18,7 @@ class ApiService {
     if (saved != null && saved.trim().isNotEmpty) {
       return saved.trim().replaceAll(RegExp(r'/$'), '');
     }
-    if (kIsWeb) return 'http://127.0.0.1:8000';
-    return 'http://10.0.2.2:8000';
+    return AppConfig.apiBaseUrl;
   }
 
   static Future<void> setBaseUrl(String url) async {
@@ -81,8 +83,11 @@ class ApiService {
           'name': resolvedName,
           'email': email,
           'token': token,
+          'refresh_token': (data['refresh_token'] ?? '').toString(),
         };
-        localUsers[email] = {'name': resolvedName, 'password': password, 'id': userId};
+        // The device keeps the account's name and id only. A password is never
+        // written to SharedPreferences.
+        localUsers[email] = {'name': resolvedName, 'id': userId};
         await prefs.setString('nuvira_users_db', jsonEncode(localUsers));
         await prefs.setString('nuvira_active_user', jsonEncode(userMap));
         return userMap;
@@ -93,25 +98,51 @@ class ApiService {
       }
     }
 
-    // التحقق الصارم في حالة العمل المحلي بدون Supabase
-    if (isLogin) {
-      if (!localUsers.containsKey(email) || localUsers[email]['password'] != password) {
-        throw Exception('INVALID_CREDENTIALS');
-      }
-      final savedName = (localUsers[email]['name'] ?? email.split('@').first).toString();
-      final userMap = {'id': email, 'name': savedName, 'email': email, 'token': ''};
-      await prefs.setString('nuvira_active_user', jsonEncode(userMap));
-      return userMap;
-    } else {
-      if (localUsers.containsKey(email)) {
-        throw Exception('EMAIL_EXISTS');
-      }
-      final resolvedName = (fullName != null && fullName.isNotEmpty) ? fullName : email.split('@').first;
-      localUsers[email] = {'name': resolvedName, 'password': password, 'id': email};
-      final userMap = {'id': email, 'name': resolvedName, 'email': email, 'token': ''};
-      await prefs.setString('nuvira_users_db', jsonEncode(localUsers));
-      await prefs.setString('nuvira_active_user', jsonEncode(userMap));
-      return userMap;
+    // Without Supabase there is no account system. The old offline path kept a
+    // plaintext password per account in SharedPreferences and compared against
+    // it, which is why it is gone: configure Supabase instead (see
+    // lib/config/app_config.dart).
+    throw Exception('AUTH_NOT_CONFIGURED');
+  }
+
+  /// The signed-in user's access token, or null.
+  static Future<String?> authToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('nuvira_active_user');
+    if (raw == null) return null;
+    try {
+      final token = (jsonDecode(raw)['token'] ?? '').toString();
+      return token.isEmpty ? null : token;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Exchange the stored refresh token for a new access token.
+  static Future<bool> refreshSession() async {
+    if (!AppConfig.isConfigured) return false;
+    final prefs = await SharedPreferences.getInstance();
+    final raw = prefs.getString('nuvira_active_user');
+    if (raw == null) return false;
+    try {
+      final active = jsonDecode(raw) as Map<String, dynamic>;
+      final refreshToken = (active['refresh_token'] ?? '').toString();
+      if (refreshToken.isEmpty) return false;
+      final res = await http
+          .post(
+            Uri.parse('$supabaseUrl/auth/v1/token?grant_type=refresh_token'),
+            headers: {'apikey': supabaseAnonKey, 'Content-Type': 'application/json'},
+            body: jsonEncode({'refresh_token': refreshToken}),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (res.statusCode != 200) return false;
+      final data = jsonDecode(res.body) as Map<String, dynamic>;
+      active['token'] = (data['access_token'] ?? '').toString();
+      active['refresh_token'] = (data['refresh_token'] ?? refreshToken).toString();
+      await prefs.setString('nuvira_active_user', jsonEncode(active));
+      return true;
+    } catch (_) {
+      return false;
     }
   }
 
@@ -287,70 +318,11 @@ class ApiService {
     return cleaned;
   }
 
-  static String formatSourceEntry({String? rawTitle, String? rawUrl}) {
-    String title = (rawTitle ?? '').trim();
-    String url = (rawUrl ?? '').trim();
-
-    final urlMatch = RegExp(r'https?://[^\s\)\]]+').firstMatch('$url $title');
-    if (urlMatch != null) {
-      url = urlMatch.group(0)!;
-    }
-
-    String cleanLabel = title
-        .replaceAll(RegExp(r'https?://[^\s]+'), '')
-        .replaceAll('•', '')
-        .replaceAll('📄', '')
-        .replaceAll('Reference:', '')
-        .replaceAll('مرجع:', '')
-        .trim();
-
-    if (cleanLabel.isEmpty && url.isNotEmpty) {
-      cleanLabel = Uri.tryParse(url)?.host.replaceFirst('www.', '') ?? 'Medical Reference';
-    }
-    if (cleanLabel.length > 42) {
-      cleanLabel = '${cleanLabel.substring(0, 42)}...';
-    }
-
-    if (!url.startsWith('http://') && !url.startsWith('https://') || url.contains('localhost') || url.contains('127.0.0.1')) {
-      final lower = title.toLowerCase();
-      final query = Uri.encodeComponent(title.replaceAll(RegExp(r'[•📄]'), '').trim());
-
-      if (lower.contains('aha') || lower.contains('american heart') || lower.contains('stroke association')) {
-        url = 'https://www.ahajournals.org/action/doSearch?AllField=$query';
-      } else if (lower.contains('nice') || lower.contains('health and care excellence')) {
-        url = 'https://www.nice.org.uk/search?q=$query';
-      } else if (lower.contains('who') || lower.contains('world health organization') || lower.contains('منظمة الصحة')) {
-        url = 'https://www.who.int';
-      } else if (lower.contains('mayo')) {
-        url = 'https://www.mayoclinic.org';
-      } else if (lower.contains('cdc') || lower.contains('disease control')) {
-        url = 'https://www.cdc.gov';
-      } else if (lower.contains('nih') || lower.contains('national institutes')) {
-        url = 'https://www.nih.gov';
-      } else if (lower.contains('cleveland')) {
-        url = 'https://my.clevelandclinic.org';
-      } else if (lower.contains('hopkins')) {
-        url = 'https://www.hopkinsmedicine.org';
-      } else if (lower.contains('cochrane')) {
-        url = 'https://www.cochranelibrary.com';
-      } else if (lower.contains('nhs')) {
-        url = 'https://www.nhs.uk';
-      } else if (lower.contains('medline')) {
-        url = 'https://medlineplus.gov';
-      } else if (lower.contains('ichd') || lower.contains('headache society')) {
-        url = 'https://ichd-3.org';
-      } else {
-        url = 'https://pubmed.ncbi.nlm.nih.gov/?term=$query';
-      }
-    }
-
-    return '${cleanLabel.isEmpty ? "Medical Source" : cleanLabel}|||$url';
-  }
-
   static Future<Map<String, dynamic>> sendMessage({
     required String message,
     required List<Map<String, String>> historyPayload,
     required String lang,
+    String? conversationId,
     String? fileBase64,
     String? extractedFileText,
     String? fileName,
@@ -372,50 +344,57 @@ class ApiService {
         ? '$combinedMessage\n\n[تعليمات صارمة: أجب بالكامل باللغة العربية الواضحة فقط (100% Arabic) في جميع الفقرات والعناوين والمراجع.]'
         : '$combinedMessage\n\n[STRICT INSTRUCTION: Write your ENTIRE response 100% in $langName ONLY. Translate all section headings into $langName.]';
 
-    var response = await http
-        .post(
-          uri,
-          headers: {'Content-Type': 'application/json'},
-          body: jsonEncode({
-            'message': enforcedMessage,
-            'conversation_id': null,
-            'history': historyPayload,
-            'file_base64': fileBase64,
-          }),
-        )
-        .timeout(const Duration(seconds: 60));
+    Future<http.Response> post() async {
+      final token = await authToken();
+      return http
+          .post(
+            uri,
+            headers: {
+              'Content-Type': 'application/json',
+              if (token != null) 'Authorization': 'Bearer $token',
+            },
+            body: jsonEncode({
+              'message': enforcedMessage,
+              'conversation_id': conversationId,
+              'history': historyPayload,
+              'file_base64': fileBase64,
+            }),
+          )
+          .timeout(const Duration(seconds: 60));
+    }
 
-    if (response.statusCode == 200) {
-      final decoded = jsonDecode(utf8.decode(response.bodyBytes));
-      String answer = (decoded['answer'] ?? decoded['response'] ?? decoded['reply'] ?? '').toString();
-      answer = _normalizeAnswerLanguage(answer, targetLang);
-
-      final List<String> extractedSources = [];
-      if (decoded['sources'] is List) {
-        for (final item in decoded['sources']) {
-          if (item is Map) {
-            final rawUrl = (item['url'] ?? item['link'] ?? item['href'] ?? '').toString();
-            final rawTitle = (item['title'] ?? item['text'] ?? item['source'] ?? item['name'] ?? '').toString();
-            if (rawUrl.isNotEmpty || rawTitle.isNotEmpty) {
-              extractedSources.add(formatSourceEntry(rawTitle: rawTitle, rawUrl: rawUrl));
-            }
-          } else if (item is String && item.trim().isNotEmpty) {
-            extractedSources.add(formatSourceEntry(rawTitle: item));
-          }
-        }
-      }
-
-      if (extractedSources.isEmpty) {
-        final refLines = answer.split('\n').where((l) => l.contains('Reference:') || l.contains('📄'));
-        for (final line in refLines) {
-          extractedSources.add(formatSourceEntry(rawTitle: line));
-        }
-      }
-
-      return {'answer': answer, 'sources': extractedSources};
-    } else {
+    var response = await post();
+    if (response.statusCode == 401 && await refreshSession()) {
+      response = await post();
+    }
+    if (response.statusCode != 200) {
       throw Exception('HTTP ${response.statusCode}');
     }
+
+    final decoded = jsonDecode(utf8.decode(response.bodyBytes));
+    String answer = (decoded['answer'] ?? '').toString();
+    answer = _normalizeAnswerLanguage(answer, targetLang);
+
+    // The backend returns the guideline section each excerpt came from:
+    // {"section_name": ..., "section_number": ..., "text": ...}. There is no
+    // URL to show, so the label is the section itself, never an invented link.
+    final List<String> extractedSources = [];
+    if (decoded['sources'] is List) {
+      for (final item in decoded['sources']) {
+        if (item is Map) {
+          final name = (item['section_name'] ?? '').toString().trim();
+          final number = (item['section_number'] ?? '').toString().trim();
+          final label = [number, name].where((part) => part.isNotEmpty).join(' · ');
+          if (label.isNotEmpty) extractedSources.add(label);
+        }
+      }
+    }
+
+    return {
+      'answer': answer,
+      'sources': extractedSources,
+      'conversation_id': (decoded['conversation_id'] ?? conversationId)?.toString(),
+    };
   }
 
   static Future<Map<String, String>> detectEmergencyInfo() async {
