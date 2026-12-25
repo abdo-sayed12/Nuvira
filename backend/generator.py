@@ -3,7 +3,7 @@ import re
 import base64
 import binascii
 from groq import Groq
-from backend.config import AI_MAX_CONTEXT_CHARS, AI_MAX_IMAGE_BYTES, AI_MAX_OUTPUT_TOKENS, AI_MAX_QUERY_CHARS, AI_PROVIDER_TIMEOUT_SECONDS, GROQ_API_KEY, LLM_MODEL_NAME
+from backend.config import AI_MAX_CONTEXT_CHARS, AI_MAX_IMAGE_BYTES, AI_MAX_OUTPUT_TOKENS, AI_MAX_QUERY_CHARS, AI_PROVIDER_TIMEOUT_SECONDS, GROQ_API_KEY, LLM_MODEL_NAME, VISION_MODEL_NAME
 
 # Initialize the Groq Client
 client = Groq(api_key=GROQ_API_KEY)
@@ -141,7 +141,7 @@ def generate_clinical_answer(query: str, chunks: list, image_base64: str = None,
         })
     
     try:
-        vision_model = "qwen/qwen3.6-27b" if image_base64 else LLM_MODEL_NAME
+        vision_model = VISION_MODEL_NAME if image_base64 else LLM_MODEL_NAME
 
         messages_arr = [{"role": "system", "content": system_prompt}]
         
@@ -163,7 +163,7 @@ def generate_clinical_answer(query: str, chunks: list, image_base64: str = None,
             messages=messages_arr,
             temperature=0.35,
             top_p=0.9,
-            max_tokens=2048,
+            max_tokens=AI_MAX_OUTPUT_TOKENS,
             timeout=AI_PROVIDER_TIMEOUT_SECONDS,
         )
         return response.choices[0].message.content

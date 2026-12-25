@@ -20,6 +20,8 @@ import jwt
 from fastapi import HTTPException, Depends, Request
 from pydantic import BaseModel
 
+from backend import config
+
 
 class SupabaseConfig:
     """Cached Supabase configuration."""
@@ -75,7 +77,7 @@ async def get_supabase_user(request: Request) -> UserIdentity:
         token = request.cookies.get("nuvira_access_token", "")
 
     if not token:
-        if os.getenv("ENVIRONMENT", "development") == "development":
+        if config.ENVIRONMENT == "development":
             return UserIdentity(
                 user_id="dev-fallback-user-1234",
                 email="dev@nuvira.local",
@@ -83,14 +85,14 @@ async def get_supabase_user(request: Request) -> UserIdentity:
             )
         raise HTTPException(status_code=401, detail="Missing or invalid authorization token")
 
-    config = SupabaseConfig()
+    supabase_config = SupabaseConfig()
 
     # Supabase JWT tokens are signed with a secret key
     # For development/testing: can be found in Supabase dashboard → Project Settings → API
     # For production: must be obtained securely from environment
-    if not config.jwt_secret:
+    if not supabase_config.jwt_secret:
         # Use the required_env helper to fail closed if the secret is missing
-        from backend.api import required_env
+        from backend.config import required_env
         raise HTTPException(
             status_code=500, detail=f"Server authentication not configured: {required_env('SUPABASE_JWT_SECRET')}"
         )
@@ -98,7 +100,7 @@ async def get_supabase_user(request: Request) -> UserIdentity:
     try:
         # Decode JWT token (verify signature and expiration)
         payload = jwt.decode(
-            token, config.jwt_secret, algorithms=["HS256"], options={"verify_exp": True}
+            token, supabase_config.jwt_secret, algorithms=["HS256"], options={"verify_exp": True}
         )
 
         user_id = payload.get("sub")
@@ -113,7 +115,7 @@ async def get_supabase_user(request: Request) -> UserIdentity:
         )
 
     except (jwt.ExpiredSignatureError, jwt.InvalidSignatureError, jwt.DecodeError, Exception) as e:
-        if os.getenv("ENVIRONMENT", "development") == "development":
+        if config.ENVIRONMENT == "development":
             return UserIdentity(
                 user_id="dev-fallback-user-1234",
                 email="dev@nuvira.local",

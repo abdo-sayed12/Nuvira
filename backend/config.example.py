@@ -71,6 +71,12 @@ AI_QUEUE_TIMEOUT_SECONDS = _int("AI_QUEUE_TIMEOUT_SECONDS", 20)
 AI_PROVIDER_TIMEOUT_SECONDS = _int("AI_PROVIDER_TIMEOUT_SECONDS", 60)
 AI_DAILY_REQUEST_QUOTA = _int("AI_DAILY_REQUEST_QUOTA", 200)
 
+# --- Index building ----------------------------------------------------------
+RAG_CHUNK_SIZE = _int("RAG_CHUNK_SIZE", 700)
+RAG_CHUNK_OVERLAP = _int("RAG_CHUNK_OVERLAP", 150)
+RAG_EMBED_BATCH_SIZE = _int("RAG_EMBED_BATCH_SIZE", 8)
+RAG_INDEX_BATCH_SIZE = _int("RAG_INDEX_BATCH_SIZE", 100)
+
 # --- Retrieval tuning --------------------------------------------------------
 # Condition keyword -> guideline section number, e.g. {"cardiovascular": "36"}.
 # Empty means "do not filter by section".
