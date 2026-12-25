@@ -3,21 +3,27 @@ import sys
 import os
 
 # Fix HF cache path BEFORE importing anything else
-os.environ["HF_HOME"] = "E:/huggingface_cache"
+os.environ.setdefault("HF_HOME", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".hf_cache"))
 
 # Add the project root to sys.path
 sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 
-from backend.retriever import metadata_aware_retrieve, vectorstore
-# ...existing code...
-from langchain_community.vectorstores import FAISS
-from langchain_community.embeddings import HuggingFaceEmbeddings
-from backend.config import EMBEDDING_MODEL_NAME, PROCESSED_DATA_DIR
+import pytest
+
+from backend.retriever import metadata_aware_retrieve
+
+pytestmark = pytest.mark.integration
 
 def test_rag_isolation():
-    print("🚀 Starting RAG Isolation Runtime Tests...")
-    
-    if vectorstore is None:
+    from langchain_community.embeddings import HuggingFaceEmbeddings
+    from langchain_community.vectorstores import FAISS
+
+    from backend import retriever
+    from backend.config import EMBEDDING_MODEL_NAME
+
+    print("Starting RAG isolation runtime tests...")
+
+    if retriever.vectorstore is None:
         print("❌ ERROR: Vectorstore not loaded. Cannot perform tests.")
         return
 

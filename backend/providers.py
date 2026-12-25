@@ -92,9 +92,15 @@ class SupabaseOwnershipChecker:
         return supabase.is_configured()
 
     async def get_owner(self, conversation_id: str) -> Optional[str]:
+        from backend import authorization
         from backend.repositories import supabase
 
-        return await supabase.get_conversation_owner(conversation_id)
+        try:
+            return await supabase.get_conversation_owner(conversation_id)
+        except supabase.SupabaseUnavailable as error:
+            raise authorization.OwnershipStoreUnavailable(str(error)) from error
+        except supabase.SupabaseError as error:
+            raise authorization.OwnershipStoreError(str(error)) from error
 
 
 # ---------------------------------------------------------------------------

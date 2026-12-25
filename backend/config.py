@@ -136,6 +136,15 @@ AI_PROVIDER_TIMEOUT_SECONDS = _int("AI_PROVIDER_TIMEOUT_SECONDS", 60)
 AI_DAILY_REQUEST_QUOTA = _int("AI_DAILY_REQUEST_QUOTA", 200)
 
 # ---------------------------------------------------------------------------
+# Index building (backend/rag/ingest.py)
+# ---------------------------------------------------------------------------
+RAG_CHUNK_SIZE = _int("RAG_CHUNK_SIZE", 700)
+RAG_CHUNK_OVERLAP = _int("RAG_CHUNK_OVERLAP", 150)
+RAG_EMBED_BATCH_SIZE = _int("RAG_EMBED_BATCH_SIZE", 8)
+RAG_INDEX_BATCH_SIZE = _int("RAG_INDEX_BATCH_SIZE", 100)
+
+
+# ---------------------------------------------------------------------------
 # Retrieval tuning
 # ---------------------------------------------------------------------------
 # Maps a condition keyword found in the query to the guideline section number
