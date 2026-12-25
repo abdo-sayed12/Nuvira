@@ -18,6 +18,7 @@ from backend.generator import generate_clinical_answer
 from backend.auth_middleware import get_current_user, get_verified_user, UserIdentity
 from backend.config import AI_MAX_CONCURRENT_REQUESTS, AI_MAX_QUERY_CHARS, AI_PROVIDER_TIMEOUT_SECONDS, AI_QUEUE_TIMEOUT_SECONDS, SUPABASE_ANON_KEY, SUPABASE_URL
 from backend.rate_limit import enforce, route_scope, client_ip, account_dimension, enforce_daily_quota
+from backend.security_config import secure_cookies
 
 def required_env(key: str) -> str:
     """Ensures a mandatory environment variable is set, otherwise fails closed."""
@@ -115,7 +116,7 @@ def set_session_cookies(response: Response, access_token: str, refresh_token: st
         key="nuvira_access_token",
         value=access_token,
         httponly=True,
-        secure=False,
+        secure=secure_cookies(),
         samesite="lax",
         path="/",
         max_age=3600 # 1 hour
@@ -124,7 +125,7 @@ def set_session_cookies(response: Response, access_token: str, refresh_token: st
         key="nuvira_refresh_token",
         value=refresh_token,
         httponly=True,
-        secure=False,
+        secure=secure_cookies(),
         samesite="lax",
         path="/",
         max_age=60 * 60 * 24 * 7 # 7 days
@@ -167,14 +168,14 @@ def clear_session_cookies(response: Response):
     response.delete_cookie(
         key="nuvira_access_token",
         path="/",
-        secure=False,
+        secure=secure_cookies(),
         httponly=True,
         samesite="lax"
     )
     response.delete_cookie(
         key="nuvira_refresh_token",
         path="/",
-        secure=False,
+        secure=secure_cookies(),
         httponly=True,
         samesite="lax"
     )

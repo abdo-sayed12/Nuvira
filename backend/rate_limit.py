@@ -1,3 +1,5 @@
+import ipaddress
+import logging
 import time
 import asyncio
 from collections import defaultdict
@@ -6,6 +8,9 @@ from backend.config import (
     AI_DAILY_REQUEST_QUOTA,
     AI_MAX_CONCURRENT_REQUESTS
 )
+from backend.security_config import is_trusted_proxy
+
+logger = logging.getLogger(__name__)
 
 # In-memory store for rate limiting
 # Structure: { key: [timestamp1, timestamp2, ...] }
@@ -39,11 +44,29 @@ def route_scope(path: str, method: str) -> str:
     return "general"
 
 def client_ip(request: Request) -> str:
-    """Extract client IP, handling potential proxies."""
-    forwarded = request.headers.get("x-forwarded-for")
+    """Return the address of the client that connected to us.
+
+    X-Forwarded-For is written by whoever sends the request, so trusting it
+    blindly lets a client pick its own rate-limit bucket by sending a fresh
+    value on every request. It is only honoured when the connection itself
+    comes from a proxy listed in TRUSTED_PROXY_IPS; otherwise the socket
+    address is the client address.
+    """
+    peer = request.client.host if getattr(request, "client", None) else ""
+    if not peer or not is_trusted_proxy(peer):
+        return peer or "unknown"
+
+    forwarded = request.headers.get("x-forwarded-for", "")
     if forwarded:
-        return forwarded.split(",")[0].strip()
-    return request.client.host
+        candidate = forwarded.split(",")[0].strip()
+        try:
+            return str(ipaddress.ip_address(candidate))
+        except ValueError:
+            logger.warning(
+                "Discarding malformed X-Forwarded-For value from trusted proxy %s",
+                peer,
+            )
+    return peer
 
 def account_dimension(request: Request) -> str:
     """

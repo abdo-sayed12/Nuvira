@@ -9,16 +9,25 @@ CRITICAL SECURITY NOTES:
 - Always derive identity from the validated JWT token.
 - This middleware should be applied to all authenticated endpoints.
 - Never expose service_role keys or internal tokens.
+- The development fallback below is opt-in through ALLOW_DEV_FALLBACK, is
+  refused outright when ENVIRONMENT is "production", and logs every use.
 """
 
+import logging
 import os
-from functools import lru_cache
 from typing import Optional
-from datetime import datetime
 
 import jwt
 from fastapi import HTTPException, Depends, Request
 from pydantic import BaseModel
+
+from backend.security_config import (
+    DEVELOPMENT_FALLBACK_EMAIL,
+    DEVELOPMENT_FALLBACK_USER_ID,
+    dev_fallback_enabled,
+)
+
+logger = logging.getLogger(__name__)
 
 
 class SupabaseConfig:
@@ -54,6 +63,53 @@ class UserIdentity(BaseModel):
         frozen = True
 
 
+def _describe_request(request: Optional[Request]) -> str:
+    """Short request description for log lines. Never includes the token."""
+    if request is None:
+        return "unknown request"
+    client = request.client.host if getattr(request, "client", None) else "unknown-client"
+    return f"{client} {request.method} {request.url.path}"
+
+
+def _development_fallback(request: Optional[Request], reason: str) -> UserIdentity:
+    """Authenticate as the shared development user.
+
+    Only reachable when ALLOW_DEV_FALLBACK is exactly "true" and ENVIRONMENT is
+    not "production" (see backend.security_config.dev_fallback_enabled). Every
+    use is logged as a warning, so a server that accidentally has the fallback
+    switched on says so on every request it authenticates that way.
+    """
+    logger.warning(
+        "SECURITY: development auth fallback ACTIVE for %s (reason: %s). "
+        "Authenticated as %s without a valid token. Unset ALLOW_DEV_FALLBACK to stop this.",
+        _describe_request(request),
+        reason,
+        DEVELOPMENT_FALLBACK_USER_ID,
+    )
+    return UserIdentity(
+        user_id=DEVELOPMENT_FALLBACK_USER_ID,
+        email=DEVELOPMENT_FALLBACK_EMAIL,
+        email_verified=True,
+    )
+
+
+def _token_rejected(request: Optional[Request], error: Exception) -> UserIdentity:
+    """Turn a token-validation failure into the dev fallback or a 401."""
+    if dev_fallback_enabled():
+        return _development_fallback(request, f"invalid token ({type(error).__name__})")
+
+    if isinstance(error, jwt.ExpiredSignatureError):
+        raise HTTPException(status_code=401, detail="Token has expired. Please log in again.")
+    if isinstance(error, jwt.InvalidSignatureError):
+        raise HTTPException(status_code=401, detail="Invalid token signature. Unauthorized.")
+    if isinstance(error, jwt.DecodeError):
+        raise HTTPException(status_code=401, detail="Could not decode authentication token.")
+
+    # Never expose internal error details
+    logger.warning("Token validation failed: %s", type(error).__name__)
+    raise HTTPException(status_code=401, detail="Authentication failed. Please try again.")
+
+
 async def get_supabase_user(request: Request) -> UserIdentity:
     """
     Extract and validate Supabase user from JWT token in Authorization header.
@@ -75,12 +131,8 @@ async def get_supabase_user(request: Request) -> UserIdentity:
         token = request.cookies.get("nuvira_access_token", "")
 
     if not token:
-        if os.getenv("ENVIRONMENT", "development") == "development":
-            return UserIdentity(
-                user_id="dev-fallback-user-1234",
-                email="dev@nuvira.local",
-                email_verified=True
-            )
+        if dev_fallback_enabled():
+            return _development_fallback(request, "no bearer token and no session cookie")
         raise HTTPException(status_code=401, detail="Missing or invalid authorization token")
 
     config = SupabaseConfig()
@@ -100,35 +152,27 @@ async def get_supabase_user(request: Request) -> UserIdentity:
         payload = jwt.decode(
             token, config.jwt_secret, algorithms=["HS256"], options={"verify_exp": True}
         )
+    except HTTPException:
+        # An HTTPException raised while decoding must keep its own status code.
+        raise
+    except Exception as error:
+        # Catching every decoding failure on purpose: a bad token is always a 401
+        # (or the explicit dev fallback), never a 500 that leaks internals. The
+        # HTTPException branch above stops this from swallowing a real one.
+        return _token_rejected(request, error)
 
-        user_id = payload.get("sub")
-        email = payload.get("email")
-        email_verified = payload.get("email_verified", False)
+    user_id = payload.get("sub")
+    email = payload.get("email")
+    email_verified = payload.get("email_verified", False)
 
-        if not user_id:
-            raise HTTPException(status_code=401, detail="Invalid token: missing user ID")
+    if not user_id:
+        if dev_fallback_enabled():
+            return _development_fallback(request, "token without a user id")
+        raise HTTPException(status_code=401, detail="Invalid token: missing user ID")
 
-        return UserIdentity(
-            user_id=user_id, email=email, email_verified=email_verified
-        )
-
-    except (jwt.ExpiredSignatureError, jwt.InvalidSignatureError, jwt.DecodeError, Exception) as e:
-        if os.getenv("ENVIRONMENT", "development") == "development":
-            return UserIdentity(
-                user_id="dev-fallback-user-1234",
-                email="dev@nuvira.local",
-                email_verified=True
-            )
-        
-        if isinstance(e, jwt.ExpiredSignatureError):
-            raise HTTPException(status_code=401, detail="Token has expired. Please log in again.")
-        elif isinstance(e, jwt.InvalidSignatureError):
-            raise HTTPException(status_code=401, detail="Invalid token signature. Unauthorized.")
-        elif isinstance(e, jwt.DecodeError):
-            raise HTTPException(status_code=401, detail="Could not decode authentication token.")
-        else:
-            # Never expose internal error details
-            raise HTTPException(status_code=401, detail="Authentication failed. Please try again.")
+    return UserIdentity(
+        user_id=user_id, email=email, email_verified=email_verified
+    )
 
 
 async def get_verified_user(user: UserIdentity = Depends(get_supabase_user)) -> UserIdentity:
