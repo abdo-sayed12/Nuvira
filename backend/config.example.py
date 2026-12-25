@@ -37,7 +37,8 @@ def _int(name: str, default: int) -> int:
 
 
 # --- Runtime -----------------------------------------------------------------
-ENVIRONMENT = _str("ENVIRONMENT", "development")            # development | production
+# Required. "development" | "production". The backend refuses to start without it.
+ENVIRONMENT = os.environ["ENVIRONMENT"].lower()
 FRONTEND_ORIGIN = _str("FRONTEND_ORIGIN", "http://localhost:5173")
 
 # --- Supabase ----------------------------------------------------------------

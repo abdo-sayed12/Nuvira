@@ -57,6 +57,8 @@ curl http://127.0.0.1:8000/health/ready    # {"status":"ready"}
 cd frontend && npm install && npm run dev
 ```
 
+**On a server, set `ENVIRONMENT=production` in `.env`. On your own machine, set `ENVIRONMENT=development`. The backend now refuses to start if `ENVIRONMENT` is missing, so it can never quietly run a real deployment as a laptop test.**
+
 Notes:
 
 - `backend/config.py` is committed and contains no secrets. Every setting is read from the environment, so `.env` is the only file that holds keys.

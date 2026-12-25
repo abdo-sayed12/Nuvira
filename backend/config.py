@@ -45,12 +45,32 @@ def _float(name: str, default: float) -> float:
         return default
 
 
+def required_env(key: str) -> str:
+    """Return a mandatory environment variable, or fail closed.
+
+    Configuration mistakes should stop the process at startup, not surface later
+    as a request that quietly ran as a test user.
+    """
+    value = os.getenv(key)
+    if not value or not value.strip():
+        raise RuntimeError(
+            f"CRITICAL ERROR: Mandatory environment secret {key} is missing. "
+            "Application cannot start safely."
+        )
+    return value.strip()
+
+
 # ---------------------------------------------------------------------------
 # Runtime
 # ---------------------------------------------------------------------------
-# "development" keeps the dev auth fallback in backend/auth_middleware.py.
-# Set it to "production" for any deployment that faces real users.
-ENVIRONMENT = _str("ENVIRONMENT", "development")
+# Required, with no default: "development" keeps the dev auth fallback in
+# backend/auth_middleware.py, "production" turns it off. A server that is
+# missing this value must not start as if it were a laptop.
+ENVIRONMENT = required_env("ENVIRONMENT").lower()
+if ENVIRONMENT not in ("development", "production"):
+    raise RuntimeError(
+        f"ENVIRONMENT must be 'development' or 'production', got {ENVIRONMENT!r}"
+    )
 
 # The only browser origin allowed by CORS.
 FRONTEND_ORIGIN = _str("FRONTEND_ORIGIN", "http://localhost:5173")
