@@ -1,11 +1,13 @@
-"""FAISS retrieval and reranking.
+"""Retrieval over the FAISS index.
 
-The class below takes every value it needs as an argument, so it can be copied
-into another project with different models, a different index and different
-limits. It imports no project configuration.
+The class takes everything it needs as an argument, so it can be copied into
+another project with a different model, a different index and different limits.
+It imports no project configuration.
 
-Loading is explicit: constructing the object is free, and load() does the
-downloading. That keeps application import time independent of model size.
+There is no reranker. A cross-encoder cost hundreds of megabytes for a second
+pass over at most a handful of chunks; the retrieval order is used as it comes
+back from the index, and `rerank` exists only so the pipeline interface stays
+stable.
 """
 
 from __future__ import annotations
@@ -16,94 +18,95 @@ import threading
 from dataclasses import dataclass, field
 from typing import Optional
 
+from backend.rag.index_store import FaissIndex, SearchHit
+
+_SECTION = re.compile(r"^(\d+[\.\d]*)\s+([^\n]{3,60})\n")
+
 
 @dataclass(frozen=True)
 class RetrieverSettings:
     embedding_model_name: str
-    reranker_model_name: str
     index_dir: str
     max_chunks: int = 8
     max_context_chars: int = 12000
+    threads: int = 1
     condition_map: dict[str, str] = field(default_factory=dict)
 
 
 class FaissRetriever:
     def __init__(self, settings: RetrieverSettings) -> None:
         self.settings = settings
-        self.vectorstore = None
-        self.tokenizer_rerank = None
-        self.model_rerank = None
+        self.index: Optional[FaissIndex] = None
         self.load_error: Optional[str] = None
+        self._embedder = None
         self._lock = threading.Lock()
 
     # -- loading -----------------------------------------------------------
     def load(self, force: bool = False) -> bool:
-        """Load the index and the reranker. True when the index is usable."""
+        """Load the embedding model and the index. True when the index is usable."""
         with self._lock:
-            if not force and self.vectorstore is not None and self.model_rerank is not None:
+            if not force and self.index is not None and self._embedder is not None:
                 return True
 
-            from langchain_community.embeddings import HuggingFaceEmbeddings
-            from langchain_community.vectorstores import FAISS
-            from transformers import AutoModelForSequenceClassification, AutoTokenizer
+            from fastembed import TextEmbedding
 
-            index_dir = self.settings.index_dir
-            print(f"DB_DIR: {index_dir}")
-            embeddings = HuggingFaceEmbeddings(model_name=self.settings.embedding_model_name)
-
-            index_file = os.path.join(index_dir, "index.faiss")
-            if os.path.exists(index_file):
-                self.vectorstore = FAISS.load_local(
-                    index_dir, embeddings, allow_dangerous_deserialization=True
-                )
-                print("Loaded vectorstore")
-            else:
-                self.vectorstore = None
-                print("No index.faiss found")
-
-            self.tokenizer_rerank = AutoTokenizer.from_pretrained(
-                self.settings.reranker_model_name
+            self._embedder = TextEmbedding(
+                model_name=self.settings.embedding_model_name,
+                threads=self.settings.threads,
             )
-            self.model_rerank = AutoModelForSequenceClassification.from_pretrained(
-                self.settings.reranker_model_name
-            )
-            self.model_rerank.eval()
+            self.index = FaissIndex.load(self.settings.index_dir)
             self.load_error = None
-            return self.vectorstore is not None
+            if self.index is None:
+                print(f"No index found in {self.settings.index_dir}")
+                return False
+            print(f"Loaded index with {self.index.size} chunks")
+            return True
 
     def is_ready(self) -> bool:
-        return self.vectorstore is not None
-
-    def _ensure_reranker(self) -> None:
-        if self.tokenizer_rerank is None or self.model_rerank is None:
-            self.load()
-        if self.tokenizer_rerank is None or self.model_rerank is None:
-            raise RuntimeError("The reranker is not loaded")
+        return self.index is not None and self._embedder is not None
 
     # -- querying ----------------------------------------------------------
     def extract_condition(self, query: str) -> Optional[str]:
-        query_lower = query.lower()
+        lowered = query.lower()
         for condition in self.settings.condition_map:
-            if condition in query_lower:
+            if condition in lowered:
                 return condition
         return None
 
-    def retrieve(self, query: str, k: Optional[int] = None, authorized_user_id: Optional[str] = None) -> list[dict]:
-        max_chunks = self.settings.max_chunks
+    def _embed(self, query: str) -> Optional[list[float]]:
+        if self._embedder is None:
+            self.load()
+        if self._embedder is None:
+            return None
+        return next(iter(self._embedder.embed([query]))).tolist()
+
+    def retrieve(
+        self,
+        query: str,
+        k: Optional[int] = None,
+        authorized_user_id: Optional[str] = None,
+    ) -> list[dict]:
         if not isinstance(query, str) or not query.strip():
             return []
-        k = max(1, min(int(k if k is not None else max_chunks), max_chunks))
 
-        if self.vectorstore is None:
+        max_chunks = self.settings.max_chunks
+        k = max(1, min(int(k if k is not None else max_chunks), max_chunks))
+        if self.index is None:
             return []
 
-        docs = self.vectorstore.similarity_search(query, k=k)
+        vector = self._embed(query)
+        if vector is None:
+            return []
 
-        retrieved_chunks = []
-        for doc in docs:
-            metadata = doc.metadata if isinstance(doc.metadata, dict) else {}
+        # Ask for more than we need: some hits are filtered out below.
+        hits: list[SearchHit] = self.index.search(vector, k=max(k * 3, 6))
+
+        retrieved: list[dict] = []
+        for hit in hits:
+            metadata = dict(hit.metadata)
             owner_id = metadata.get("owner_id")
             allowed_users = metadata.get("allowed_user_ids")
+
             if owner_id and str(owner_id) != str(authorized_user_id):
                 continue
             if allowed_users is not None:
@@ -111,66 +114,42 @@ class FaissRetriever:
                     authorized_user_id
                 ) not in {str(value) for value in allowed_users}:
                     continue
-            if metadata.get("visibility") == "private" and not owner_id and allowed_users is None:
+            if (
+                metadata.get("visibility") == "private"
+                and not owner_id
+                and allowed_users is None
+            ):
                 continue
-            text_content = str(doc.page_content)[: self.settings.max_context_chars]
+
+            text = str(hit.text)[: self.settings.max_context_chars]
 
             if not metadata.get("section_number") or not metadata.get("section_name"):
-                # Match formats like "36   Prevention of cardiovascular disease"
-                match = re.match(r"^(\d+[\.\d]*)\s+([^\n]{3,60})\n", text_content)
+                match = _SECTION.match(text + "\n")
                 if match:
-                    if not metadata.get("section_number"):
-                        metadata["section_number"] = match.group(1)
-                    if not metadata.get("section_name"):
-                        metadata["section_name"] = match.group(2).strip()
+                    metadata.setdefault("section_number", match.group(1))
+                    metadata.setdefault("section_name", match.group(2).strip())
                 else:
-                    first_line = text_content.split("\n")[0].strip()
-                    if len(first_line) < 100 and not metadata.get("section_name"):
-                        metadata["section_name"] = first_line
+                    first_line = text.split("\n")[0].strip()
+                    if len(first_line) < 100:
+                        metadata.setdefault("section_name", first_line)
 
-            retrieved_chunks.append({"text": text_content, "metadata": metadata})
+            metadata.setdefault("score", round(hit.score, 4))
+            retrieved.append({"text": text, "metadata": metadata})
 
         condition = self.extract_condition(query)
         if not condition:
-            print("No condition found")
-            return retrieved_chunks
+            return retrieved[:k]
 
         section_num = self.settings.condition_map[condition]
-        filtered_chunks = []
-        for chunk in retrieved_chunks:
-            chunk_section = chunk.get("metadata", {}).get("section_number")
-            if not chunk_section:
-                filtered_chunks.append(chunk)
-            elif str(chunk_section).startswith(section_num) or "general" in str(
-                chunk_section
-            ).lower():
-                filtered_chunks.append(chunk)
-
-        print(f"Filtered chunks: {len(filtered_chunks)}")
-        return filtered_chunks
+        filtered = [
+            chunk
+            for chunk in retrieved
+            if not chunk["metadata"].get("section_number")
+            or str(chunk["metadata"]["section_number"]).startswith(section_num)
+            or "general" in str(chunk["metadata"]["section_number"]).lower()
+        ]
+        return filtered[:k]
 
     def rerank(self, query: str, retrieved_chunks: list, top_k: int = 3) -> list[dict]:
-        if not retrieved_chunks:
-            return []
-
-        self._ensure_reranker()
-
-        import torch
-
-        top_k = max(1, min(int(top_k), 5))
-        retrieved_chunks = retrieved_chunks[: self.settings.max_chunks]
-        pairs = [
-            [query[:10000], str(chunk.get("text", ""))[:100000]]
-            for chunk in retrieved_chunks
-        ]
-        inputs = self.tokenizer_rerank(
-            pairs, padding=True, truncation=True, return_tensors="pt", max_length=512
-        )
-
-        with torch.no_grad():
-            scores = self.model_rerank(**inputs).logits.view(-1).float()
-
-        ranked_indices = torch.argsort(scores, descending=True).tolist()
-        reranked_chunks = [retrieved_chunks[i] for i in ranked_indices[:top_k]]
-        print(f"Reranked chunks: {len(reranked_chunks)}")
-        return reranked_chunks
+        """No reranker: keep the retrieval order and cut to top_k."""
+        return retrieved_chunks[: max(1, min(int(top_k), 5))]

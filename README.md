@@ -11,7 +11,7 @@
 
 - **Authentication & Security:** Supabase (JWT validation, RLS, IDOR-protected endpoints).
 - **Vector Database (RAG):** FAISS (CPU) - Ultra-fast vector retrieval.
-- **Embeddings Model:** Qwen/Qwen3-Embedding-0.6B - For deep semantic document understanding.
+- **Embeddings Model:** `sentence-transformers/all-MiniLM-L6-v2` through fastembed and onnxruntime: a small ONNX model, no GPU, no API key, no external service.
 - **Reranker Model:** BAAI/bge-reranker-base - Guaranteeing the highest precision in medical context retrieval.
 - **LLM & Vision Engine:** Powered by **Groq API** (`openai/gpt-oss-120b` or Qwen 3.6 Vision equivalents) for lightning-fast multimodal reasoning and natural language generation.
 - **Backend Framework:** FastAPI (Python) - Asynchronous, rate-limited, and highly scalable.
@@ -62,7 +62,7 @@ cd frontend && npm install && npm run dev
 Notes:
 
 - `backend/config.py` is committed and contains no secrets. Every setting is read from the environment, so `.env` is the only file that holds keys.
-- The first backend start downloads the embedding and reranker models into `.hf_cache` (about 2.5 GB) and needs roughly 4 GB of RAM to hold them.
+- The first backend start downloads one small ONNX embedding model (about 90 MB) and loads the index. The whole service measures around 250 MB resident, which is what lets it run on a free 512 MB host.
 - The schema lives in `supabase/migrations/`; see `supabase/README.md` for how to apply it and what the policies do.
 
 ## ✨ Key Features

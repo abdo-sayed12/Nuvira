@@ -16,22 +16,21 @@ sys.path.append(os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
 import pytest
 
 from backend.retriever import FaissRetriever, RetrieverSettings
+from backend.rag.index_store import FaissIndex
 
 pytestmark = pytest.mark.integration
 
 
 def test_rag_isolation():
-    from langchain_community.embeddings import HuggingFaceEmbeddings
-    from langchain_community.vectorstores import FAISS
-    from langchain_core.documents import Document
+    from fastembed import TextEmbedding
 
     from backend import config
 
     retriever = FaissRetriever(
         RetrieverSettings(
             embedding_model_name=config.EMBEDDING_MODEL_NAME,
-            reranker_model_name=config.RERANKER_MODEL_NAME,
             index_dir=os.path.join(config.PROCESSED_DATA_DIR, "my_rag"),
+            max_chunks=8,
         )
     )
 
@@ -43,9 +42,10 @@ def test_rag_isolation():
         {"text": "This is a private document with no owner (fail-closed test)", "metadata": {"visibility": "private"}},
     ]
 
-    embeddings = HuggingFaceEmbeddings(model_name=config.EMBEDDING_MODEL_NAME)
-    docs = [Document(page_content=d["text"], metadata=d["metadata"]) for d in test_docs]
-    retriever.vectorstore = FAISS.from_documents(docs, embeddings)
+    embedder = TextEmbedding(model_name=config.EMBEDDING_MODEL_NAME, threads=1)
+    vectors = list(embedder.embed([d["text"] for d in test_docs]))
+    retriever._embedder = embedder
+    retriever.index = FaissIndex.build(vectors, test_docs)
 
     result = retriever.retrieve("secret document for User A", authorized_user_id="user_a")
     assert any("User A" in d["text"] for d in result), "User A should see their own doc"

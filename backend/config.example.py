@@ -56,8 +56,8 @@ GROQ_API_KEY = _str("GROQ_API_KEY", "")
 LLM_MODEL_NAME = _str("LLM_MODEL_NAME", "qwen/qwen3.6-27b")
 VISION_MODEL_NAME = _str("VISION_MODEL_NAME", "qwen/qwen3.6-27b")
 TTS_MODEL_NAME = _str("TTS_MODEL_NAME", "llama-3.3-70b-versatile")
-EMBEDDING_MODEL_NAME = _str("EMBEDDING_MODEL_NAME", "Qwen/Qwen3-Embedding-0.6B")
-RERANKER_MODEL_NAME = _str("RERANKER_MODEL_NAME", "BAAI/bge-reranker-base")
+EMBEDDING_MODEL_NAME = _str("EMBEDDING_MODEL_NAME", "sentence-transformers/all-MiniLM-L6-v2")
+EMBEDDING_THREADS = _int("EMBEDDING_THREADS", 1)
 PROCESSED_DATA_DIR = _str("PROCESSED_DATA_DIR", str(BASE_DIR / "data" / "processed"))
 
 # --- Limits ------------------------------------------------------------------

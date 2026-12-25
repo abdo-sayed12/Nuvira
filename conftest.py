@@ -16,7 +16,6 @@ os.environ.setdefault("SUPABASE_SERVICE_ROLE_KEY", "test-service-key")
 os.environ.setdefault("SUPABASE_JWT_SECRET", "test-jwt-secret")
 os.environ.setdefault("GROQ_API_KEY", "test-groq-key")
 os.environ.setdefault("EMBEDDING_MODEL_NAME", "test-embedding-model")
-os.environ.setdefault("RERANKER_MODEL_NAME", "test-reranker-model")
 os.environ.setdefault(
     "HF_HOME", os.path.join(os.path.dirname(os.path.abspath(__file__)), ".hf_cache")
 )

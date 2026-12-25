@@ -37,10 +37,10 @@ def get_retriever():
         _retriever = FaissRetriever(
             RetrieverSettings(
                 embedding_model_name=config.EMBEDDING_MODEL_NAME,
-                reranker_model_name=config.RERANKER_MODEL_NAME,
                 index_dir=os.path.join(config.PROCESSED_DATA_DIR, "my_rag"),
                 max_chunks=config.AI_MAX_RETRIEVAL_CHUNKS,
                 max_context_chars=config.AI_MAX_CONTEXT_CHARS,
+                threads=config.EMBEDDING_THREADS,
                 condition_map=config.CONDITION_MAP,
             )
         )

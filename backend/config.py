@@ -113,8 +113,13 @@ VISION_MODEL_NAME = _str("VISION_MODEL_NAME", "qwen/qwen3.6-27b")
 # Small, fast model used to rewrite Arabic answers for text-to-speech.
 TTS_MODEL_NAME = _str("TTS_MODEL_NAME", "llama-3.3-70b-versatile")
 
-EMBEDDING_MODEL_NAME = _str("EMBEDDING_MODEL_NAME", "Qwen/Qwen3-Embedding-0.6B")
-RERANKER_MODEL_NAME = _str("RERANKER_MODEL_NAME", "BAAI/bge-reranker-base")
+# A small ONNX embedding model: no GPU, no API key, no external service, and a
+# few tens of megabytes instead of the multi-gigabyte models this project used
+# to load.
+EMBEDDING_MODEL_NAME = _str("EMBEDDING_MODEL_NAME", "sentence-transformers/all-MiniLM-L6-v2")
+# ONNX Runtime threads. One keeps resident memory down, which is what lets the
+# service fit a 512 MB host.
+EMBEDDING_THREADS = _int("EMBEDDING_THREADS", 1)
 # Folder holding the FAISS index (data/processed/my_rag by default).
 PROCESSED_DATA_DIR = _str("PROCESSED_DATA_DIR", str(BASE_DIR / "data" / "processed"))
 
