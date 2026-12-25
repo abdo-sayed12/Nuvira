@@ -12,11 +12,10 @@ import {
   Volume2,
 } from "lucide-react";
 
-import { EmergencyCard } from "../EmergencyCard";
 import type { useChat } from "../../hooks/useChat";
 import type { useSpeech } from "../../hooks/useSpeech";
 import type { ChatMessage } from "../../types/api";
-import { formatSourceUrl, isArabic } from "../../utils/chatHelpers";
+import { isArabic } from "../../utils/chatHelpers";
 
 import { useState, useEffect } from "react";
 
@@ -239,12 +238,6 @@ export function MessageBubble({
             : "w-[98%] rounded-3xl rounded-bl-sm rtl:rounded-bl-3xl rtl:rounded-br-sm border border-emerald-500/20 bg-gradient-to-br from-[#0a101c]/80 via-[#0a101c]/60 to-[#0a101c]/80 backdrop-blur-2xl shadow-[0_0_30px_rgba(16,185,129,0.08)] px-7 py-6 text-sm leading-relaxed text-slate-100 relative overflow-hidden before:absolute before:inset-0 before:-z-10 before:bg-gradient-to-r before:from-emerald-500/5 before:via-cyan-500/5 before:to-violet-500/5 before:animate-pulse"
         }
       >
-        {message.reply && message.reply.risk_level === "urgent" && (
-          <div className="mb-4">
-            <EmergencyCard arabic={isArabic(message.body)} />
-          </div>
-        )}
-
         {/* EDIT */}
 
         {editingMessageId === message.id ? (
@@ -298,24 +291,22 @@ export function MessageBubble({
         {message.reply && message.reply.sources.length > 0 && (
           <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
             <span className="text-[11px] font-extrabold text-teal-600 dark:text-teal-400 uppercase tracking-wider">
-              Verified Sources:
+              Evidence used:
             </span>
 
-            {message.reply.sources.map((s, idx) => (
-              <a
-                key={s.source_id}
-                href={formatSourceUrl(s.title || s.topic || "health", idx)}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full bg-teal-50/80 dark:bg-slate-800 border border-teal-200/60 dark:border-slate-700 px-3.5 py-1 text-xs font-semibold text-teal-800 dark:text-teal-300 hover:bg-teal-600 hover:text-white dark:hover:bg-teal-600 dark:hover:text-white transition shadow-2xs"
-                title={s.title}
+            {message.reply.sources.map((source, idx) => (
+              <span
+                key={`${source.section_number}-${idx}`}
+                title={source.text}
+                className="inline-flex items-center gap-1.5 rounded-full bg-teal-50/80 dark:bg-slate-800 border border-teal-200/60 dark:border-slate-700 px-3.5 py-1 text-xs font-semibold text-teal-800 dark:text-teal-300"
               >
                 <span className="w-4 h-4 rounded-full bg-teal-200 dark:bg-teal-900 text-teal-900 dark:text-teal-100 flex items-center justify-center text-[10px] font-bold">
                   {idx + 1}
                 </span>
-                <span className="max-w-[160px] truncate">{s.title}</span>
-                <ExternalLink size={12} className="opacity-70" />
-              </a>
+                <span className="max-w-[220px] truncate">
+                  {source.section_number} · {source.section_name}
+                </span>
+              </span>
             ))}
           </div>
         )}
