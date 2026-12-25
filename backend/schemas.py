@@ -29,6 +29,7 @@ class SourceItem(BaseModel):
 
 
 class QueryResponse(BaseModel):
+    conversation_id: Optional[str] = None
     answer: str
     sources: list[SourceItem]
 

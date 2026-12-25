@@ -107,7 +107,8 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
 
   const startRecording = () => {
     try {
-      const SpeechRecognition = window.SpeechRecognition || (window as any).webkitSpeechRecognition;
+      const SpeechRecognition =
+        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
       if (!SpeechRecognition) {
         alert("Your browser does not support Speech Recognition.");
         return;

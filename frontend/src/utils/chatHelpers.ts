@@ -95,39 +95,6 @@ export const detectMessageLanguage = (
 };
 
 /* ----------------------------------------------------------------
-   EVIDENCE SOURCE URL FORMATTING
-   ---------------------------------------------------------------- */
-
-export const formatSourceUrl = (searchQuery: string, index: number) => {
-  if (!searchQuery) return "#";
-
-  const cleanQuery = searchQuery.split(" ").slice(0, 4).join(" ");
-  const encodedQuery = encodeURIComponent(cleanQuery);
-  const isAr = /[\u0600-\u06FF]/.test(searchQuery);
-
-  if (isAr) {
-    const arSites = [
-      `https://www.who.int/ar/home/search?indexCatalogue=genericsearchindex1&searchQuery=${encodedQuery}`,
-      `https://www.mayoclinic.org/ar/search/search-results?q=${encodedQuery}`,
-      `https://altibbi.com/search?q=${encodedQuery}`,
-      `https://www.webteb.com/search?q=${encodedQuery}`,
-    ];
-
-    return arSites[index % arSites.length];
-  }
-
-  const enSites = [
-    `https://www.who.int/home/search?indexCatalogue=genericsearchindex1&searchQuery=${encodedQuery}`,
-    `https://www.mayoclinic.org/search/search-results?q=${encodedQuery}`,
-    `https://vsearch.nlm.nih.gov/vivisimo/cgi-bin/query-meta?query=${encodedQuery}`,
-    `https://my.clevelandclinic.org/search?q=${encodedQuery}`,
-    `https://www.nhs.uk/search/results?q=${encodedQuery}`,
-  ];
-
-  return enSites[index % enSites.length];
-};
-
-/* ----------------------------------------------------------------
    UI TRANSLATIONS
    ---------------------------------------------------------------- */
 

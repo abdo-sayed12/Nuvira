@@ -73,6 +73,7 @@ async def chat_endpoint(
         raise HTTPException(status_code=503, detail=str(error))
 
     return QueryResponse(
+        conversation_id=result.conversation_id,
         answer=result.answer,
         sources=[
             SourceItem(
