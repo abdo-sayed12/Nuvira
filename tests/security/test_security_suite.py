@@ -165,14 +165,19 @@ class TestSessionCookies:
         assert "HttpOnly" in cookies
         assert "SameSite=lax" in cookies
 
-    @pytest.mark.xfail(
-        reason="Known bug: the session cookies are set with secure=False, so they "
-        "travel over plain HTTP. Listed in the Phase 2 report, not fixed there.",
-        strict=True,
-    )
-    def test_cookies_are_secure(self):
+    def test_cookies_are_secure_in_production(self):
+        # Tests run as ENVIRONMENT=production, so the Secure flag must be set.
         from fastapi.responses import Response
 
         response = Response()
         set_session_cookies(response, "test_access", "test_refresh")
         assert "Secure" in response.headers.get("set-cookie", "")
+
+    def test_cookies_are_not_secure_in_development(self, monkeypatch):
+        # A Secure cookie would never be sent over plain HTTP on a laptop.
+        from fastapi.responses import Response
+
+        monkeypatch.setenv("ENVIRONMENT", "development")
+        response = Response()
+        set_session_cookies(response, "test_access", "test_refresh")
+        assert "Secure" not in response.headers.get("set-cookie", "")
