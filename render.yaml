@@ -1,0 +1,35 @@
+# Render blueprint for the Nuvira backend.
+#
+# In the Render dashboard: New + -> Blueprint -> pick this repository. Render
+# reads this file, asks for the values marked sync:false, and creates the
+# service. Nothing else needs configuring.
+services:
+  - type: web
+    name: nuvira-api
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn backend.api:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health/ready
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.10.12
+      - key: ENVIRONMENT
+        value: production
+      - key: EMBEDDING_THREADS
+        value: "1"
+      # Values you fill in the dashboard when Render asks for them:
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false
+      - key: SUPABASE_JWT_SECRET
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      # The address of the web client, for CORS. Set it once the frontend has a URL.
+      - key: FRONTEND_ORIGIN
+        sync: false
