@@ -1,0 +1,111 @@
+"""Nuvira backend configuration.
+
+Every setting is read from the environment, optionally after loading a ``.env``
+file from the repository root. This module is committed to git and holds no
+secrets: copy ``.env.example`` to ``.env`` and fill in your own values.
+
+``backend/config.example.py`` documents the same settings and can be used as a
+template if you prefer editing Python over a ``.env`` file. The application
+only ever imports ``backend.config``.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent.parent
+
+try:  # python-dotenv is optional; a plain exported environment works too
+    from dotenv import load_dotenv
+
+    load_dotenv(BASE_DIR / ".env")
+except Exception:  # pragma: no cover - missing dotenv is not fatal
+    pass
+
+
+def _str(name: str, default: str = "") -> str:
+    value = os.getenv(name)
+    if value is None or value.strip() == "":
+        return default
+    return value
+
+
+def _int(name: str, default: int) -> int:
+    try:
+        return int(str(os.getenv(name, "")).strip())
+    except (TypeError, ValueError):
+        return default
+
+
+def _float(name: str, default: float) -> float:
+    try:
+        return float(str(os.getenv(name, "")).strip())
+    except (TypeError, ValueError):
+        return default
+
+
+# ---------------------------------------------------------------------------
+# Runtime
+# ---------------------------------------------------------------------------
+# "development" keeps the dev auth fallback in backend/auth_middleware.py.
+# Set it to "production" for any deployment that faces real users.
+ENVIRONMENT = _str("ENVIRONMENT", "development")
+
+# The only browser origin allowed by CORS.
+FRONTEND_ORIGIN = _str("FRONTEND_ORIGIN", "http://localhost:5173")
+
+# ---------------------------------------------------------------------------
+# Supabase
+# ---------------------------------------------------------------------------
+SUPABASE_URL = _str("SUPABASE_URL", "")
+SUPABASE_ANON_KEY = _str("SUPABASE_ANON_KEY", "")
+# Server-only key. Bypasses Row Level Security: never send it to a client.
+SUPABASE_SERVICE_ROLE_KEY = _str("SUPABASE_SERVICE_ROLE_KEY", "")
+# Used to verify the signature of user JWTs.
+SUPABASE_JWT_SECRET = _str("SUPABASE_JWT_SECRET", "")
+
+# ---------------------------------------------------------------------------
+# Models
+# ---------------------------------------------------------------------------
+GROQ_API_KEY = _str("GROQ_API_KEY", "")
+LLM_MODEL_NAME = _str("LLM_MODEL_NAME", "qwen/qwen3.6-27b")
+# Model used when the request carries an image.
+VISION_MODEL_NAME = _str("VISION_MODEL_NAME", "qwen/qwen3.6-27b")
+# Small, fast model used to rewrite Arabic answers for text-to-speech.
+TTS_MODEL_NAME = _str("TTS_MODEL_NAME", "llama-3.3-70b-versatile")
+
+EMBEDDING_MODEL_NAME = _str("EMBEDDING_MODEL_NAME", "Qwen/Qwen3-Embedding-0.6B")
+RERANKER_MODEL_NAME = _str("RERANKER_MODEL_NAME", "BAAI/bge-reranker-base")
+# Folder holding the FAISS index (data/processed/my_rag by default).
+PROCESSED_DATA_DIR = _str("PROCESSED_DATA_DIR", str(BASE_DIR / "data" / "processed"))
+
+# ---------------------------------------------------------------------------
+# Retrieval limits
+# ---------------------------------------------------------------------------
+AI_MAX_RETRIEVAL_CHUNKS = _int("AI_MAX_RETRIEVAL_CHUNKS", 8)
+AI_MAX_CONTEXT_CHARS = _int("AI_MAX_CONTEXT_CHARS", 12000)
+AI_MAX_QUERY_CHARS = _int("AI_MAX_QUERY_CHARS", 6000)
+AI_MAX_OUTPUT_TOKENS = _int("AI_MAX_OUTPUT_TOKENS", 2048)
+AI_MAX_IMAGE_BYTES = _int("AI_MAX_IMAGE_BYTES", 5 * 1024 * 1024)
+
+# ---------------------------------------------------------------------------
+# Concurrency, timeouts and quotas
+# ---------------------------------------------------------------------------
+AI_MAX_CONCURRENT_REQUESTS = _int("AI_MAX_CONCURRENT_REQUESTS", 4)
+AI_QUEUE_TIMEOUT_SECONDS = _int("AI_QUEUE_TIMEOUT_SECONDS", 20)
+AI_PROVIDER_TIMEOUT_SECONDS = _int("AI_PROVIDER_TIMEOUT_SECONDS", 60)
+AI_DAILY_REQUEST_QUOTA = _int("AI_DAILY_REQUEST_QUOTA", 200)
+
+# ---------------------------------------------------------------------------
+# Retrieval tuning
+# ---------------------------------------------------------------------------
+# Maps a condition keyword found in the query to the guideline section number
+# it should be answered from (for example {"cardiovascular": "36"}). An empty
+# map disables the section filter and lets every retrieved chunk through, which
+# is what the retrieval code does when no condition matches.
+#
+# These entries are project data, not secrets: fill them in with the section
+# numbers of the PDFs in data/pdfs. They are not in git history, so the map
+# ships empty rather than with guessed numbers.
+CONDITION_MAP: dict[str, str] = {}

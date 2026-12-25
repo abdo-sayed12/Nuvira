@@ -13,14 +13,15 @@ build/
 .npm/
 
 # Environment, Secrets & Config Files (حماية المفاتيح السرية)
+# backend/config.py is tracked on purpose: it holds no secrets, it only reads them
 .env
 .env.*
 .env.local
+!.env.example
 *.bak
 *.pem
 *.key
 *.cert
-backend/config.py
 
 # HuggingFace & AI Models Cache (Very large - Must be ignored)
 .hf_cache/

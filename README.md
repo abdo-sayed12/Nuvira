@@ -24,6 +24,45 @@
 - `frontend/`: The interactive, multi-lingual React application.
 - `tests/`: Comprehensive security test suites (IDOR, Auth Boundary).
 
+## 🚀 Running it locally from a clean clone
+
+Prerequisites: Python 3.12+, Node 20+, and a Supabase project.
+
+```bash
+# 1. Code and dependencies
+git clone https://github.com/abdo-sayed12/Nuvira.git
+cd Nuvira
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+# 2. Database (once per Supabase project)
+#    Open https://app.supabase.com -> SQL Editor and run, in this order:
+#      supabase/migrations/0001_initial_schema.sql
+#      supabase/migrations/0002_row_level_security.sql
+
+# 3. Configuration
+cp .env.example .env               # then fill in the values
+#    SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY,
+#    SUPABASE_JWT_SECRET, GROQ_API_KEY
+
+# 4. Backend
+uvicorn backend.api:app --port 8000
+
+# 5. Is it alive?
+curl http://127.0.0.1:8000/health/live     # {"status":"ok"}
+curl http://127.0.0.1:8000/health/ready    # {"status":"ready"}
+
+# 6. Frontend
+cd frontend && npm install && npm run dev
+```
+
+Notes:
+
+- `backend/config.py` is committed and contains no secrets. Every setting is read from the environment, so `.env` is the only file that holds keys.
+- The first backend start downloads the embedding and reranker models into `.hf_cache` (about 2.5 GB) and needs roughly 4 GB of RAM to hold them.
+- The schema lives in `supabase/migrations/`; see `supabase/README.md` for how to apply it and what the policies do.
+
 ## ✨ Key Features
 
 ### 🧠 1. The "Genius" AI Engine (Clinical Persona)
