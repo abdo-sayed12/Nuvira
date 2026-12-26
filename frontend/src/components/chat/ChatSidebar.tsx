@@ -29,7 +29,7 @@ const sideCopy: Record<string, Record<string, string>> = {
     pin: "تثبيت المحادثة",
     unpin: "إلغاء التثبيت",
     delete: "حذف المحادثة",
-    secured: "الجلسة آمنة · محفوظة على هذا الجهاز",
+    secured: "الجلسة آمنة · محفوظة في حسابك",
   },
   en: {
     conversations: "Conversations",
@@ -43,7 +43,7 @@ const sideCopy: Record<string, Record<string, string>> = {
     pin: "Pin conversation",
     unpin: "Unpin conversation",
     delete: "Delete conversation",
-    secured: "Session secured · stored on this device",
+    secured: "Session secured · saved to your account",
   },
 };
 
@@ -167,8 +167,10 @@ export function ChatSidebar({ chat }: ChatSidebarProps) {
 
       <aside
         className={`${
-          sidebarOpen ? "absolute inset-y-0 start-0 z-30 flex animate-zipper shadow-2xl shadow-black/50" : "hidden"
-        } h-full w-[86vw] max-w-[320px] shrink-0 flex-col border-e border-white/[0.06] p-4 lg:static lg:z-auto lg:flex lg:w-[300px] lg:max-w-none lg:shadow-none`}
+          sidebarOpen
+            ? "absolute inset-y-0 start-0 z-30 flex animate-zipper shadow-2xl shadow-black/50 lg:static lg:z-auto lg:w-[300px] lg:max-w-none lg:shadow-none"
+            : "hidden"
+        } h-full w-[86vw] max-w-[320px] shrink-0 flex-col border-e border-white/[0.06] p-4`}
         style={{
           background: "linear-gradient(180deg, rgba(8, 15, 28, 0.75) 0%, rgba(6, 12, 22, 0.9) 100%)",
           backdropFilter: "blur(22px)",
@@ -188,7 +190,7 @@ export function ChatSidebar({ chat }: ChatSidebarProps) {
           </p>
           <button
             onClick={() => setSidebarOpen(false)}
-            className="rounded-lg p-1 text-slate-500 transition hover:bg-white/5 hover:text-white lg:hidden"
+            className="rounded-lg p-1 text-slate-500 transition hover:bg-white/5 hover:text-white"
             aria-label={copy.close}
           >
             <X size={16} />

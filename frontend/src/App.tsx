@@ -158,14 +158,48 @@ function AppContent() {
   const handleEmergencyClick = async () => {
     setShowEmergency(true);
     setEmergencyInfo({ number: "", country: "", loading: true });
+
+    const apiBase = ((import.meta as any).env?.VITE_API_BASE_URL ?? "/api").replace(/\/$/, "");
     try {
-      const res = await fetch("https://ipapi.co/json/");
-      const data = await res.json();
-      const num = emergencyNumbers[data.country_code] || "112";
-      setEmergencyInfo({ number: num, country: data.country_name, loading: false });
+      const apiRes = await fetch(`${apiBase}/emergency-info`, { credentials: "include" });
+      if (apiRes.ok) {
+        const info = await apiRes.json();
+        if (info?.country_code && info?.number) {
+          const localizedCountry = isRtl
+            ? (info.country_ar || info.country_en || info.country_code)
+            : (info.country_en || info.country_ar || info.country_code);
+          setEmergencyInfo({ number: info.number, country: localizedCountry, loading: false });
+          return;
+        }
+      }
     } catch {
-      setEmergencyInfo({ number: "123", country: isRtl ? "مصر (تلقائي)" : "Egypt (fallback)", loading: false });
+      // Fall through to client IP providers below.
     }
+
+    const providers: { url: string; codeKey: string; nameKey: string }[] = [
+      { url: "https://get.geojs.io/v1/ip/country.json", codeKey: "country", nameKey: "name" },
+      { url: "https://ipwho.is/", codeKey: "country_code", nameKey: "country" },
+      { url: "https://ipapi.co/json/", codeKey: "country_code", nameKey: "country_name" },
+    ];
+
+    for (const provider of providers) {
+      try {
+        const res = await fetch(provider.url);
+        if (!res.ok) continue;
+        const data = await res.json();
+        const code = String(data?.[provider.codeKey] || "").trim().toUpperCase();
+        if (code.length === 2) {
+          const num = emergencyNumbers[code] || "112";
+          const countryLabel = String(data?.[provider.nameKey] || code).trim();
+          setEmergencyInfo({ number: num, country: countryLabel, loading: false });
+          return;
+        }
+      } catch {
+        continue;
+      }
+    }
+
+    setEmergencyInfo({ number: "123", country: isRtl ? "مصر (تلقائي)" : "Egypt (fallback)", loading: false });
   };
 
   /* Close modals on Escape and lock background scrolling while open. */

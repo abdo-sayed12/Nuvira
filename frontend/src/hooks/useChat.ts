@@ -95,7 +95,9 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
   const [conversationId, setConversationId] = useState<string>();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string>();
-  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(() =>
+    typeof window !== "undefined" ? window.innerWidth >= 1024 : true
+  );
   const [copied, setCopied] = useState<string>();
 
   // Editing & Context Menu
@@ -138,7 +140,55 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
     } catch {
       /* storage unavailable */
     }
-  }, [sessionsStorageKey]);
+
+    if (!userId) return;
+
+    let cancelled = false;
+    api
+      .conversations()
+      .then((res) => {
+        if (cancelled || !Array.isArray(res?.conversations)) return;
+        const remoteSessions: ChatSession[] = res.conversations.map((conv) => ({
+          id: conv.id,
+          title: conv.title,
+          conversationId: conv.conversationId || conv.id,
+          messages: [
+            { ...WELCOME_MESSAGE },
+            ...conv.messages.map((m) => ({
+              ...m,
+              reply: m.reply
+                ? {
+                    ...m.reply,
+                    conversation_id: conv.id,
+                  }
+                : undefined,
+              isNewlyGenerated: false,
+            })),
+          ],
+        }));
+
+        setSessions((localPrev) => {
+          const seenIds = new Set(remoteSessions.map((s) => s.conversationId || s.id));
+          const unsyncedLocal = localPrev.filter(
+            (s) => !seenIds.has(s.conversationId || s.id)
+          );
+          const merged = [...remoteSessions, ...unsyncedLocal];
+          try {
+            localStorage.setItem(sessionsStorageKey, JSON.stringify(merged));
+          } catch {
+            /* storage unavailable */
+          }
+          return merged;
+        });
+      })
+      .catch(() => {
+        /* fallback silently to scoped localStorage if offline */
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [sessionsStorageKey, userId]);
 
   /* ==============================================================
      SAVE CHAT SESSIONS
@@ -357,12 +407,18 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
   function deleteSession(e: React.MouseEvent, id: string) {
     e.stopPropagation();
 
+    const targetSession = sessions.find((s) => s.id === id);
     const updated = sessions.filter((s) => s.id !== id);
     setSessions(updated);
 
     try {
       localStorage.setItem(sessionsStorageKey, JSON.stringify(updated));
     } catch (err) {}
+
+    const remoteId = targetSession?.conversationId || (id.includes("-") ? id : undefined);
+    if (userId && remoteId) {
+      void api.deleteConversation(remoteId).catch(() => {});
+    }
 
     if (id === currentSessionId) {
       newConversation();

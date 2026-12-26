@@ -108,6 +108,22 @@ export const api = {
       signal,
     }),
 
+  conversations: () =>
+    request<{
+      conversations: {
+        id: string;
+        title: string;
+        conversationId?: string;
+        messages: ChatMessage[];
+        updatedAt?: string;
+      }[];
+    }>("/conversations"),
+
+  deleteConversation: (conversationId: string) =>
+    request<{ deleted: boolean }>(`/conversations/${encodeURIComponent(conversationId)}`, {
+      method: "DELETE",
+    }),
+
   sources: () => request<Source[]>("/sources"),
 
   async upload(file: File, onProgress: (percentage: number) => void): Promise<{ document_id: string }> {

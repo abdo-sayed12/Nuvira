@@ -112,6 +112,98 @@ async def readiness():
     return {"status": "ready"}
 
 
+_EMERGENCY_DIRECTORY: dict[str, tuple[str, str, str]] = {
+    "EG": ("123", "مصر", "Egypt"),
+    "SA": ("997", "السعودية", "Saudi Arabia"),
+    "AE": ("998", "الإمارات", "United Arab Emirates"),
+    "KW": ("112", "الكويت", "Kuwait"),
+    "QA": ("999", "قطر", "Qatar"),
+    "BH": ("999", "البحرين", "Bahrain"),
+    "OM": ("9999", "عُمان", "Oman"),
+    "JO": ("911", "الأردن", "Jordan"),
+    "LB": ("140", "لبنان", "Lebanon"),
+    "MA": ("15", "المغرب", "Morocco"),
+    "TN": ("190", "تونس", "Tunisia"),
+    "DZ": ("14", "الجزائر", "Algeria"),
+    "IQ": ("122", "العراق", "Iraq"),
+    "PS": ("101", "فلسطين", "Palestine"),
+    "SD": ("333", "السودان", "Sudan"),
+    "LY": ("193", "ليبيا", "Libya"),
+    "YE": ("195", "اليمن", "Yemen"),
+    "SY": ("110", "سوريا", "Syria"),
+    "US": ("911", "الولايات المتحدة", "United States"),
+    "CA": ("911", "كندا", "Canada"),
+    "GB": ("999", "المملكة المتحدة", "United Kingdom"),
+    "UK": ("999", "المملكة المتحدة", "United Kingdom"),
+    "FR": ("112", "فرنسا", "France"),
+    "DE": ("112", "ألمانيا", "Germany"),
+    "IT": ("112", "إيطاليا", "Italy"),
+    "ES": ("112", "إسبانيا", "Spain"),
+    "NL": ("112", "هولندا", "Netherlands"),
+    "TR": ("112", "تركيا", "Turkey"),
+    "AU": ("000", "أستراليا", "Australia"),
+    "IN": ("112", "الهند", "India"),
+}
+
+
+@app.get("/api/emergency-info")
+async def get_emergency_info(request: Request):
+    """Resolve country and local ambulance number from trusted proxy/IP headers."""
+    code = (
+        request.headers.get("x-vercel-ip-country")
+        or request.headers.get("cf-ipcountry")
+        or ""
+    ).strip().upper()
+    country_name = ""
+    source = "edge-header"
+
+    if not code or code in {"XX", "T1"}:
+        source = "geo-fallback"
+        async with httpx.AsyncClient(timeout=3.0) as client:
+            for url, code_key, name_key in (
+                ("https://get.geojs.io/v1/ip/country.json", "country", "name"),
+                ("https://ipwho.is/", "country_code", "country"),
+            ):
+                try:
+                    resp = await client.get(url)
+                    if resp.status_code == 200:
+                        data = resp.json()
+                        candidate = str(data.get(code_key) or "").strip().upper()
+                        if len(candidate) == 2 and candidate.isalpha():
+                            code = candidate
+                            country_name = str(data.get(name_key) or "").strip()
+                            break
+                except Exception:
+                    continue
+
+    if code in _EMERGENCY_DIRECTORY:
+        num, ar_name, en_name = _EMERGENCY_DIRECTORY[code]
+        return {
+            "country_code": code,
+            "country_ar": ar_name,
+            "country_en": en_name,
+            "number": num,
+            "source": source,
+        }
+
+    if code:
+        return {
+            "country_code": code,
+            "country_ar": country_name or code,
+            "country_en": country_name or code,
+            "number": "112",
+            "source": source,
+        }
+
+    return {
+        "country_code": "EG",
+        "country_ar": "مصر (تلقائي)",
+        "country_en": "Egypt (fallback)",
+        "number": "123",
+        "source": "default",
+    }
+
+
 @app.middleware("http")
 async def rate_limit_middleware(request: Request, call_next):
     if request.url.path == "/api/auth/session" and request.method == "POST":
@@ -334,6 +426,189 @@ async def generate_tts(request: TTSRequest, user: UserIdentity = Depends(get_ver
     return StreamingResponse(relay(), media_type="audio/mpeg", headers=headers)
 
 
+def _supabase_db_headers(http_request: Request) -> Optional[dict[str, str]]:
+    """Build Supabase REST headers using service role key or the caller's verified JWT (RLS)."""
+    if not SUPABASE_URL:
+        return None
+    service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if service_key:
+        return {
+            "apikey": service_key,
+            "Authorization": f"Bearer {service_key}",
+            "Content-Type": "application/json",
+            "Prefer": "return=representation",
+        }
+    auth_header = http_request.headers.get("authorization", "")
+    token = auth_header.split(" ", 1)[1].strip() if auth_header.lower().startswith("bearer ") else ""
+    if not token:
+        token = (http_request.cookies.get("nuvira_access_token") or "").strip()
+    if token and SUPABASE_ANON_KEY:
+        return {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": f"Bearer {token}",
+            "Content-Type": "application/json",
+            "Prefer": "return=representation",
+        }
+    return None
+
+
+async def _persist_chat_turn(
+    http_request: Request,
+    user: UserIdentity,
+    conv_id: Optional[UUID],
+    user_message: str,
+    assistant_answer: str,
+    reply_payload: Optional[dict] = None,
+) -> Optional[UUID]:
+    """Persist user + assistant messages in Supabase conversations/messages tables (RLS-safe)."""
+    headers = _supabase_db_headers(http_request)
+    if not headers:
+        return conv_id
+    try:
+        from datetime import datetime, timezone
+
+        now_iso = datetime.now(timezone.utc).isoformat()
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            if not conv_id:
+                resp = await client.post(
+                    f"{SUPABASE_URL}/rest/v1/conversations",
+                    json={"user_id": user.user_id, "title": user_message[:60]},
+                    headers=headers,
+                )
+                if resp.status_code in (200, 201) and resp.json():
+                    conv_id = UUID(str(resp.json()[0]["id"]))
+            else:
+                await client.patch(
+                    f"{SUPABASE_URL}/rest/v1/conversations",
+                    params={"id": f"eq.{conv_id}", "user_id": f"eq.{user.user_id}"},
+                    json={"updated_at": now_iso},
+                    headers=headers,
+                )
+
+            if conv_id:
+                await client.post(
+                    f"{SUPABASE_URL}/rest/v1/messages",
+                    json=[
+                        {
+                            "conversation_id": str(conv_id),
+                            "user_id": user.user_id,
+                            "role": "user",
+                            "content": user_message,
+                        },
+                        {
+                            "conversation_id": str(conv_id),
+                            "user_id": user.user_id,
+                            "role": "assistant",
+                            "content": assistant_answer,
+                            "reply_json": reply_payload,
+                        },
+                    ],
+                    headers=headers,
+                )
+    except Exception as e:
+        print("Warning: Failed to persist chat history:", e)
+    return conv_id
+
+
+@app.get("/api/conversations")
+async def list_conversations(http_request: Request, user: UserIdentity = Depends(get_verified_user)):
+    """Fetch saved conversations and messages strictly belonging to the signed-in user."""
+    headers = _supabase_db_headers(http_request)
+    if not headers:
+        return {"conversations": []}
+    try:
+        async with httpx.AsyncClient(timeout=6.0) as client:
+            conv_resp = await client.get(
+                f"{SUPABASE_URL}/rest/v1/conversations",
+                params={
+                    "user_id": f"eq.{user.user_id}",
+                    "select": "id,title,created_at,updated_at",
+                    "order": "updated_at.desc",
+                    "limit": "40",
+                },
+                headers=headers,
+            )
+            if conv_resp.status_code != 200:
+                return {"conversations": []}
+            convs = conv_resp.json() or []
+            if not convs:
+                return {"conversations": []}
+
+            conv_ids = ",".join(str(c["id"]) for c in convs if c.get("id"))
+            msg_resp = await client.get(
+                f"{SUPABASE_URL}/rest/v1/messages",
+                params={
+                    "conversation_id": f"in.({conv_ids})",
+                    "user_id": f"eq.{user.user_id}",
+                    "select": "id,conversation_id,role,content,reply_json,created_at",
+                    "order": "created_at.asc",
+                },
+                headers=headers,
+            )
+            msgs_by_conv: dict[str, list[dict]] = {}
+            if msg_resp.status_code == 200:
+                for row in msg_resp.json() or []:
+                    cid = str(row.get("conversation_id", ""))
+                    if not cid:
+                        continue
+                    msgs_by_conv.setdefault(cid, []).append(
+                        {
+                            "id": str(row.get("id")),
+                            "role": row.get("role"),
+                            "body": row.get("content", ""),
+                            "reply": row.get("reply_json") or undefined_none(),
+                            "timestamp": row.get("created_at"),
+                        }
+                    )
+
+            result = []
+            for conv in convs:
+                cid = str(conv.get("id"))
+                conv_msgs = msgs_by_conv.get(cid, [])
+                if not conv_msgs:
+                    continue
+                result.append(
+                    {
+                        "id": cid,
+                        "title": conv.get("title") or "Conversation",
+                        "conversationId": cid,
+                        "messages": conv_msgs,
+                        "updatedAt": conv.get("updated_at") or conv.get("created_at"),
+                    }
+                )
+            return {"conversations": result}
+    except Exception as e:
+        print("Warning: Failed to list conversations:", e)
+        return {"conversations": []}
+
+
+def undefined_none():
+    return None
+
+
+@app.delete("/api/conversations/{conversation_id}")
+async def delete_conversation(
+    conversation_id: UUID,
+    http_request: Request,
+    user: UserIdentity = Depends(get_verified_user),
+):
+    """Delete a conversation owned by the signed-in user."""
+    headers = _supabase_db_headers(http_request)
+    if not headers:
+        return {"deleted": False}
+    try:
+        async with httpx.AsyncClient(timeout=5.0) as client:
+            resp = await client.delete(
+                f"{SUPABASE_URL}/rest/v1/conversations",
+                params={"id": f"eq.{conversation_id}", "user_id": f"eq.{user.user_id}"},
+                headers=headers,
+            )
+            return {"deleted": resp.status_code in (200, 204)}
+    except Exception as e:
+        print("Warning: Failed to delete conversation:", e)
+        return {"deleted": False}
+
+
 @app.post("/api/chat", response_model=QueryResponse)
 async def chat_endpoint(
     query_request: QueryRequest, 
@@ -430,31 +705,58 @@ async def chat_endpoint(
             # 1. Deterministic Safety Check
             safety_result = detect_risk_level(query_request.message)
             if safety_result["risk_level"] == "urgent":
+                conv_id = await _persist_chat_turn(
+                    http_request,
+                    user,
+                    query_request.conversation_id,
+                    query_request.message,
+                    safety_result["guidance"],
+                    {"sources": [], "risk_level": "urgent", "response_type": "urgent"},
+                )
                 return QueryResponse(
                     answer=safety_result["guidance"],
                     sources=[],
                     risk_level="urgent",
+                    conversation_id=conv_id,
                     response_type="urgent",
                 )
 
             # 2. Scope gate: Nuvira answers health questions only.
             scope = classify_scope(query_request.message)
             if scope == "off_topic" and not query_request.file_base64:
+                refusal = refusal_text(detect_language(query_request.message))
+                conv_id = await _persist_chat_turn(
+                    http_request,
+                    user,
+                    query_request.conversation_id,
+                    query_request.message,
+                    refusal,
+                    {"sources": [], "risk_level": "normal", "response_type": "off_topic"},
+                )
                 return QueryResponse(
-                    answer=refusal_text(detect_language(query_request.message)),
+                    answer=refusal,
                     sources=[],
                     risk_level="normal",
+                    conversation_id=conv_id,
                     response_type="off_topic",
                 )
 
             # 3. Greeting Check
             greeting = greeting_response(final_message) if not query_request.file_base64 else None
             if greeting is not None:
+                conv_id = await _persist_chat_turn(
+                    http_request,
+                    user,
+                    query_request.conversation_id,
+                    query_request.message,
+                    greeting,
+                    {"sources": [], "risk_level": "normal", "response_type": "greeting"},
+                )
                 return QueryResponse(
                     answer=greeting,
                     sources=[],
                     risk_level="normal",
-                    conversation_id=query_request.conversation_id,
+                    conversation_id=conv_id,
                     response_type="greeting",
                 )
             else:
@@ -560,47 +862,27 @@ async def chat_endpoint(
         # Include risk_level and conversation_id in response
         response_risk_level = safety_result["risk_level"] if "safety_result" in locals() else "normal"
             
-        # Optional: Save chat history to database
-        conv_id = query_request.conversation_id
-        service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-        if SUPABASE_URL and service_key:
-            try:
-                async with httpx.AsyncClient(timeout=5) as client:
-                    headers = {
-                        "apikey": service_key,
-                        "Authorization": f"Bearer {service_key}",
-                        "Prefer": "return=representation"
-                    }
-                    # Create conversation if not exists
-                    if not conv_id:
-                        resp = await client.post(
-                            f"{SUPABASE_URL}/rest/v1/conversations",
-                            json={"user_id": user.user_id, "title": query_request.message[:50]},
-                            headers=headers
-                        )
-                        if resp.status_code in (200, 201):
-                            conv_id = resp.json()[0]["id"]
-                            
-                    # Save messages
-                    if conv_id:
-                        await client.post(
-                            f"{SUPABASE_URL}/rest/v1/messages",
-                            json={"conversation_id": str(conv_id), "user_id": user.user_id, "role": "user", "content": query_request.message},
-                            headers=headers
-                        )
-                        await client.post(
-                            f"{SUPABASE_URL}/rest/v1/messages",
-                            json={"conversation_id": str(conv_id), "user_id": user.user_id, "role": "assistant", "content": answer},
-                            headers=headers
-                        )
-            except Exception as e:
-                print("Warning: Failed to persist chat history:", e)
+        # Persist chat history per user in Supabase (RLS or service role).
+        conv_id = await _persist_chat_turn(
+            http_request,
+            user,
+            query_request.conversation_id,
+            query_request.message,
+            answer,
+            {
+                "answer": answer,
+                "sources": verified_source_dicts,
+                "risk_level": response_risk_level,
+                "response_type": "medical",
+            },
+        )
             
         return QueryResponse(
                 answer=answer,
                 sources=sources,
                 risk_level=response_risk_level,
-                conversation_id=conv_id
+                conversation_id=conv_id,
+                response_type="medical",
             )
         
     except asyncio.TimeoutError:
@@ -614,10 +896,10 @@ async def chat_endpoint(
             inflight_requests.discard(request_key)
 
 @app.post("/api/feedback")
-async def submit_feedback(request: FeedbackRequest, user: UserIdentity = Depends(get_verified_user)):
+async def submit_feedback(request: FeedbackRequest, http_request: Request, user: UserIdentity = Depends(get_verified_user)):
     try:
-        service_key = os.getenv("SUPABASE_SERVICE_ROLE_KEY")
-        if SUPABASE_URL and service_key:
+        headers = _supabase_db_headers(http_request)
+        if headers:
             async with httpx.AsyncClient(timeout=5) as client:
                 await client.post(
                     f"{SUPABASE_URL}/rest/v1/feedback",

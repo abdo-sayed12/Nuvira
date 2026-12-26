@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowDown, PanelLeft, Plus, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowDown, PanelLeftClose, PanelLeftOpen, ShieldCheck, Sparkles } from "lucide-react";
 
 import { ChatInputArea } from "../components/chat/ChatInputArea";
 import { ChatSidebar } from "../components/chat/ChatSidebar";
@@ -73,7 +73,6 @@ export function ChatPage({ initialPrompt, onPromptConsumed }: ChatPageProps) {
     error,
     sidebarOpen,
     setSidebarOpen,
-    newConversation,
     send,
     t,
     lang,
@@ -143,47 +142,16 @@ export function ChatPage({ initialPrompt, onPromptConsumed }: ChatPageProps) {
             className="pointer-events-none absolute inset-x-0 top-0 h-40 bg-[radial-gradient(60%_100%_at_50%_0%,rgba(20,184,166,0.12),transparent_70%)]"
           />
 
-          {/* HEADER */}
-          <header className="relative z-20 flex items-center justify-between border-b border-white/5 bg-slate-950/20 px-4 py-3.5 backdrop-blur-xl sm:px-6">
-            <div className="flex min-w-0 items-center gap-3">
-              <button
-                className="rounded-xl p-2.5 text-teal-300 transition hover:bg-white/10 lg:hidden"
-                onClick={() => setSidebarOpen(!sidebarOpen)}
-                aria-label={copy.toggle}
-              >
-                <PanelLeft size={19} />
-              </button>
-
-              <div className="min-w-0">
-                <h1 className="flex items-center gap-2 truncate text-lg font-black tracking-tight text-white sm:text-xl">
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-teal-400/10 text-teal-300 ring-1 ring-teal-400/20">
-                    <Sparkles size={15} />
-                  </span>
-                  <span className="truncate bg-gradient-to-r from-teal-300 via-cyan-300 to-emerald-300 bg-clip-text text-transparent">
-                    {t.welcomeTitle}
-                  </span>
-                </h1>
-                <p className="mt-0.5 hidden truncate text-xs font-medium text-slate-400 sm:block">
-                  {t.welcomeSub}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <span className="hidden items-center gap-1.5 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1.5 text-[11px] font-bold text-emerald-300 sm:inline-flex">
-                <ShieldCheck size={13} />
-                {copy.evidenceBadge}
-              </span>
-              <button
-                onClick={newConversation}
-                className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-xs font-bold text-slate-300 transition hover:border-cyan-300/30 hover:bg-white/10 hover:text-white"
-                aria-label={t.newChat}
-              >
-                <Plus size={15} />
-                <span className="hidden sm:inline">{t.newChat}</span>
-              </button>
-            </div>
-          </header>
+          {/* Sidebar toggle button (works on both desktop & mobile) */}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(!sidebarOpen)}
+            title={copy.toggle}
+            aria-label={copy.toggle}
+            className="absolute start-3 top-3 z-30 flex h-9 w-9 items-center justify-center rounded-xl border border-white/10 bg-slate-900/80 text-teal-300 shadow-lg backdrop-blur-md transition hover:border-teal-400/40 hover:bg-slate-800/90 hover:text-white sm:start-4 sm:top-4"
+          >
+            {sidebarOpen ? <PanelLeftClose size={18} /> : <PanelLeftOpen size={18} />}
+          </button>
 
           {/* MESSAGES */}
           <div

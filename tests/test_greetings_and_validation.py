@@ -126,3 +126,38 @@ def test_tts_request_validation():
 
     with pytest.raises(ValidationError):
         TTSRequest(text="Hello", lang="en", unexpected="field")
+
+
+def test_strip_emergency_phone_examples_removes_fake_country_numbers():
+    from backend.generator import strip_emergency_phone_examples
+
+    dirty_ar = "يجب الاتصال فوراً بخدمات الطوارئ (مثلاً 999 في مصر) أو الذهاب إلى أقرب مستشفى. الضغط الطبيعي 120/80."
+    cleaned_ar = strip_emergency_phone_examples(dirty_ar)
+    assert "999" not in cleaned_ar
+    assert "مصر" not in cleaned_ar
+    assert "120/80" in cleaned_ar
+
+    dirty_en = "If severe symptoms occur, call 911 or visit the ER (e.g., 911 or 999)."
+    cleaned_en = strip_emergency_phone_examples(dirty_en)
+    assert "911" not in cleaned_en
+    assert "999" not in cleaned_en
+    assert "local emergency services" in cleaned_en.lower()
+
+
+def test_emergency_info_uses_vercel_country_header():
+    client = TestClient(app)
+    res_eg = client.get("/api/emergency-info", headers={"x-vercel-ip-country": "EG"})
+    assert res_eg.status_code == 200
+    assert res_eg.json()["number"] == "123"
+    assert res_eg.json()["country_code"] == "EG"
+
+    res_sa = client.get("/api/emergency-info", headers={"x-vercel-ip-country": "SA"})
+    assert res_sa.status_code == 200
+    assert res_sa.json()["number"] == "997"
+
+
+def test_conversations_endpoint_requires_authentication():
+    app.dependency_overrides.clear()
+    client = TestClient(app)
+    res = client.get("/api/conversations")
+    assert res.status_code == 401

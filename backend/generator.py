@@ -103,8 +103,35 @@ def no_verified_source_response(query: str) -> str:
     return no_verified_source_notice(query)
 
 
+def strip_emergency_phone_examples(answer: str) -> str:
+    """Remove example or hardcoded emergency phone numbers (e.g. 911, 999 in Egypt)."""
+    if not answer:
+        return answer
+    # Strip parenthetical country/number examples such as "(مثلاً 999 في مصر)" or "(e.g., 911, 999)".
+    cleaned = re.sub(
+        r"\s*\([^)]*?(?:911|999|997|998|112|123)[^)]*?\)",
+        "",
+        answer,
+    )
+    # Replace direct dial instructions containing emergency shortcodes without touching clinical numbers.
+    cleaned = re.sub(
+        r"(?:اتصل\s+(?:فوراً\s+)?(?:بـ\s*|على\s*|بالرقم\s*)?|الاتصال\s+(?:بـ\s*|على\s*|بالرقم\s*)?)"
+        r"(?:911|999|997|998|112|123)(?:\s+في\s+[^\s،.]+)?",
+        "اتصل بخدمات الطوارئ في بلدك",
+        cleaned,
+    )
+    cleaned = re.sub(
+        r"\b(?:call|dial|contact)\s+(?:911|999|997|998|112|123)\b",
+        "call your local emergency services",
+        cleaned,
+        flags=re.IGNORECASE,
+    )
+    cleaned = re.sub(r"[ \t]{2,}", " ", cleaned)
+    return cleaned.strip()
+
+
 def strip_ungrounded_references(answer: str) -> str:
-    """Remove any LLM-invented references section or raw URLs from generated prose."""
+    """Remove any LLM-invented references section, raw URLs, or hardcoded emergency numbers."""
     if not answer:
         return answer
     cleaned = re.split(
@@ -113,6 +140,7 @@ def strip_ungrounded_references(answer: str) -> str:
         maxsplit=1,
         flags=re.IGNORECASE,
     )[0]
+    cleaned = strip_emergency_phone_examples(cleaned)
     return cleaned.strip()
 
 
