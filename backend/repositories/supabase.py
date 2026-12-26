@@ -108,6 +108,63 @@ async def get_conversation_owner(conversation_id: str) -> Optional[str]:
     return data[0].get("user_id")
 
 
+async def list_conversations(user_id: str, limit: int = 50) -> list[dict[str, Any]]:
+    """A user's conversations, newest first."""
+    response = await _request(
+        "GET",
+        "/rest/v1/conversations",
+        params={
+            "user_id": f"eq.{user_id}",
+            "select": "id,title,created_at",
+            "order": "created_at.desc",
+            "limit": str(limit),
+        },
+    )
+    if response.status_code != 200:
+        raise SupabaseError("Could not read conversations")
+    try:
+        return response.json()
+    except ValueError:
+        raise SupabaseError("Could not read conversations")
+
+
+async def list_messages(
+    conversation_id: str, user_id: str, limit: int = 500
+) -> list[dict[str, Any]]:
+    """Every turn in one conversation, oldest first.
+
+    The user_id filter is the authorization: a conversation that belongs to
+    someone else returns nothing.
+    """
+    response = await _request(
+        "GET",
+        "/rest/v1/messages",
+        params={
+            "conversation_id": f"eq.{conversation_id}",
+            "user_id": f"eq.{user_id}",
+            "select": "id,role,content,created_at",
+            "order": "created_at.asc",
+            "limit": str(limit),
+        },
+    )
+    if response.status_code != 200:
+        raise SupabaseError("Could not read messages")
+    try:
+        return response.json()
+    except ValueError:
+        raise SupabaseError("Could not read messages")
+
+
+async def delete_conversation(conversation_id: str, user_id: str) -> bool:
+    """Delete one of the user's conversations. Messages cascade."""
+    response = await _request(
+        "DELETE",
+        "/rest/v1/conversations",
+        params={"id": f"eq.{conversation_id}", "user_id": f"eq.{user_id}"},
+    )
+    return response.status_code in (200, 204)
+
+
 # ---------------------------------------------------------------------------
 # feedback
 # ---------------------------------------------------------------------------

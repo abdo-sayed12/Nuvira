@@ -23,6 +23,7 @@ from backend.config import required_env  # noqa: F401  (kept for existing import
 from backend.rate_limit import client_ip, enforce, route_scope
 from backend.routers import auth as auth_routes
 from backend.routers import chat as chat_routes
+from backend.routers import conversations as conversations_routes
 from backend.routers import feedback as feedback_routes
 from backend.routers import health as health_routes
 from backend.routers import tts as tts_routes
@@ -90,6 +91,7 @@ async def rate_limit_middleware(request: Request, call_next):
 app.include_router(health_routes.router)
 app.include_router(auth_routes.router)
 app.include_router(chat_routes.router)
+app.include_router(conversations_routes.router)
 app.include_router(tts_routes.router)
 app.include_router(feedback_routes.router)
 

@@ -46,3 +46,26 @@ class FeedbackRequest(BaseModel):
 
 class TTSRequest(BaseModel):
     text: str
+
+
+class ConversationItem(BaseModel):
+    """One row in the history sidebar."""
+
+    id: str
+    title: Optional[str] = None
+    created_at: Optional[str] = None
+
+
+class MessageItem(BaseModel):
+    """One stored turn."""
+
+    id: str
+    role: str
+    content: str
+    created_at: Optional[str] = None
+
+
+class ConversationDetail(BaseModel):
+    id: str
+    title: Optional[str] = None
+    messages: list[MessageItem]
