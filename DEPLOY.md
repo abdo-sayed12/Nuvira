@@ -14,8 +14,17 @@ choose Redeploy on the newest commit. `vercel.json` at the repository root keeps
 under the size limit by excluding tests, the web client and the mobile app.
 
 Vercel's Python runtime is 3.12 or newer and allows 500 MB uncompressed per
-function; this service is well under that. The embedding model is downloaded on
-the first request of a cold start.
+function; this service is well under that.
+
+`requirements.txt` is the runtime set and installs on 3.12. It used to be a full
+`pip freeze` from 3.10 and could not install at all on 3.12: it pinned
+`backports.asyncio.runner`, which refuses Python 3.12 and later.
+
+Semantic retrieval is optional. `requirements-model.txt` adds `fastembed` and
+`onnxruntime` (about 300 MB of native wheels); without them the retriever answers
+from a BM25 index over the same chunks. That is the supported path on a host that
+cannot install the model runtime, and `/health/ready` says which mode is in force
+through `readiness_reason()`.
 
 ## Render
 

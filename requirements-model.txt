@@ -1,0 +1,8 @@
+# Optional: semantic retrieval.
+#
+# Install this on a host that can build or fetch native wheels:
+#   pip install -r requirements.txt -r requirements-model.txt
+# With it, the retriever embeds queries with fastembed; without it, it answers
+# from the BM25 index over the same chunks. Nothing else changes.
+fastembed==0.9.1
+onnxruntime==1.23.2

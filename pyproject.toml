@@ -1,7 +1,7 @@
 [project]
 name = "nuvira-api"
 version = "1.0.0"
-requires-python = ">=3.12,<3.14"
+requires-python = ">=3.12,<3.14"  # .python-version pins 3.12 for the deploy
 dependencies = [
     "fastapi>=0.115.0",
     "uvicorn>=0.32.0",
