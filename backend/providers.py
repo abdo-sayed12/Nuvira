@@ -247,3 +247,10 @@ def get_readiness_probe():
         return get_retriever().is_ready() and bool(config.SUPABASE_URL)
 
     return probe
+
+
+def readiness_reason() -> str:
+    """Why the service is not ready, in words an operator can act on."""
+    if not config.SUPABASE_URL:
+        return "supabase_url_missing"
+    return get_retriever().status()

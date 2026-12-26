@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Depends, HTTPException
 
-from backend.providers import get_readiness_probe
+from backend.providers import get_readiness_probe, readiness_reason
 
 router = APIRouter(tags=["health"])
 
@@ -15,5 +15,7 @@ async def liveness():
 @router.get("/health/ready")
 async def readiness(probe=Depends(get_readiness_probe)):
     if not probe():
-        raise HTTPException(status_code=503, detail="Service is not ready")
+        raise HTTPException(
+            status_code=503, detail=f"Service is not ready: {readiness_reason()}"
+        )
     return {"status": "ready"}

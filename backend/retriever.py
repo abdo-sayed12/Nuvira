@@ -38,6 +38,7 @@ class FaissRetriever:
         self.settings = settings
         self.index: Optional[FaissIndex] = None
         self.load_error: Optional[str] = None
+        self.load_stage: Optional[str] = None
         self._embedder = None
         self._lock = threading.Lock()
 
@@ -48,22 +49,52 @@ class FaissRetriever:
             if not force and self.index is not None and self._embedder is not None:
                 return True
 
-            from fastembed import TextEmbedding
+            self.load_stage = "model"
+            try:
+                from fastembed import TextEmbedding
 
-            self._embedder = TextEmbedding(
-                model_name=self.settings.embedding_model_name,
-                threads=self.settings.threads,
-            )
-            self.index = FaissIndex.load(self.settings.index_dir)
+                # A serverless host only guarantees a writable temporary
+                # directory. fastembed caches the model in the home directory by
+                # default, which is read-only there, so point it at the
+                # temporary directory unless the operator set a path.
+                if not os.environ.get("FASTEMBED_CACHE_PATH"):
+                    import tempfile
+
+                    os.environ["FASTEMBED_CACHE_PATH"] = os.path.join(
+                        tempfile.gettempdir(), "fastembed"
+                    )
+
+                self._embedder = TextEmbedding(
+                    model_name=self.settings.embedding_model_name,
+                    threads=self.settings.threads,
+                )
+                self.load_stage = "index"
+                self.index = FaissIndex.load(self.settings.index_dir)
+            except Exception as error:  # noqa: BLE001 - reported through status()
+                self.load_error = f"{type(error).__name__}: {error}"
+                print("Retriever load failed:", self.load_error)
+                return False
+
             self.load_error = None
             if self.index is None:
-                print(f"No index found in {self.settings.index_dir}")
+                self.load_error = f"no index in {self.settings.index_dir}"
+                print("Retriever load failed:", self.load_error)
                 return False
             print(f"Loaded index with {self.index.size} chunks")
             return True
 
     def is_ready(self) -> bool:
         return self.index is not None and self._embedder is not None
+
+    def status(self) -> str:
+        """A short machine-readable reason the retriever is or is not usable."""
+        if self.index is not None and self._embedder is not None:
+            return "ready"
+        if self.load_error and self.load_stage == "model":
+            return "embedding_model_unavailable"
+        if self.load_error and self.load_stage == "index":
+            return "index_unavailable"
+        return "not_loaded"
 
     # -- querying ----------------------------------------------------------
     def extract_condition(self, query: str) -> Optional[str]:
