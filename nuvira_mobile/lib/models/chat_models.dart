@@ -5,6 +5,8 @@
   final DateTime timestamp;
   final List<String> sources;
   final String? attachmentName;
+  final String? riskLevel;
+  final String? responseType;
   String? feedback;
   bool animateTypewriter;
 
@@ -15,6 +17,8 @@
     required this.timestamp,
     this.sources = const [],
     this.attachmentName,
+    this.riskLevel,
+    this.responseType,
     this.feedback,
     this.animateTypewriter = false,
   });
@@ -26,6 +30,8 @@
         'timestamp': timestamp.toIso8601String(),
         'sources': sources,
         'attachmentName': attachmentName,
+        'riskLevel': riskLevel,
+        'responseType': responseType,
         'feedback': feedback,
       };
 
@@ -36,13 +42,16 @@
         timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ?? DateTime.now(),
         sources: (json['sources'] as List?)?.map((e) => e.toString()).toList() ?? [],
         attachmentName: json['attachmentName']?.toString(),
+        riskLevel: json['riskLevel']?.toString(),
+        responseType: json['responseType']?.toString(),
         feedback: json['feedback']?.toString(),
         animateTypewriter: false,
       );
 }
 
 class ChatSession {
-  final String id;
+  String id;
+  String? conversationId;
   String title;
   final List<ChatMessage> messages;
   DateTime updatedAt;
@@ -50,6 +59,7 @@ class ChatSession {
 
   ChatSession({
     required this.id,
+    this.conversationId,
     required this.title,
     required this.messages,
     required this.updatedAt,
@@ -58,6 +68,7 @@ class ChatSession {
 
   Map<String, dynamic> toJson() => {
         'id': id,
+        'conversationId': conversationId,
         'title': title,
         'messages': messages.map((m) => m.toJson()).toList(),
         'updatedAt': updatedAt.toIso8601String(),
@@ -66,6 +77,7 @@ class ChatSession {
 
   factory ChatSession.fromJson(Map<String, dynamic> json) => ChatSession(
         id: json['id']?.toString() ?? '',
+        conversationId: json['conversationId']?.toString(),
         title: json['title']?.toString() ?? 'New Conversation',
         messages: (json['messages'] as List?)
                 ?.map((m) => ChatMessage.fromJson(Map<String, dynamic>.from(m)))

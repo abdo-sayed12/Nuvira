@@ -31,7 +31,7 @@ class AppLocalization {
 
   static final Map<String, Map<String, String>> _translations = {
     'ar': {
-      'appName': 'نوفيرا',
+      'appName': 'Nuvira',
       'tagline': 'ذكاء المعلومات الصحية المبني على الأدلة',
       'nav_home': 'الرئيسية',
       'nav_sources': 'المصادر',
@@ -99,6 +99,7 @@ class AppLocalization {
       'emerg_modal_title': '⚠️ طوارئ / Emergency',
       'location_detected': 'الدولة المكتشفة:',
       'local_ambulance': 'رقم الإسعاف المحلي:',
+      'unknown_emergency_number': 'اتصل برقم الطوارئ المحلي في بلدك',
       'call_ambulance': 'اتصل بالإسعاف الآن',
       'cancel': 'إلغاء',
       'server_settings': 'عنوان خادم الذكاء الاصطناعي (Backend URL)',
@@ -175,6 +176,7 @@ class AppLocalization {
       'emerg_modal_title': '⚠️ Emergency / طوارئ',
       'location_detected': 'Location detected:',
       'local_ambulance': 'Local Ambulance:',
+      'unknown_emergency_number': 'Call your local emergency number in your country.',
       'call_ambulance': 'Call Ambulance',
       'cancel': 'Cancel',
       'server_settings': 'AI Backend Server URL',
@@ -248,6 +250,7 @@ class AppLocalization {
       'emerg_modal_title': '⚠️ Urgence / Emergency',
       'location_detected': 'Pays détecté :',
       'local_ambulance': 'Ambulance locale :',
+      'unknown_emergency_number': 'Appelez le numéro d’urgence local de votre pays.',
       'call_ambulance': 'Appeler l’ambulance',
       'cancel': 'Annuler',
     },
@@ -312,6 +315,7 @@ class AppLocalization {
       'tab_clinics': '🏥 Kliniken',
       'book_whatsapp': 'Über WhatsApp buchen',
       'call_now': 'Anrufen:',
+      'unknown_emergency_number': 'Rufen Sie die örtliche Notrufnummer Ihres Landes an.',
       'call_ambulance': 'Krankenwagen rufen',
       'cancel': 'Abbrechen',
     },
@@ -373,6 +377,7 @@ class AppLocalization {
       'tab_scans': '☢️ Radiología',
       'tab_clinics': '🏥 Clínicas',
       'book_whatsapp': 'Confirmar por WhatsApp',
+      'unknown_emergency_number': 'Llama al número de emergencias local de tu país.',
       'call_ambulance': 'Llamar ambulancia',
       'cancel': 'Cancelar',
     },
@@ -404,6 +409,7 @@ class AppLocalization {
       'tab_scans': '☢️ Radiologia',
       'tab_clinics': '🏥 Cliniche',
       'book_whatsapp': 'Prenota su WhatsApp',
+      'unknown_emergency_number': 'Chiama il numero di emergenza locale del tuo Paese.',
       'call_ambulance': 'Chiama Ambulanza',
     },
     'ru': {
@@ -434,6 +440,7 @@ class AppLocalization {
       'tab_scans': '☢️ Диагностика',
       'tab_clinics': '🏥 Клиники',
       'book_whatsapp': 'Записаться через WhatsApp',
+      'unknown_emergency_number': 'Позвоните по местному номеру экстренной помощи в вашей стране.',
       'call_ambulance': 'Вызвать скорую',
     },
     'zh': {
@@ -464,6 +471,7 @@ class AppLocalization {
       'tab_scans': '☢️ 影像扫描',
       'tab_clinics': '🏥 专科诊所',
       'book_whatsapp': '通过 WhatsApp 确认预约',
+      'unknown_emergency_number': '请拨打您所在国家或地区的当地急救电话。',
       'call_ambulance': '呼叫救护车',
     },
     'ja': {
@@ -494,6 +502,7 @@ class AppLocalization {
       'tab_scans': '☢️️ 画像診断',
       'tab_clinics': '🏥 クリニック',
       'book_whatsapp': 'WhatsAppで予約確定',
+      'unknown_emergency_number': 'お住まいの国の現地の緊急電話番号に連絡してください。',
       'call_ambulance': '救急車を呼ぶ',
     },
     'ko': {
@@ -524,6 +533,7 @@ class AppLocalization {
       'tab_scans': '☢️ 영상 스캔',
       'tab_clinics': '🏥 클리닉',
       'book_whatsapp': 'WhatsApp으로 예약하기',
+      'unknown_emergency_number': '거주 국가의 현지 응급 전화번호로 연락하세요.',
       'call_ambulance': '구급차 호출',
     },
     'hi': {
@@ -554,6 +564,7 @@ class AppLocalization {
       'tab_scans': '☢️ स्कैन सेंटर',
       'tab_clinics': '🏥 क्लिनिक',
       'book_whatsapp': 'WhatsApp द्वारा बुकिंग करें',
+      'unknown_emergency_number': 'अपने देश के स्थानीय आपातकालीन नंबर पर कॉल करें।',
       'call_ambulance': 'एम्बुलेंस बुलाएं',
     },
     'tr': {
@@ -584,6 +595,7 @@ class AppLocalization {
       'tab_scans': '☢️ Görüntüleme',
       'tab_clinics': '🏥 Klinikler',
       'book_whatsapp': 'WhatsApp ile Randevu Al',
+      'unknown_emergency_number': 'Ülkenizdeki yerel acil numarayı arayın.',
       'call_ambulance': 'Ambulansı Ara',
     },
   };

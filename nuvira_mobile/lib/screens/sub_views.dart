@@ -624,10 +624,71 @@ class _MedicalServicesViewState extends State<MedicalServicesView> {
     ],
   ];
 
+  static const bool servicesLive = false;
+
   @override
   Widget build(BuildContext context) {
-    final t = (String k) => AppLocalization.tr(widget.lang, k);
     final isAr = widget.lang.toLowerCase() == 'ar';
+    if (!servicesLive) {
+      return ListView(
+        padding: const EdgeInsets.fromLTRB(18, 32, 18, 32),
+        children: [
+          Container(
+            padding: const EdgeInsets.all(24),
+            decoration: BoxDecoration(
+              gradient: AppTheme.webCardGradient,
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: Colors.white.withOpacity(0.1)),
+            ),
+            child: Column(
+              children: [
+                Container(
+                  width: 60,
+                  height: 60,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF092626),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(color: AppTheme.turquoise.withOpacity(0.3)),
+                  ),
+                  child: const Icon(Icons.medical_services_outlined, color: AppTheme.turquoise, size: 30),
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  isAr ? 'الخدمات الطبية' : 'Medical Services',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  isAr
+                      ? 'نعمل على اتفاقيات رسمية مع معامل التحاليل ومراكز الأشعة، وسنعلن عنها هنا عند اكتمال الترخيص والتعاقد'
+                      : 'We are working on official agreements with diagnostic laboratories and scan centers, and we will announce them here once licensing and contracts are finalized.',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppTheme.mutedText, fontSize: 14, height: 1.6),
+                ),
+                const SizedBox(height: 20),
+                OutlinedButton.icon(
+                  onPressed: null,
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    side: BorderSide(color: Colors.white.withOpacity(0.15)),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  ),
+                  icon: const Icon(Icons.schedule_rounded, size: 17, color: Colors.white54),
+                  label: Text(
+                    isAr ? 'قريبًا' : 'Coming soon',
+                    style: const TextStyle(color: Colors.white54, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          WebEmergencyFooter(lang: widget.lang),
+        ],
+      );
+    }
+
+    final t = (String k) => AppLocalization.tr(widget.lang, k);
     final currentList = _items[_cat];
 
     return ListView(

@@ -129,8 +129,49 @@ class _ChatBubbleState extends State<ChatBubble> {
           ),
         ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: isMsgRtl
+              ? CrossAxisAlignment.end
+              : CrossAxisAlignment.start,
           children: [
+            if (!isUser && widget.message.riskLevel == 'urgent')
+              Container(
+                margin: const EdgeInsets.only(bottom: 12),
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: AppTheme.dangerRed.withOpacity(0.16),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: AppTheme.dangerRed.withOpacity(0.6)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(Icons.warning_amber_rounded, color: AppTheme.dangerRed, size: 22),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            isMsgRtl ? 'قد تكون هذه حالة طارئة' : 'This may be an emergency',
+                            style: const TextStyle(
+                              color: Colors.redAccent,
+                              fontWeight: FontWeight.w900,
+                              fontSize: 13.5,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            isMsgRtl
+                                ? 'اتصل برقم الطوارئ المحلي في بلدك أو اطلب رعاية إسعافية الآن.'
+                                : 'Contact your local emergency number in your country or seek emergency care now.',
+                            style: const TextStyle(color: Colors.white70, fontSize: 12, height: 1.4),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             if (!isUser)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
@@ -151,7 +192,7 @@ class _ChatBubbleState extends State<ChatBubble> {
                     ),
                     const SizedBox(width: 8),
                     const Text(
-                      'Nuvira Clinical AI',
+                      'Nuvira',
                       style: TextStyle(
                         color: AppTheme.turquoise,
                         fontWeight: FontWeight.w800,
@@ -196,6 +237,7 @@ class _ChatBubbleState extends State<ChatBubble> {
                   ),
                   children: _parseFormattedSpans(_displayedText, isUser),
                 ),
+                textAlign: isMsgRtl ? TextAlign.right : TextAlign.left,
               ),
             ),
             if (!isUser && widget.message.sources.isNotEmpty) ...[
@@ -208,7 +250,7 @@ class _ChatBubbleState extends State<ChatBubble> {
                 children: widget.message.sources.map((rawSrc) {
                   final formatted = rawSrc.contains('|||')
                       ? rawSrc
-                      : ApiService.formatSourceEntry(rawTitle: rawSrc);
+                      : (ApiService.formatSourceEntry(rawTitle: rawSrc) ?? rawSrc);
                   final parts = formatted.split('|||');
                   final label = parts.first;
                   final targetUrl = parts.length > 1 ? parts.last : 'https://www.who.int';

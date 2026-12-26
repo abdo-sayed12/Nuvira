@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
+import 'package:url_launcher/url_launcher.dart';
 import '../models/chat_models.dart';
 import '../services/api_service.dart';
 import '../theme/app_localization.dart';
@@ -76,12 +77,52 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     await _loadSessionsFromDisk();
+    if (_isAuthenticated && _userEmail.isNotEmpty) {
+      final remote = await ApiService.fetchConversations(email: _userEmail);
+      if (remote.isNotEmpty) {
+        _sessions
+          ..clear()
+          ..addAll(remote);
+        _currentSessionId = _sessions.first.id;
+      }
+    }
 
     _tts.setCompletionHandler(() {
       if (mounted) setState(() => _speakingMsgId = null);
     });
 
     if (mounted) setState(() {});
+    _checkForUpdates();
+  }
+
+  Future<void> _checkForUpdates() async {
+    const int currentVersionCode = 1;
+    final info = await ApiService.checkAppUpdate(currentVersionCode);
+    if (!mounted || info == null) return;
+    final isAr = widget.lang.toLowerCase() == 'ar';
+    final downloadUrl = info['downloadUrl']?.toString() ?? ApiService.liveWebUrl;
+    final versionName = info['versionName']?.toString() ?? '';
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        duration: const Duration(seconds: 8),
+        backgroundColor: AppTheme.cardBg,
+        content: Text(
+          isAr
+              ? '✨ يتوفر تحديث جديد لتطبيق Nuvira ($versionName)'
+              : '✨ A new Nuvira update ($versionName) is available',
+        ),
+        action: SnackBarAction(
+          label: isAr ? 'تحديث الآن' : 'Update',
+          textColor: AppTheme.turquoise,
+          onPressed: () async {
+            final uri = Uri.tryParse(downloadUrl);
+            if (uri != null) {
+              await launchUrl(uri, mode: LaunchMode.externalApplication);
+            }
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> _loadSessionsFromDisk() async {
@@ -165,8 +206,6 @@ class _ChatScreenState extends State<ChatScreen> {
     final prefs = await SharedPreferences.getInstance();
     final encoded = jsonEncode(_sessions.map((s) => s.toJson()).toList());
     await prefs.setString(_storageKey, encoded);
-    // مزامنة سحابية فورية مع حساب المستخدم في Supabase
-    await ApiService.syncSessionsToCloud(_userEmail, _sessions);
   }
 
   // إرفاق ملف حقيقي (PDF, صورة، نص، تحليل طبي) أو ملف صوتي وقراءته فعلياً
@@ -296,10 +335,18 @@ class _ChatScreenState extends State<ChatScreen> {
         message: text,
         historyPayload: memoryHistory,
         lang: widget.lang,
+        conversationId: session.conversationId,
         fileBase64: currentFileB64,
         extractedFileText: currentFileText,
         fileName: currentFileName,
       );
+
+      final returnedConvId = result['conversation_id']?.toString();
+      if (returnedConvId != null && returnedConvId.isNotEmpty) {
+        session.conversationId = returnedConvId;
+        session.id = returnedConvId;
+        _currentSessionId = returnedConvId;
+      }
 
       final aiMsg = ChatMessage(
         id: '${DateTime.now().millisecondsSinceEpoch}_ai',
@@ -307,6 +354,8 @@ class _ChatScreenState extends State<ChatScreen> {
         content: result['answer'] ?? '',
         timestamp: DateTime.now(),
         sources: List<String>.from(result['sources'] ?? []),
+        riskLevel: result['risk_level']?.toString(),
+        responseType: result['response_type']?.toString(),
         animateTypewriter: true,
       );
 
@@ -1068,6 +1117,7 @@ class _ChatScreenState extends State<ChatScreen> {
             visualDensity: VisualDensity.compact,
             icon: const Icon(Icons.delete_outline, size: 16, color: Colors.white38),
             onPressed: () {
+              final deletedConvId = s.conversationId ?? s.id;
               setState(() {
                 _sessions.removeWhere((item) => item.id == s.id);
                 if (_sessions.isEmpty) {
@@ -1081,6 +1131,7 @@ class _ChatScreenState extends State<ChatScreen> {
                 _currentSessionId = _sessions.first.id;
               });
               _saveSessions();
+              ApiService.deleteConversation(deletedConvId);
             },
           ),
         ],

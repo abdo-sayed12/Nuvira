@@ -21,8 +21,8 @@ class EmergencyModal extends StatefulWidget {
 
 class _EmergencyModalState extends State<EmergencyModal> {
   bool _loading = true;
-  String _country = 'Egypt';
-  String _number = '123';
+  String _country = '';
+  String _number = '';
 
   @override
   void initState() {
@@ -31,11 +31,12 @@ class _EmergencyModalState extends State<EmergencyModal> {
   }
 
   Future<void> _detect() async {
-    final info = await ApiService.detectEmergencyInfo();
+    final isRtl = widget.lang.toLowerCase() == 'ar';
+    final info = await ApiService.detectEmergencyInfo(isRtl: isRtl);
     if (mounted) {
       setState(() {
-        _country = info['country'] ?? 'Egypt';
-        _number = info['number'] ?? '123';
+        _country = info['country'] ?? '';
+        _number = info['number'] ?? '';
         _loading = false;
       });
     }
@@ -70,52 +71,56 @@ class _EmergencyModalState extends State<EmergencyModal> {
                 child: CircularProgressIndicator(color: AppTheme.dangerRed),
               )
             else ...[
-              Text(
-                '${t('location_detected')} $_country',
-                style: const TextStyle(color: Colors.white70, fontSize: 14),
-              ),
+              if (_country.isNotEmpty)
+                Text(
+                  '${t('location_detected')} $_country',
+                  style: const TextStyle(color: Colors.white70, fontSize: 14),
+                ),
               const SizedBox(height: 6),
               Text(
-                t('local_ambulance'),
+                t(_number.isEmpty ? 'unknown_emergency_number' : 'local_ambulance'),
                 style: const TextStyle(color: Colors.white54, fontSize: 13),
               ),
-              const SizedBox(height: 6),
-              Text(
-                _number,
-                style: const TextStyle(
-                  color: AppTheme.turquoise,
-                  fontSize: 40,
-                  fontWeight: FontWeight.w900,
-                  letterSpacing: 2,
+              if (_number.isNotEmpty) ...[
+                const SizedBox(height: 6),
+                Text(
+                  _number,
+                  style: const TextStyle(
+                    color: AppTheme.turquoise,
+                    fontSize: 40,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 2,
+                  ),
                 ),
-              ),
+              ],
               const SizedBox(height: 20),
               Row(
                 children: [
-                  Expanded(
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.dangerRed,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                  if (_number.isNotEmpty)
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppTheme.dangerRed,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(vertical: 13),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        onPressed: () async {
+                          final uri = Uri.parse('tel:$_number');
+                          if (await canLaunchUrl(uri)) {
+                            await launchUrl(uri);
+                          }
+                        },
+                        icon: const Icon(Icons.phone_in_talk, size: 18),
+                        label: Text(
+                          t('call_ambulance'),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-                      onPressed: () async {
-                        final uri = Uri.parse('tel:$_number');
-                        if (await canLaunchUrl(uri)) {
-                          await launchUrl(uri);
-                        }
-                      },
-                      icon: const Icon(Icons.phone_in_talk, size: 18),
-                      label: Text(
-                        t('call_ambulance'),
-                        style: const TextStyle(fontWeight: FontWeight.bold),
-                      ),
                     ),
-                  ),
-                  const SizedBox(width: 10),
+                  if (_number.isNotEmpty) const SizedBox(width: 10),
                   TextButton(
                     onPressed: () => Navigator.pop(context),
                     child: Text(
