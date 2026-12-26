@@ -9,7 +9,10 @@ created by the class, not at import time.
 import base64
 import binascii
 import re
+import unicodedata
 from dataclasses import dataclass
+
+from backend.scope import detect_language, greeting_text
 
 
 @dataclass(frozen=True)
@@ -209,3 +212,79 @@ def _generate(client, settings: GeneratorSettings, query: str, chunks: list, ima
     except Exception as e:
         print(f"LLM Generation Error: {e}")
         return "The clinical assistant is temporarily unavailable. Please try again shortly or contact a qualified healthcare professional."
+
+
+def greeting_response(query: str) -> str | None:
+    """Return a short, warm greeting that invites a health question.
+
+    Only standalone greetings are answered here; anything else goes through the
+    normal clinical path. The reply is written in the language of the greeting.
+    """
+    normalized = unicodedata.normalize("NFKC", query).casefold()
+    normalized = re.sub(r"[\u064b-\u065f\u0670]", "", normalized)
+    normalized = re.sub(r"[^\w\s]", " ", normalized)
+    normalized = " ".join(normalized.split())
+
+    greeting_markers = {
+        "hi", "hello", "hey", "howdy", "greetings", "good morning", "good evening",
+        "how are you", "مرحبا", "اهلا", "اهلا بك", "هاي", "هلا", "السلام عليكم",
+        "صباح الخير", "مساء الخير", "ازيك", "إزيك", "عامل ايه", "bonjour", "salut",
+        "hallo", "guten tag", "hola", "ciao", "привет", "приветствую", "你好", "こんにちは",
+        "안녕하세요", "merhaba",
+    }
+    if normalized not in greeting_markers:
+        return None
+    return greeting_text(detect_language(query))
+
+def no_verified_source_notice(query: str) -> str:
+    """Return an explicit bilingual notice when retrieval finds zero verified sources."""
+    is_arabic_query = bool(re.search(r"[\u0600-\u06FF]", query or ""))
+    if is_arabic_query:
+        return (
+            "ملاحظة: لم أجد مصدرًا موثوقًا لهذا السؤال في مكتبة المراجع الحالية، "
+            "ولذلك لا تتضمن هذه الإجابة قائمة مراجع. الإرشادات التالية معلومات طبية عامة ولا تغني عن استشارة طبيب مختص."
+        )
+    return (
+        "Note: No verified trusted source was found for this question in our current medical reference library, "
+        "so no reference list is provided. The following is general medical guidance and does not replace consulting a qualified healthcare professional."
+    )
+
+
+def no_verified_source_response(query: str) -> str:
+    """Fallback standalone response if generation is unavailable and retrieval is empty."""
+    return no_verified_source_notice(query)
+
+
+def strip_ungrounded_references(answer: str) -> str:
+    """Remove any LLM-invented references section or raw URLs from generated prose."""
+    if not answer:
+        return answer
+    cleaned = re.split(
+        r"\n+\s*(?:📚\s*)?(?:المراجع الطبية الداعمة|المراجع|Supporting References|References)\s*:?\s*\n",
+        answer,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
+    return cleaned.strip()
+
+
+_LANGUAGE_NAMES = {
+    "ar": "Arabic", "en": "English", "fr": "French", "de": "German", "es": "Spanish",
+    "it": "Italian", "ru": "Russian", "zh": "Chinese", "ja": "Japanese", "ko": "Korean",
+    "tr": "Turkish", "pt": "Portuguese", "hi": "Hindi", "ur": "Urdu", "fa": "Persian",
+    "id": "Indonesian", "ms": "Malay", "nl": "Dutch", "pl": "Polish", "uk": "Ukrainian",
+    "sv": "Swedish", "da": "Danish", "nb": "Norwegian", "fi": "Finnish", "cs": "Czech",
+    "el": "Greek", "he": "Hebrew", "th": "Thai", "vi": "Vietnamese", "ro": "Romanian",
+    "hu": "Hungarian", "bn": "Bengali", "ta": "Tamil", "fil": "Filipino",
+}
+
+
+def _answer_language_name(query: str) -> str | None:
+    """Human name of the language the reply must be written in.
+
+    The system prompt states the rule, but a long Arabic prompt still pulls the
+    model towards Arabic. Repeating the target language next to the patient's
+    own message is what actually holds it.
+    """
+    code = (detect_language(query or "") or "en").split("-")[0].lower()
+    return _LANGUAGE_NAMES.get(code)

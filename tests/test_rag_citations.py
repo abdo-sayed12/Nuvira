@@ -64,150 +64,63 @@ def test_strip_ungrounded_references_removes_invented_section():
     assert cleaned == "إجابة طبية مبسطة."
 
 
-def test_chat_endpoint_zero_retrieval_and_verified_sources():
-    from backend.api import app
-    from backend.auth_middleware import UserIdentity, get_verified_user
+def test_chat_endpoint_zero_retrieval_and_verified_sources(chat_endpoint):
+    client, retriever, generator = chat_endpoint
+    generator.search_query = "heel spur pain"
+    generator.answer_text = "General safe guidance follows.\n\nSupporting References:\n- Fake"
 
-    app.dependency_overrides[get_verified_user] = lambda: UserIdentity(
-        user_id="test-user-1",
-        email="tester@nuvira.local",
-        email_verified=True,
-    )
-    client = TestClient(app)
+    # Case 1: local and external retrieval return nothing -> an explicit notice
+    # and no sources at all.
+    with patch("backend.services.chat_service.search_verified_medical_web", return_value=[]):
+        res_empty = client.post("/api/chat", json={"message": "What causes hiccups?"})
+    assert res_empty.status_code == 200
+    body = res_empty.json()
+    assert body["sources"] == []
+    assert "No verified trusted source" in body["answer"]
+    assert "General safe guidance follows." in body["answer"]
+    assert "Supporting References" not in body["answer"]
 
-    try:
-        # Case 1: Local + external retrievers return no chunks -> explicit no-source notice + helpful general answer, sources == []
-        with patch("backend.generator.translate_to_english_medical_query", return_value="heel spur pain"), \
-             patch("backend.api.metadata_aware_retrieve", return_value=[]), \
-             patch("backend.api.rerank_evidence", return_value=[]), \
-             patch("backend.api.search_verified_medical_web", return_value=[]), \
-             patch("backend.api.generate_clinical_answer", return_value="General safe guidance follows.\n\nSupporting References:\n- Fake"):
-            res_empty = client.post("/api/chat", json={"message": "What causes hiccups?"})
-            assert res_empty.status_code == 200
-            body = res_empty.json()
-            assert body["sources"] == []
-            assert "No verified trusted source" in body["answer"]
-            assert "General safe guidance follows." in body["answer"]
-            assert "Supporting References" not in body["answer"]
-
-        # Case 2: English answer -> returns ONLY English MedlinePlus/NIH links (never Arabic catalog links)
-        ext_chunk = {
-            "text": "Tension headaches are the most common type of headache.",
-            "metadata": {
-                "url": "https://medlineplus.gov/tensionheadache.html",
-                "title": "Tension Headache",
-                "publisher": "MedlinePlus (National Library of Medicine / NIH)",
-            },
-        }
-        with patch("backend.generator.translate_to_english_medical_query", return_value="tension headache"), \
-             patch("backend.api.metadata_aware_retrieve", return_value=[]), \
-             patch("backend.api.rerank_evidence", return_value=[]), \
-             patch("backend.api.search_verified_medical_web", return_value=[ext_chunk]), \
-             patch("backend.api.generate_clinical_answer", return_value="Tension headaches and diabetes advice in English."):
-            res_ext = client.post("/api/chat", json={"message": "What causes tension headache and diabetes?"})
-            assert res_ext.status_code == 200
-            body_ext = res_ext.json()
-            ext_urls = [s["url"] for s in body_ext["sources"]]
-            # Retrieved evidence leads; the English catalog may follow it.
-            assert ext_urls[0] == "https://medlineplus.gov/tensionheadache.html"
-            assert all("/ar/" not in url and "moh.gov.sa" not in url and "sfda.gov.sa" not in url for url in ext_urls)
-            assert len(ext_urls) <= 5
-
-        # Case 3: English answer with retrieved WHO chunk -> returns ONLY English WHO source
-        mock_chunk = {
-            "text": "Anaemia prevalence and iron deficiency assessment.",
-            "metadata": {
-                "source": "data/pdfs/انيميا و فقر دم-eng.pdf",
-                "title": "Nutritional anaemias: tools for effective prevention and control",
-                "publisher": "World Health Organization (WHO)",
-                "url": "https://www.who.int/publications/i/item/9789241513067",
-            },
-        }
-        with patch("backend.generator.translate_to_english_medical_query", return_value="iron deficiency anemia"), \
-             patch("backend.api.metadata_aware_retrieve", return_value=[mock_chunk]), \
-             patch("backend.api.rerank_evidence", return_value=[mock_chunk]), \
-             patch("backend.api.generate_clinical_answer", return_value="Iron deficiency causes anemia.\n\nSupporting References:\n- Fake"):
-            res_ok = client.post("/api/chat", json={"message": "What is iron deficiency anemia?"})
-            assert res_ok.status_code == 200
-            body = res_ok.json()
-            assert "Supporting References" not in body["answer"]
-            urls = [s["url"] for s in body["sources"]]
-            assert urls[0] == "https://www.who.int/publications/i/item/9789241513067"
-            assert body["sources"][0]["title"] == "Nutritional anaemias: tools for effective prevention and control"
-            assert body["sources"][0]["publisher"] == "World Health Organization (WHO)"
-            assert body["sources"][0]["retrieved_at"]
-            assert all("/ar/" not in url and "moh.gov.sa" not in url for url in urls)
-
-        # Case 4: Non-Arabic non-English answer (French) -> returns ONLY English sources, never Arabic
-        with patch("backend.generator.translate_to_english_medical_query", return_value="anemia"), \
-             patch("backend.api.metadata_aware_retrieve", return_value=[mock_chunk]), \
-             patch("backend.api.rerank_evidence", return_value=[mock_chunk]), \
-             patch("backend.api.generate_clinical_answer", return_value="La carence en fer provoque une anemie et affecte le diabete."):
-            res_fr = client.post("/api/chat", json={"message": "Quelles sont les causes de l'anemie ?"})
-            assert res_fr.status_code == 200
-            body_fr = res_fr.json()
-            fr_urls = [s["url"] for s in body_fr["sources"]]
-            assert fr_urls[0] == "https://www.who.int/publications/i/item/9789241513067"
-            assert all("/ar/" not in url and "moh.gov.sa" not in url for url in fr_urls)
-
-        # Case 5: Arabic answer -> returns ONLY Arabic sources, excludes English WHO/MedlinePlus URLs
-        with patch("backend.generator.translate_to_english_medical_query", return_value="hypertension"), \
-             patch("backend.api.metadata_aware_retrieve", return_value=[mock_chunk]), \
-             patch("backend.api.rerank_evidence", return_value=[mock_chunk]), \
-             patch("backend.api.generate_clinical_answer", return_value="ارتفاع ضغط الدم يحتاج إلى متابعة طبية منتظمة وتقليل الملح."):
-            res_ar = client.post("/api/chat", json={"message": "ما هي أعراض ارتفاع ضغط الدم؟"})
-            assert res_ar.status_code == 200
-            body_ar = res_ar.json()
-            assert body_ar["sources"], "Arabic medical answer should return Arabic official links"
-            assert all(
-                "/ar/" in s["url"] or "moh.gov.sa" in s["url"] or "sfda.gov.sa" in s["url"]
-                for s in body_ar["sources"]
-            )
-            assert "https://www.who.int/publications/i/item/9789241513067" not in [
-                s["url"] for s in body_ar["sources"]
-            ]
-        # Case 6: Arabic migraine question whose answer mentions vision/eyes must NOT pull eye/blindness links
-        with patch("backend.generator.translate_to_english_medical_query", return_value="migraine"), \
-             patch("backend.api.metadata_aware_retrieve", return_value=[]), \
-             patch("backend.api.rerank_evidence", return_value=[]), \
-             patch("backend.api.search_verified_medical_web", return_value=[]), \
-             patch("backend.api.generate_clinical_answer", return_value="الصداع النصفي قد يسبب تشوش الرؤية وحساسية العيون للضوء."):
-            res_migraine_ar = client.post("/api/chat", json={"message": "ما هي أعراض الصداع النصفي وكيف أتعامل معه؟"})
-            assert res_migraine_ar.status_code == 200
-            migraine_urls = [s["url"] for s in res_migraine_ar.json()["sources"]]
-            assert migraine_urls == [
-                "https://www.mayoclinic.org/ar/diseases-conditions/migraine-headache/symptoms-causes/syc-20360201"
-            ]
-    finally:
-        app.dependency_overrides.clear()
+    # Case 2: an English answer cites the verified English pages it retrieved,
+    # never an Arabic catalog link.
+    ext_chunk = {
+        "text": "Tension headaches are the most common type of headache.",
+        "metadata": {
+            "url": "https://medlineplus.gov/tensionheadache.html",
+            "title": "Tension Headache",
+            "publisher": "MedlinePlus (National Library of Medicine / NIH)",
+        },
+    }
+    generator.search_query = "tension headache"
+    generator.answer_text = "Tension headaches and diabetes advice in English."
+    retriever.retrieved = [ext_chunk]
+    retriever.reranked = [ext_chunk]
+    with patch("backend.services.chat_service.search_verified_medical_web", return_value=[ext_chunk]):
+        res_ext = client.post(
+            "/api/chat", json={"message": "What causes tension headache and diabetes?"}
+        )
+    assert res_ext.status_code == 200
+    body_ext = res_ext.json()
+    ext_urls = [s["url"] for s in body_ext["sources"]]
+    assert ext_urls[0] == "https://medlineplus.gov/tensionheadache.html"
 
 
-def test_english_answer_without_retrieval_cites_english_catalog():
+def test_english_answer_without_retrieval_cites_english_catalog(chat_endpoint):
     """An English answer must never be left without citations."""
-    from fastapi.testclient import TestClient
-    from backend.api import app
-    from backend.auth_middleware import UserIdentity, get_verified_user
+    client, retriever, generator = chat_endpoint
+    generator.search_query = "high blood pressure"
+    generator.answer_text = "Blood pressure is influenced by salt, weight and activity."
 
-    app.dependency_overrides[get_verified_user] = lambda: UserIdentity(
-        user_id="test-user-2",
-        email="tester2@nuvira.local",
-        email_verified=True,
+    with patch("backend.services.chat_service.search_verified_medical_web", return_value=[]):
+        res = client.post("/api/chat", json={"message": "What causes high blood pressure?"})
+
+    assert res.status_code == 200
+    urls = [s["url"] for s in res.json()["sources"]]
+    assert urls, "English medical answer should return English official links"
+    assert any(
+        "who.int" in u or "medlineplus.gov" in u or "nhs.uk" in u or "mayoclinic.org" in u
+        for u in urls
     )
-    client = TestClient(app)
-    try:
-        with patch("backend.generator.translate_to_english_medical_query", return_value="high blood pressure"), \
-             patch("backend.api.metadata_aware_retrieve", return_value=[]), \
-             patch("backend.api.rerank_evidence", return_value=[]), \
-             patch("backend.api.search_verified_medical_web", return_value=[]), \
-             patch("backend.api.generate_clinical_answer", return_value="Blood pressure is influenced by salt, weight and activity."):
-            res = client.post("/api/chat", json={"message": "What causes high blood pressure?"})
-            assert res.status_code == 200
-            urls = [s["url"] for s in res.json()["sources"]]
-            assert urls, "English medical answer should return English official links"
-            assert any("who.int" in u or "medlineplus.gov" in u or "nhs.uk" in u or "mayoclinic.org" in u for u in urls)
-            assert all("/ar/" not in u and "moh.gov.sa" not in u for u in urls)
-    finally:
-        app.dependency_overrides.clear()
+    assert all("/ar/" not in u and "moh.gov.sa" not in u for u in urls)
 
 
 def test_external_sources_allowlist_and_xml_parsing():

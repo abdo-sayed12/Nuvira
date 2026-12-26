@@ -23,14 +23,18 @@ class QueryRequest(BaseModel):
 
 
 class SourceItem(BaseModel):
-    section_name: str
-    section_number: str
-    text: str
+    """A verified source: a real page the answer may be checked against."""
+
+    title: str
+    publisher: str = ""
+    url: str = ""
+    retrieved_at: Optional[str] = None
 
 
 class QueryResponse(BaseModel):
     conversation_id: Optional[str] = None
     answer: str
+    risk_level: str = "normal"
     sources: list[SourceItem]
 
 

@@ -22,6 +22,25 @@ import io
 from dataclasses import dataclass, field
 from typing import Any, Optional, Protocol, Sequence
 
+from backend.arabic_sources import catalog_sources
+from backend.dosing import contains_personal_dose, is_personal_dose_request, safe_dose_answer
+from backend.english_sources import catalog_sources as english_catalog_sources
+from backend.external_sources import search_verified_medical_web
+from backend.generator import (
+    greeting_response,
+    no_verified_source_notice,
+    no_verified_source_response,
+    strip_ungrounded_references,
+)
+from backend.safety import detect_risk_level
+from backend.scope import classify_scope, detect_language, refusal_text
+from backend.sources_catalog import (
+    is_arabic_text,
+    resolve_source_metadata,
+    select_language_matched_sources,
+    verify_sources,
+)
+
 
 # ---------------------------------------------------------------------------
 # Interfaces
@@ -66,9 +85,12 @@ class ChatLimits:
 
 @dataclass(frozen=True)
 class ChatSource:
-    section_name: str
-    section_number: str
-    text: str
+    """A source the client can show and link: a real, verified page."""
+
+    title: str
+    publisher: str = ""
+    url: str = ""
+    retrieved_at: Optional[str] = None
 
 
 @dataclass(frozen=True)
@@ -76,6 +98,7 @@ class ChatAnswer:
     answer: str
     sources: list[ChatSource]
     conversation_id: Optional[str] = None
+    risk_level: str = "normal"
 
 
 # ---------------------------------------------------------------------------
@@ -133,6 +156,13 @@ class ChatService:
         history: Any = None,
         file_base64: Optional[str] = None,
     ) -> ChatAnswer:
+        """Answer one question.
+
+        The order comes from the release line: a red flag is answered before
+        anything else, then the scope gate, then a greeting, and only then
+        retrieval and generation. Only verified sources reach the model and the
+        client.
+        """
         request_key = hashlib.sha256(f"{user_id}|{message}".encode("utf-8")).hexdigest()
         async with self._inflight_lock:
             if request_key in self._inflight:
@@ -158,6 +188,10 @@ class ChatService:
 
                 clean_history = self._clean_history(history)
 
+                answer = ""
+                verified_source_dicts = []
+                response_risk_level = "normal"
+
                 search_query_context = final_message
                 if len(clean_history) >= 2:
                     last_user = clean_history[-2]["content"]
@@ -167,49 +201,136 @@ class ChatService:
                         f"Current Complaint: {final_message}"
                     )
 
-                english_query = await asyncio.to_thread(
-                    self._generator.to_search_query, search_query_context
-                )
-                retrieved_chunks = await asyncio.wait_for(
-                    asyncio.to_thread(
-                        self._retriever.retrieve,
-                        english_query,
-                        self._limits.max_retrieval_chunks,
-                        user_id,
-                    ),
-                    timeout=self._limits.provider_timeout_seconds,
-                )
-                top_chunks = await asyncio.wait_for(
-                    asyncio.to_thread(
-                        self._retriever.rerank,
-                        english_query,
-                        retrieved_chunks,
-                        self._limits.max_reranked_chunks,
-                    ),
-                    timeout=self._limits.provider_timeout_seconds,
-                )
-                answer = await asyncio.wait_for(
-                    asyncio.to_thread(
-                        self._generator.answer,
-                        final_message,
-                        top_chunks,
-                        final_file_base64,
-                        clean_history,
-                    ),
-                    timeout=self._limits.provider_timeout_seconds,
-                )
+                # 1. Deterministic Safety Check
+                safety_result = detect_risk_level(message)
+                if safety_result["risk_level"] == "urgent":
+                    return ChatAnswer(
+                        answer=safety_result["guidance"],
+                        sources=[],
+                        risk_level="urgent"
+                    )
+
+                # 2. Scope gate: Nuvira answers health questions only.
+                scope = classify_scope(message)
+                if scope == "off_topic" and not file_base64:
+                    return ChatAnswer(
+                        answer=refusal_text(detect_language(message)),
+                        sources=[],
+                        risk_level="normal",
+                    )
+
+                # 3. Greeting Check
+                greeting = greeting_response(final_message) if not file_base64 else None
+                if greeting is not None:
+                    answer = greeting
+                    top_chunks = []
+                    verified_source_dicts = []
+                    catalog_dicts = []
+                else:
+                    from datetime import datetime, timezone
+                    english_query = await asyncio.to_thread(self._generator.to_search_query, search_query_context)
+
+                    retrieved_chunks = await asyncio.wait_for(
+                        asyncio.to_thread(self._retriever.retrieve, english_query, 5, user_id),
+                        timeout=self._limits.provider_timeout_seconds,
+                    )
+                    top_chunks = await asyncio.wait_for(
+                        asyncio.to_thread(self._retriever.rerank, english_query, retrieved_chunks, 5),
+                        timeout=self._limits.provider_timeout_seconds,
+                    )
+
+                    def _extract_verified_sources(chunks_list: list) -> list[dict]:
+                        allowed_urls: set[str] = set()
+                        candidates: list[dict] = []
+                        for chunk in chunks_list:
+                            meta = chunk.get("metadata", {}) or {}
+                            resolved = resolve_source_metadata(meta)
+                            if resolved:
+                                allowed_urls.add(resolved["url"])
+                                candidates.append({**resolved, "retrieved_at": retrieved_at})
+                        return verify_sources(
+                            candidates,
+                            allowed_urls=allowed_urls,
+                            max_items=5,
+                            retrieved_at=retrieved_at,
+                        )
+
+                    retrieved_at = datetime.now(timezone.utc).isoformat()
+                    verified_source_dicts = _extract_verified_sources(top_chunks)
+                    catalog_dicts = []
+
+                    if not top_chunks or not verified_source_dicts:
+                        web_query = message if detect_language(message) == "en" else english_query
+                        try:
+                            external_chunks = await asyncio.wait_for(
+                                asyncio.to_thread(search_verified_medical_web, web_query, 4),
+                                timeout=5.0,
+                            )
+                        except Exception:
+                            external_chunks = []
+                        if external_chunks:
+                            top_chunks = external_chunks
+                            verified_source_dicts = _extract_verified_sources(top_chunks)
+
+                    active_chunks = top_chunks if verified_source_dicts else []
+                    raw_answer = await asyncio.wait_for(
+                        asyncio.to_thread(self._generator.answer, final_message, active_chunks, final_file_base64, clean_history),
+                        timeout=self._limits.provider_timeout_seconds,
+                    )
+                    cleaned_answer = strip_ungrounded_references(raw_answer)
+                    # Personal doses are never acceptable, whatever the model produced.
+                    if is_personal_dose_request(message) and contains_personal_dose(cleaned_answer):
+                        print("Dosing guard: replaced a personal-dose answer with the safe response")
+                        cleaned_answer = safe_dose_answer(
+                            detect_language(cleaned_answer or message)
+                        )
+                    answer_is_arabic = is_arabic_text(cleaned_answer or message)
+
+                    def _topic_catalog(catalog_fn):
+                        """Pick catalog links from the patient's own words first.
+
+                        The answer mentions everything the model explained (headache,
+                        breathing, chest pain), so letting it drive the catalog pulled
+                        stroke and asthma pages into a blood-pressure answer. The
+                        question decides the topic; the answer only fills in when the
+                        question alone matches too little.
+                        """
+
+                        def pick(topic_text, *, max_items=3, retrieved_at=None):
+                            items = catalog_fn(message, max_items=max_items, retrieved_at=retrieved_at)
+                            if items:
+                                return items
+                            return catalog_fn(topic_text, max_items=max_items, retrieved_at=retrieved_at)
+
+                        return pick
+
+                    verified_source_dicts = select_language_matched_sources(
+                        answer_is_arabic=answer_is_arabic,
+                        topic_text=f"{message}\n{cleaned_answer}",
+                        retrieved_sources=verified_source_dicts,
+                        catalog_sources_fn=_topic_catalog(catalog_sources),
+                        english_catalog_sources_fn=_topic_catalog(english_catalog_sources),
+                        max_items=5,
+                        retrieved_at=retrieved_at,
+                    )
+
+                    if not verified_source_dicts:
+                        notice = no_verified_source_notice(final_message)
+                        answer = f"{notice}\n\n{cleaned_answer}".strip() if cleaned_answer else no_verified_source_response(final_message)
+                    else:
+                        answer = cleaned_answer
             finally:
                 if acquired:
                     self._slots.release()
 
-            sources = self._sources(top_chunks)
             stored_conversation_id = await self._persist(
                 user_id, message, answer, conversation_id
             )
             return ChatAnswer(
                 answer=answer,
-                sources=sources,
+                sources=[ChatSource(**source) for source in verified_source_dicts],
                 conversation_id=stored_conversation_id or conversation_id,
+                risk_level=response_risk_level,
             )
 
         except asyncio.TimeoutError:

@@ -75,11 +75,13 @@ async def chat_endpoint(
     return QueryResponse(
         conversation_id=result.conversation_id,
         answer=result.answer,
+        risk_level=result.risk_level,
         sources=[
             SourceItem(
-                section_name=source.section_name,
-                section_number=source.section_number,
-                text=source.text,
+                title=source.title,
+                publisher=source.publisher,
+                url=source.url,
+                retrieved_at=source.retrieved_at,
             )
             for source in result.sources
         ],

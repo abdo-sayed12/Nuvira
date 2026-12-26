@@ -20,7 +20,14 @@ from backend.services.tts_service import TtsService, clean_for_speech
 class StubRetriever:
     def __init__(self, chunks=None):
         self.chunks = chunks if chunks is not None else [
-            {"text": "evidence", "metadata": {"section_name": "S", "section_number": "7"}}
+            {
+                "text": "evidence",
+                "metadata": {
+                    "url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+                    "title": "Hypertension",
+                    "publisher": "World Health Organization (WHO)",
+                },
+            }
         ]
 
     def retrieve(self, query, k, user_id):
@@ -68,27 +75,27 @@ def service():
 
 
 async def test_answer_returns_sources_and_stores_conversation(service):
-    result = await service.answer(user_id="u1", message="hello")
+    result = await service.answer(user_id="u1", message="what causes high blood pressure")
 
     assert isinstance(result, ChatAnswer)
     assert result.answer == "an answer"
-    assert result.sources[0].section_number == "7"
+    assert result.sources[0].title == "Hypertension"
     assert result.conversation_id == "conv-1"
     assert service._repository.messages[-1][2] == "assistant"
 
 
 async def test_identical_request_in_flight_is_rejected():
     service = ChatService(retriever=StubRetriever(), generator=StubGenerator())
-    service._inflight.add(__import__("hashlib").sha256(b"u1|hello").hexdigest())
+    service._inflight.add(__import__("hashlib").sha256(b"u1|what causes high blood pressure").hexdigest())
 
     with pytest.raises(DuplicateRequest):
-        await service.answer(user_id="u1", message="hello")
+        await service.answer(user_id="u1", message="what causes high blood pressure")
 
 
 async def test_provider_failure_becomes_unavailable():
     service = ChatService(retriever=StubRetriever(), generator=StubGenerator(fail=True))
     with pytest.raises(AssistantUnavailable):
-        await service.answer(user_id="u1", message="hello")
+        await service.answer(user_id="u1", message="what causes high blood pressure")
 
 
 async def test_repository_failure_does_not_fail_the_answer():
@@ -99,7 +106,7 @@ async def test_repository_failure_does_not_fail_the_answer():
     service = ChatService(
         retriever=StubRetriever(), generator=StubGenerator(), repository=BrokenRepository()
     )
-    result = await service.answer(user_id="u1", message="hello")
+    result = await service.answer(user_id="u1", message="what causes high blood pressure")
     assert result.answer == "an answer"
     assert result.conversation_id is None
 

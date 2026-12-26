@@ -52,7 +52,7 @@ class FakeChatService:
         self.calls.append(kwargs)
         return ChatAnswer(
             answer="Test answer",
-            sources=[ChatSource(section_name="Section", section_number="1", text="text")],
+            sources=[ChatSource(title="A verified source", publisher="WHO", url="https://www.who.int")],
             conversation_id=kwargs.get("conversation_id"),
         )
 
@@ -70,6 +70,54 @@ class FakeFeedbackService:
 
     async def record(self, user_id, message_id, feedback):
         self.votes.append((user_id, message_id, feedback))
+
+
+@pytest.fixture
+def chat_endpoint(user):
+    """Drive /api/chat with stub collaborators.
+
+    The retriever and the generator are replaced; everything else, including the
+    safety layer, the scope gate, the dosing guard and the source verification,
+    is the real code.
+    """
+    from backend.api import app
+    from backend.providers import get_chat_service
+    from backend.services.chat_service import ChatLimits, ChatService
+
+    class StubRetriever:
+        def __init__(self):
+            self.retrieved = []
+            self.reranked = []
+            self.queries = []
+
+        def retrieve(self, query, k, user_id):
+            self.queries.append(query)
+            return self.retrieved
+
+        def rerank(self, query, chunks, top_k):
+            return self.reranked if self.reranked else chunks[:top_k]
+
+    class StubGenerator:
+        def __init__(self):
+            self.answer_text = ""
+            self.search_query = ""
+            self.seen = []
+
+        def to_search_query(self, text):
+            return self.search_query or text
+
+        def answer(self, message, chunks, image_base64, history):
+            self.seen.append((message, chunks))
+            return self.answer_text
+
+    retriever, generator = StubRetriever(), StubGenerator()
+    service = ChatService(
+        retriever=retriever, generator=generator, repository=None, limits=ChatLimits()
+    )
+    app.dependency_overrides[get_verified_user] = lambda: user
+    app.dependency_overrides[get_chat_service] = lambda: service
+    yield TestClient(app), retriever, generator
+    app.dependency_overrides.clear()
 
 
 @pytest.fixture

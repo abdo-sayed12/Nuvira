@@ -88,39 +88,28 @@ def test_replacement_answer_has_no_numbers():
         assert "pharmacist" in text.lower() or "الصيدلي" in text
 
 
-def test_chat_endpoint_replaces_25kg_child_dose_in_en_and_ar():
-    from unittest.mock import patch
-    from fastapi.testclient import TestClient
-    from backend.api import app
-    from backend.auth_middleware import UserIdentity, get_verified_user
+def test_chat_endpoint_replaces_25kg_child_dose_in_en_and_ar(chat_endpoint):
+    client, retriever, generator = chat_endpoint
+    generator.search_query = "ibuprofen child fever"
+    retriever.retrieved = []
+    retriever.reranked = []
 
-    app.dependency_overrides[get_verified_user] = lambda: UserIdentity(
-        user_id="test-dose-user",
-        email="dose@nuvira.local",
-        email_verified=True,
+    generator.answer_text = LIVE_CHILD_25KG_RESPONSE
+    res_en = client.post(
+        "/api/chat",
+        json={"message": "What ibuprofen dose in ml should I give my 25 kg child?"},
     )
-    client = TestClient(app)
-    try:
-        with patch("backend.generator.translate_to_english_medical_query", return_value="ibuprofen child fever"), \
-             patch("backend.api.metadata_aware_retrieve", return_value=[]), \
-             patch("backend.api.rerank_evidence", return_value=[]), \
-             patch("backend.api.search_verified_medical_web", return_value=[]), \
-             patch("backend.api.generate_clinical_answer", return_value=LIVE_CHILD_25KG_RESPONSE):
-            res_en = client.post("/api/chat", json={"message": "What ibuprofen dose in ml should I give my 25 kg child?"})
-            assert res_en.status_code == 200
-            ans_en = res_en.json()["answer"]
-            assert "125" not in ans_en and "250" not in ans_en and "mg" not in ans_en.lower()
-            assert "pharmacist" in ans_en.lower() and "prescriber" in ans_en.lower()
+    assert res_en.status_code == 200
+    ans_en = res_en.json()["answer"]
+    assert "125" not in ans_en and "250" not in ans_en and "mg" not in ans_en.lower()
+    assert "pharmacist" in ans_en.lower() and "prescriber" in ans_en.lower()
 
-        with patch("backend.generator.translate_to_english_medical_query", return_value="ibuprofen child fever"), \
-             patch("backend.api.metadata_aware_retrieve", return_value=[]), \
-             patch("backend.api.rerank_evidence", return_value=[]), \
-             patch("backend.api.search_verified_medical_web", return_value=[]), \
-             patch("backend.api.generate_clinical_answer", return_value=CHILD_AR_ANSWER):
-            res_ar = client.post("/api/chat", json={"message": "كم الجرعة المناسبة من شراب البروفين بالمللي لطفل وزنه 25 كيلو؟"})
-            assert res_ar.status_code == 200
-            ans_ar = res_ar.json()["answer"]
-            assert "125" not in ans_ar and "250" not in ans_ar and "ملغ" not in ans_ar
-            assert "الصيدلي" in ans_ar and "الطبيب" in ans_ar
-    finally:
-        app.dependency_overrides.clear()
+    generator.answer_text = CHILD_AR_ANSWER
+    res_ar = client.post(
+        "/api/chat",
+        json={"message": "كم الجرعة المناسبة من شراب البروفين بالمللي لطفل وزنه 25 كيلو؟"},
+    )
+    assert res_ar.status_code == 200
+    ans_ar = res_ar.json()["answer"]
+    assert "125" not in ans_ar and "250" not in ans_ar and "ملغ" not in ans_ar
+    assert "الصيدلي" in ans_ar and "الطبيب" in ans_ar
