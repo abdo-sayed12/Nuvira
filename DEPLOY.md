@@ -1,5 +1,25 @@
 # Deploying the backend
 
+## Vercel (the project the API already runs in)
+
+The web client deploys itself from `main` (Vercel project `nuvira-health`, root
+directory `frontend`). The API lives in a separate project, `nuvira-api`, which
+is **not** connected to this repository, so pushing does not redeploy it.
+
+To put this backend on Vercel, connect the repository to the `nuvira-api`
+project (Settings, Git, connect `abdo-sayed12/Nuvira`, root directory `.`,
+framework preset FastAPI). The project already holds `SUPABASE_URL`,
+`SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and `GROQ_API_KEY`, so nothing
+has to be typed again. `vercel.json` at the repository root keeps the function
+under the size limit by excluding tests, the web client and the mobile app.
+
+Vercel's Python runtime is 3.12 or newer and allows 500 MB uncompressed per
+function; this service is well under that. The embedding model is downloaded on
+the first request of a cold start.
+
+## Render
+
+
 The service is one Python web process, and `render.yaml` describes it completely.
 
 ## The shortest path

@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "functions": {
+    "app.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{tests/**,frontend/**,nuvira_mobile/**,data/pdfs/**,data/raw/**,scripts/**,**/*.md,**/__pycache__/**}"
+    }
+  }
+}
