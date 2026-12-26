@@ -1,9 +1,11 @@
+import 'chat_models.dart';
+
 class ChatMessage {
   final String id;
   final String role;
   final String content;
   final DateTime timestamp;
-  final List<String> sources;
+  final List<SourceRef> sources;
 
   ChatMessage({
     required this.id,
@@ -18,7 +20,7 @@ class ChatMessage {
         'role': role,
         'content': content,
         'timestamp': timestamp.toIso8601String(),
-        'sources': sources,
+        'sources': sources.map((source) => source.toJson()).toList(),
       };
 
   factory ChatMessage.fromJson(Map<String, dynamic> json) {
@@ -27,7 +29,7 @@ class ChatMessage {
       role: json['role'],
       content: json['content'],
       timestamp: DateTime.parse(json['timestamp']),
-      sources: List<String>.from(json['sources'] ?? []),
+      sources: (json['sources'] as List?)?.map(SourceRef.fromJson).toList() ?? const [],
     );
   }
 }

@@ -65,18 +65,9 @@ class ApiService {
         final meta = userObj['user_metadata'] ?? {};
         final resolvedName = (meta['full_name'] ?? fullName ?? email.split('@').first).toString();
 
-        // استرجاع الشاتات المحفوظة سحابياً لهذا الحساب تحديداً
-        if (meta['nuvira_cloud_sessions'] != null) {
-          try {
-            final cloudJson = jsonEncode(meta['nuvira_cloud_sessions']);
-            await prefs.setString('chat_sessions_$email', cloudJson);
-          } catch (_) {}
-        }
-
-        // محاولة جلب المحادثات من جداول Supabase (conversations / chat_sessions) إن وجدت
-        if (token.isNotEmpty) {
-          await _pullSupabaseTableChats(userId, email, token, prefs);
-        }
+        // History is not mirrored to the device or to user metadata: the
+        // account's conversations live on the server and are read from
+        // /api/conversations.
 
         final userMap = {
           'id': userId,
@@ -340,9 +331,9 @@ class ApiService {
       combinedMessage = '$message\n\n[تم إرفاق ملف للتحليل الطبي: $fileName]';
     }
 
-    final String enforcedMessage = targetLang == 'ar'
-        ? '$combinedMessage\n\n[تعليمات صارمة: أجب بالكامل باللغة العربية الواضحة فقط (100% Arabic) في جميع الفقرات والعناوين والمراجع.]'
-        : '$combinedMessage\n\n[STRICT INSTRUCTION: Write your ENTIRE response 100% in $langName ONLY. Translate all section headings into $langName.]';
+    // The backend answers in the question's own language; no instruction is
+    // appended to the message here.
+    final String enforcedMessage = combinedMessage;
 
     Future<http.Response> post() async {
       final token = await authToken();
@@ -375,17 +366,21 @@ class ApiService {
     String answer = (decoded['answer'] ?? '').toString();
     answer = _normalizeAnswerLanguage(answer, targetLang);
 
-    // The backend returns the guideline section each excerpt came from:
-    // {"section_name": ..., "section_number": ..., "text": ...}. There is no
-    // URL to show, so the label is the section itself, never an invented link.
-    final List<String> extractedSources = [];
+    // Each source is a verified page: title, publisher and a real URL.
+    final List<Map<String, String>> extractedSources = [];
     if (decoded['sources'] is List) {
       for (final item in decoded['sources']) {
         if (item is Map) {
-          final name = (item['section_name'] ?? '').toString().trim();
-          final number = (item['section_number'] ?? '').toString().trim();
-          final label = [number, name].where((part) => part.isNotEmpty).join(' · ');
-          if (label.isNotEmpty) extractedSources.add(label);
+          final title = (item['title'] ?? '').toString().trim();
+          final publisher = (item['publisher'] ?? '').toString().trim();
+          final url = (item['url'] ?? '').toString().trim();
+          if (url.startsWith('https://')) {
+            extractedSources.add({
+              'title': title,
+              'publisher': publisher,
+              'url': url,
+            });
+          }
         }
       }
     }
@@ -395,6 +390,43 @@ class ApiService {
       'sources': extractedSources,
       'conversation_id': (decoded['conversation_id'] ?? conversationId)?.toString(),
     };
+  }
+
+  /// The signed-in account's conversations, newest first.
+  static Future<List<Map<String, dynamic>>> listConversations() async {
+    final baseUrl = await getBaseUrl();
+    final token = await authToken();
+    if (token == null) return const [];
+    final res = await http.get(
+      Uri.parse('$baseUrl/api/conversations'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 20));
+    if (res.statusCode != 200) return const [];
+    final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+    if (decoded is! List) return const [];
+    return decoded
+        .whereType<Map>()
+        .map((row) => Map<String, dynamic>.from(row))
+        .toList();
+  }
+
+  /// One conversation's turns, oldest first.
+  static Future<List<Map<String, dynamic>>> loadConversation(String id) async {
+    final baseUrl = await getBaseUrl();
+    final token = await authToken();
+    if (token == null) return const [];
+    final res = await http.get(
+      Uri.parse('$baseUrl/api/conversations/$id'),
+      headers: {'Authorization': 'Bearer $token'},
+    ).timeout(const Duration(seconds: 20));
+    if (res.statusCode != 200) return const [];
+    final decoded = jsonDecode(utf8.decode(res.bodyBytes));
+    final messages = (decoded is Map) ? decoded['messages'] : null;
+    if (messages is! List) return const [];
+    return messages
+        .whereType<Map>()
+        .map((row) => Map<String, dynamic>.from(row))
+        .toList();
   }
 
   static Future<Map<String, String>> detectEmergencyInfo() async {

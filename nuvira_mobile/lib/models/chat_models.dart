@@ -1,9 +1,39 @@
-﻿class ChatMessage {
+﻿/// One verified source, as the API returns it: a real page with a publisher.
+class SourceRef {
+  final String title;
+  final String publisher;
+  final String url;
+
+  const SourceRef({this.title = '', this.publisher = '', this.url = ''});
+
+  Map<String, dynamic> toJson() => {
+        'title': title,
+        'publisher': publisher,
+        'url': url,
+      };
+
+  factory SourceRef.fromJson(dynamic value) {
+    if (value is String) {
+      // Sessions stored by older builds kept a plain label.
+      return SourceRef(title: value);
+    }
+    if (value is Map) {
+      return SourceRef(
+        title: (value['title'] ?? '').toString(),
+        publisher: (value['publisher'] ?? '').toString(),
+        url: (value['url'] ?? '').toString(),
+      );
+    }
+    return const SourceRef();
+  }
+}
+
+class ChatMessage {
   final String id;
   final String role;
   final String content;
   final DateTime timestamp;
-  final List<String> sources;
+  final List<SourceRef> sources;
   final String? attachmentName;
   String? feedback;
   bool animateTypewriter;
@@ -24,7 +54,7 @@
         'role': role,
         'content': content,
         'timestamp': timestamp.toIso8601String(),
-        'sources': sources,
+        'sources': sources.map((source) => source.toJson()).toList(),
         'attachmentName': attachmentName,
         'feedback': feedback,
       };
@@ -34,7 +64,7 @@
         role: json['role']?.toString() ?? 'assistant',
         content: json['content']?.toString() ?? '',
         timestamp: DateTime.tryParse(json['timestamp']?.toString() ?? '') ?? DateTime.now(),
-        sources: (json['sources'] as List?)?.map((e) => e.toString()).toList() ?? [],
+        sources: (json['sources'] as List?)?.map(SourceRef.fromJson).toList() ?? const [],
         attachmentName: json['attachmentName']?.toString(),
         feedback: json['feedback']?.toString(),
         animateTypewriter: false,

@@ -59,10 +59,6 @@ class _ChatScreenState extends State<ChatScreen> {
     _initApp();
   }
 
-  // مفتاح تخزين خاص ومستقل لكل حساب مستخدم لمنع تداخل الشاتات نهائياً
-  String get _storageKey =>
-      _userEmail.isNotEmpty ? 'chat_sessions_${_userEmail.toLowerCase()}' : 'chat_sessions_guest';
-
   Future<void> _initApp() async {
     final prefs = await SharedPreferences.getInstance();
     final activeUserRaw = prefs.getString('nuvira_active_user');
@@ -85,13 +81,24 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _loadSessionsFromDisk() async {
-    final prefs = await SharedPreferences.getInstance();
-    final saved = prefs.getString(_storageKey);
+    // History lives on the server, scoped to the account, and is read from
+    // /api/conversations. Nothing about a conversation is kept on the device.
     _sessions.clear();
-    if (saved != null) {
+    if (_isAuthenticated) {
       try {
-        final List list = jsonDecode(saved);
-        _sessions.addAll(list.map((e) => ChatSession.fromJson(Map<String, dynamic>.from(e))));
+        final rows = await ApiService.listConversations();
+        for (final row in rows) {
+          final id = (row['id'] ?? '').toString();
+          if (id.isEmpty) continue;
+          _sessions.add(ChatSession(
+            id: id,
+            title: (row['title'] ?? '').toString().isEmpty
+                ? AppLocalization.tr(widget.lang, 'new_chat')
+                : (row['title'] ?? '').toString(),
+            messages: const [],
+            updatedAt: DateTime.tryParse((row['created_at'] ?? '').toString()) ?? DateTime.now(),
+          )..conversationId = id);
+        }
       } catch (_) {}
     }
     if (_sessions.isEmpty) {
@@ -161,12 +168,8 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _saveSessions() async {
-    if (!_isAuthenticated || _userEmail.isEmpty) return;
-    final prefs = await SharedPreferences.getInstance();
-    final encoded = jsonEncode(_sessions.map((s) => s.toJson()).toList());
-    await prefs.setString(_storageKey, encoded);
-    // مزامنة سحابية فورية مع حساب المستخدم في Supabase
-    await ApiService.syncSessionsToCloud(_userEmail, _sessions);
+    // The server stores each exchange as it happens; there is nothing to write
+    // here. Kept so the call sites stay readable.
   }
 
   // إرفاق ملف حقيقي (PDF, صورة، نص، تحليل طبي) أو ملف صوتي وقراءته فعلياً
@@ -312,7 +315,9 @@ class _ChatScreenState extends State<ChatScreen> {
         role: 'assistant',
         content: result['answer'] ?? '',
         timestamp: DateTime.now(),
-        sources: List<String>.from(result['sources'] ?? []),
+        sources: (result['sources'] as List? ?? const [])
+            .map(SourceRef.fromJson)
+            .toList(),
         animateTypewriter: true,
       );
 

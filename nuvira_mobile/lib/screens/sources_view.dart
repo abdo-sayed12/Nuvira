@@ -13,17 +13,57 @@ class SourcesView extends StatelessWidget {
     final hPad = AppTheme.screenPadding(context);
     final topPad = isMobile ? 72.0 : 100.0;
 
+    // The same seven publishers the web client cites, with their Arabic names.
     final sources = [
-      {'title': 'World Health Organization (WHO)', 'desc': 'The directing and coordinating authority for health within the United Nations system.', 'url': 'https://www.who.int'},
-      {'title': 'Mayo Clinic', 'desc': 'Top-ranked hospital and medical research center for clinical excellence and patient care.', 'url': 'https://www.mayoclinic.org'},
-      {'title': 'National Institutes of Health (NIH)', 'desc': 'The primary agency of the U.S. government responsible for biomedical and public health research.', 'url': 'https://www.nih.gov'},
-      {'title': 'Centers for Disease Control (CDC)', 'desc': 'Leading national public health institute of the United States protecting public health safety.', 'url': 'https://www.cdc.gov'},
-      {'title': 'Cleveland Clinic', 'desc': 'Renowned academic medical center providing expert clinical care and health research.', 'url': 'https://my.clevelandclinic.org'},
-      {'title': 'Harvard Health', 'desc': 'The authoritative consumer health education division of Harvard Medical School.', 'url': 'https://www.health.harvard.edu'},
-      {'title': 'Johns Hopkins', 'desc': 'World-class biomedical research institution and premier medical school.', 'url': 'https://www.hopkinsmedicine.org'},
-      {'title': 'NHS (UK)', 'desc': 'Comprehensive publicly funded healthcare system providing trusted clinical guidelines.', 'url': 'https://www.nhs.uk'},
-      {'title': 'MedlinePlus', 'desc': 'The world\'s largest medical library, providing trusted health information from the U.S. NLM.', 'url': 'https://medlineplus.gov'},
-      {'title': 'WebMD', 'desc': 'Leading provider of health information services, consumer health news, and clinical insights.', 'url': 'https://www.webmd.com'},
+      {
+        'title': isAr ? 'منظمة الصحة العالمية' : 'World Health Organization (WHO)',
+        'desc': isAr
+            ? 'صحائف الوقائع والإرشادات في المواضيع الصحية التي يجيب عنها نوفيرا.'
+            : 'Fact sheets and guidance on the health topics Nuvira answers.',
+        'url': 'https://www.who.int/health-topics',
+      },
+      {
+        'title': isAr ? 'ميدلاين بلس (المكتبة الوطنية الأمريكية للطب)' : 'MedlinePlus (U.S. National Library of Medicine)',
+        'desc': isAr
+            ? 'معلومات صحية بلغة مبسطة من أكبر مكتبة طبية في العالم.'
+            : 'Plain-language health information from the world\'s largest medical library.',
+        'url': 'https://medlineplus.gov/healthtopics.html',
+      },
+      {
+        'title': isAr ? 'مايو كلينك' : 'Mayo Clinic',
+        'desc': isAr
+            ? 'صفحات الأعراض والأسباب والتشخيص من مايو كلينك.'
+            : 'Symptoms, causes and diagnosis pages from Mayo Clinic.',
+        'url': 'https://www.mayoclinic.org/diseases-conditions',
+      },
+      {
+        'title': isAr ? 'هيئة الصحة البريطانية (NHS)' : 'NHS (UK)',
+        'desc': isAr
+            ? 'الحالات والعلاجات ومتى تطلب المساعدة، من هيئة الصحة البريطانية.'
+            : 'Conditions, treatments and when to get help, from the UK health service.',
+        'url': 'https://www.nhs.uk/conditions/',
+      },
+      {
+        'title': isAr ? 'وزارة الصحة السعودية' : 'Saudi Ministry of Health',
+        'desc': isAr
+            ? 'صفحات توعية عربية عن الأمراض المزمنة والشائعة.'
+            : 'Arabic awareness pages on chronic and common conditions.',
+        'url': 'https://www.moh.gov.sa/awarenessplateform/Pages/default.aspx',
+      },
+      {
+        'title': isAr ? 'دليل MSD الطبي (بالعربية)' : 'MSD Manual (Arabic)',
+        'desc': isAr
+            ? 'النسخة العربية من دليل MSD، لنظرات عامة عن الأعراض والاضطرابات.'
+            : 'The Arabic edition of the MSD Manual, for symptom and disorder overviews.',
+        'url': 'https://www.msdmanuals.com/ar/home',
+      },
+      {
+        'title': isAr ? 'الهيئة العامة للغذاء والدواء (السعودية)' : 'Saudi Food & Drug Authority',
+        'desc': isAr
+            ? 'تنبيهات سلامة الأدوية والاستدعاءات الرسمية.'
+            : 'Official drug safety notices and recalls.',
+        'url': 'https://www.sfda.gov.sa/ar',
+      },
     ];
 
     // For desktop, keep the marquee rows. For mobile, use a simple grid.
@@ -34,7 +74,7 @@ class SourcesView extends StatelessWidget {
     // Desktop: original marquee layout
     final row1 = List<Map<String, String>>.from(sources);
     final row2 = List<Map<String, String>>.from(sources.reversed);
-    final row3 = [...sources.sublist(5), ...sources.sublist(0, 5)];
+    final row3 = [...sources.sublist(sources.length ~/ 2), ...sources.sublist(0, sources.length ~/ 2)];
 
     return SingleChildScrollView(
       padding: EdgeInsets.only(top: topPad, bottom: 40),

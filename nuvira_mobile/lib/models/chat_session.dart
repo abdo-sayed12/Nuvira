@@ -7,6 +7,8 @@ class ChatSession {
   List<ChatMessage> messages;
   bool isPinned;
   DateTime updatedAt;
+  /// The server's conversation id, so a follow-up question continues the thread.
+  String? conversationId;
 
   ChatSession({
     required this.id,
@@ -23,6 +25,7 @@ class ChatSession {
       'messages': messages.map((m) => m.toJson()).toList(),
       'isPinned': isPinned,
       'updatedAt': updatedAt.toIso8601String(),
+      'conversationId': conversationId,
     };
   }
 
@@ -33,6 +36,7 @@ class ChatSession {
       messages: (json['messages'] as List).map((m) => ChatMessage.fromJson(m)).toList(),
       isPinned: json['isPinned'] ?? false,
       updatedAt: DateTime.parse(json['updatedAt']),
+      conversationId: json['conversationId']?.toString(),
     );
   }
 }
