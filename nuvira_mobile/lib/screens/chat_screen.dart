@@ -1,4 +1,4 @@
-﻿import 'dart:convert';
+import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
@@ -31,11 +31,12 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  // 0: Home, 1: Sources, 2: Safety, 3: Services, 4: Chat (Requires Auth), 5: Auth
+  // 0: Home, 1: Sources, 2: Safety, 3: Services, 4: Chat (Requires Auth), 5: Auth, 6: Terms
   int _activePage = 0;
   bool _isAuthenticated = false;
   String _userName = '';
   String _userEmail = '';
+  String? _termsAcceptedAt;
 
   final List<ChatSession> _sessions = [];
   String? _currentSessionId;
@@ -66,6 +67,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> _initApp() async {
     final prefs = await SharedPreferences.getInstance();
+    _termsAcceptedAt = prefs.getString('nuvira_terms_accepted_at');
     final activeUserRaw = prefs.getString('nuvira_active_user');
     if (activeUserRaw != null) {
       try {
@@ -93,10 +95,99 @@ class _ChatScreenState extends State<ChatScreen> {
 
     if (mounted) setState(() {});
     _checkForUpdates();
+    if (_termsAcceptedAt == null || _termsAcceptedAt!.isEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _showTermsDialog();
+      });
+    }
+  }
+
+  Future<bool> _showTermsDialog() async {
+    final isAr = widget.lang.toLowerCase() == 'ar';
+    bool checked = true;
+    final accepted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          backgroundColor: AppTheme.cardBg,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: BorderSide(color: AppTheme.turquoise.withOpacity(0.35)),
+          ),
+          title: Text(
+            isAr ? 'إشعار الخدمة والشروط والخصوصية' : 'Health Information, Terms & Privacy Notice',
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 17),
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isAr
+                      ? 'يقدّم Nuvira معلومات صحية عامة فقط — وهو ليس خدمة طبية، وليس طبيباً ولا عيادة، ولا يقدم تشخيصاً ولا علاجاً، ولا يغني عن الطبيب. يتم حفظ محادثاتك في حسابك لتتمكن من إدارتها أو حذفها، كما يُحفظ تاريخ موافقتك على هذا الجهاز.'
+                      : 'Nuvira provides general health information only — it is not a medical service, not a doctor, not a clinic, not a diagnosis, and not a treatment. Conversations are stored in your account so you can view or delete them, and your acceptance timestamp is stored on this device.',
+                  style: const TextStyle(color: AppTheme.mutedText, fontSize: 13.5, height: 1.55),
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () {
+                    Navigator.pop(ctx, false);
+                    setState(() => _activePage = 6);
+                  },
+                  child: Text(
+                    isAr ? 'قراءة الشروط وإشعار الخصوصية كاملة' : 'Read full Terms & Privacy Notice',
+                    style: const TextStyle(color: AppTheme.turquoise, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                CheckboxListTile(
+                  value: checked,
+                  onChanged: (v) => setDialogState(() => checked = v ?? false),
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: AppTheme.turquoise,
+                  title: Text(
+                    isAr ? 'أوافق على الشروط وإشعار الخصوصية قبل البدء' : 'I accept the Terms and Privacy Notice before asking',
+                    style: const TextStyle(fontSize: 13, color: Colors.white),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          actions: [
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: checked ? AppTheme.emerald : Colors.white24,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                onPressed: checked ? () => Navigator.pop(ctx, true) : null,
+                child: Text(
+                  isAr ? 'أوافق وأتابع' : 'Accept & Continue',
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (accepted == true) {
+      final ts = DateTime.now().toUtc().toIso8601String();
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('nuvira_terms_accepted_at', ts);
+      await prefs.setString('nuvira_terms_version', '2026-12');
+      if (mounted) setState(() => _termsAcceptedAt = ts);
+      return true;
+    }
+    return false;
   }
 
   Future<void> _checkForUpdates() async {
-    const int currentVersionCode = 1;
+    const int currentVersionCode = 2;
     final info = await ApiService.checkAppUpdate(currentVersionCode);
     if (!mounted || info == null) return;
     final isAr = widget.lang.toLowerCase() == 'ar';
@@ -171,8 +262,8 @@ class _ChatScreenState extends State<ChatScreen> {
           backgroundColor: AppTheme.emerald,
           content: Text(
             widget.lang == 'ar'
-                ? '🔒 يرجى تسجيل الدخول أولاً للوصول لمحادثاتك وذكرياتك الطبية'
-                : '🔒 Please sign in first to access your medical chats & memories',
+                ? '🔒 يرجى تسجيل الدخول أولاً للوصول لمحادثاتك الصحية'
+                : '🔒 Please sign in first to access your health conversations',
           ),
         ),
       );
@@ -280,6 +371,10 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _sendMessage([String? preset]) async {
+    if (_termsAcceptedAt == null || _termsAcceptedAt!.isEmpty) {
+      final ok = await _showTermsDialog();
+      if (!ok) return;
+    }
     if (!_isAuthenticated) {
       _openChatProtected();
       return;
@@ -288,8 +383,8 @@ class _ChatScreenState extends State<ChatScreen> {
     String text = (preset ?? _inputCtrl.text).trim();
     if (text.isEmpty && _attachedFileName != null) {
       text = widget.lang == 'ar'
-          ? 'يرجى قراءة وتحليل هذا المرفق الطبي بالتفصيل: $_attachedFileName'
-          : 'Please analyze and explain this attached medical file in detail: $_attachedFileName';
+          ? 'يرجى توضيح المعلومات الواردة في هذا المستند المرفق: $_attachedFileName'
+          : 'Please explain the information in this attached document: $_attachedFileName';
     }
     if (text.isEmpty || _isLoading) return;
 
@@ -630,6 +725,8 @@ class _ChatScreenState extends State<ChatScreen> {
         return MedicalServicesView(lang: widget.lang);
       case 5:
         return _buildAuthGate();
+      case 6:
+        return TermsView(lang: widget.lang, acceptedAt: _termsAcceptedAt);
       case 4:
       default:
         if (!_isAuthenticated) {
@@ -978,6 +1075,7 @@ class _ChatScreenState extends State<ChatScreen> {
             _drawerNavTile(1, Icons.public_rounded, t('nav_sources')),
             _drawerNavTile(2, Icons.shield_rounded, t('nav_safety')),
             _drawerNavTile(3, Icons.medical_services_rounded, t('nav_services')),
+            _drawerNavTile(6, Icons.description_outlined, t('nav_terms')),
             _drawerNavTile(4, _isAuthenticated ? Icons.chat_bubble_rounded : Icons.lock_person_rounded, t('nav_chat')),
             const Divider(color: Colors.white12),
             if (_isAuthenticated)

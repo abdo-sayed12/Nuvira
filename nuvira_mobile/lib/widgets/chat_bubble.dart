@@ -1,4 +1,4 @@
-﻿import 'dart:async';
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -279,6 +279,18 @@ class _ChatBubbleState extends State<ChatBubble> {
                     },
                   );
                 }).toList(),
+              ),
+            ] else if (!isUser &&
+                widget.message.responseType == 'medical' &&
+                widget.message.riskLevel != 'urgent') ...[
+              const SizedBox(height: 12),
+              const Divider(color: Colors.white12),
+              const SizedBox(height: 6),
+              Text(
+                isMsgRtl
+                    ? 'لم نجد مصدرًا موثوقًا لهذا السؤال'
+                    : 'No verified source was found for this question',
+                style: const TextStyle(color: Colors.white54, fontSize: 12),
               ),
             ],
             const SizedBox(height: 8),

@@ -18,7 +18,7 @@ export function BrandMark({ compact = false }: { compact?: boolean }) {
             Nu<span className="bg-gradient-to-r from-amber-500 to-teal-500 bg-clip-text text-transparent">vira</span>
           </span>
           <span className="text-[9px] font-extrabold uppercase tracking-widest text-slate-400 dark:text-slate-500 mt-1">
-            AI Healthcare
+            Health Information
           </span>
         </div>
       )}

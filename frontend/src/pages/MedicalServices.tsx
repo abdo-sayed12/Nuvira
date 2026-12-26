@@ -15,13 +15,13 @@ export const SERVICES_LIVE = false;
 
 const copy = {
   ar: {
-    title: "الخدمات الطبية",
+    title: "الخدمات الصحية الشريكة (قريباً)",
     description:
       "نعمل على اتفاقيات رسمية مع معامل التحاليل ومراكز الأشعة، وسنعلن عنها هنا عند اكتمال الترخيص والتعاقد",
     button: "قريبًا",
   },
   en: {
-    title: "Medical Services",
+    title: "Partner Health Services (Coming Soon)",
     description:
       "We are working on official agreements with medical analysis laboratories and scan centers, and we will announce them here once licensing and contracts are finalized.",
     button: "Coming soon",
