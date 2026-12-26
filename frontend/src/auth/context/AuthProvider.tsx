@@ -17,24 +17,34 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
     const syncSessionToBackend = async (currentSession: Session | null) => {
       try {
-        if (currentSession && currentSession.access_token && currentSession.refresh_token) {
+        if (currentSession && currentSession.access_token) {
           if (lastSyncedTokenRef.current === currentSession.access_token) return;
-          lastSyncedTokenRef.current = currentSession.access_token;
 
-          await fetch("/api/auth/session", {
+          const response = await fetch("/api/auth/session", {
             method: "POST",
+            credentials: "include",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               access_token: currentSession.access_token,
-              refresh_token: currentSession.refresh_token,
+              refresh_token: currentSession.refresh_token ?? null,
             }),
           });
+          const data = await response.json().catch(() => ({}));
+          if (!response.ok || data.authenticated === false) {
+            throw new Error(`Session sync rejected (${response.status})`);
+          }
+
+          // Mark as synced only after the backend actually stored the cookies.
+          // Previously the ref was set before the request, so one failed sync
+          // was never retried and cookie auth stayed broken for the whole tab.
+          lastSyncedTokenRef.current = currentSession.access_token;
         } else {
           if (lastSyncedTokenRef.current !== null) {
-            lastSyncedTokenRef.current = null;
             await fetch("/api/auth/logout", {
               method: "POST",
+              credentials: "include",
             });
+            lastSyncedTokenRef.current = null;
           }
         }
       } catch (error) {

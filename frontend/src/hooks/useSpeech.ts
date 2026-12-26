@@ -176,9 +176,16 @@ const getBestSpeechVoice = (
   if (sameLanguage) return sameLanguage;
 
   /*
-   * 3. No compatible voice.
-   *
-   * DO NOT select an arbitrary voice.
+   * 3. A multilingual voice that can read several languages
+   * (Edge ships these; Chrome usually does not).
+   */
+  const multilingual = voices.find((voice) => /multilingual/i.test(voice.name));
+
+  if (multilingual) return multilingual;
+
+  /*
+   * 4. No compatible voice: keep the requested language tag and let the
+   * browser decide. Never force a different language onto the text.
    */
   return null;
 };
@@ -249,6 +256,7 @@ export function useSpeech({
   const abortAudioQueueRef = useRef(false);
   const speakingIdRef = useRef<string | null>(null);
   
+  const audioCacheRef = useRef<Map<string, string>>(new Map());
   const baseTextRef = useRef("");
   const userEditedRef = useRef(false);
 
@@ -410,30 +418,45 @@ export function useSpeech({
 
     abortAudioQueueRef.current = false;
 
+    const cachedUrl = audioCacheRef.current.get(cleanText);
+    if (cachedUrl) {
+      const cachedAudio = new Audio(cachedUrl);
+      audioRef.current = cachedAudio;
+      cachedAudio.onended = () => {
+        setSpeakingId(null);
+        speakingIdRef.current = null;
+      };
+      await cachedAudio.play();
+      return;
+    }
+
     try {
       const response = await fetch("/api/tts", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: cleanText }),
+        body: JSON.stringify({ text: cleanText, lang }),
       });
 
-      if (!response.ok) throw new Error("Backend TTS failed");
+      if (response.status === 204 || !response.ok) throw new Error("Backend TTS failed");
 
       const audioBlob = await response.blob();
+      if (!audioBlob.size) throw new Error("Empty audio");
       if (abortAudioQueueRef.current || speakingIdRef.current !== id) return;
 
       const audioUrl = URL.createObjectURL(audioBlob);
+      if (audioCacheRef.current.size > 12) {
+        audioCacheRef.current.clear();
+      }
+      audioCacheRef.current.set(cleanText, audioUrl);
       const audio = new Audio(audioUrl);
       audioRef.current = audio;
 
       audio.onended = () => {
-        URL.revokeObjectURL(audioUrl);
         setSpeakingId(null);
         speakingIdRef.current = null;
       };
-      
+
       audio.onerror = () => {
-        URL.revokeObjectURL(audioUrl);
         setSpeakingId(null);
         speakingIdRef.current = null;
       };

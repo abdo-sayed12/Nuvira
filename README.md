@@ -1,9 +1,5 @@
-<div align="center">
-  <h1>🏥 Nuvira - Elite Clinical AI System</h1>
-  <p><strong>A Next-Generation, Privacy-First Medical AI Platform</strong></p>
-</div>
-
 ---
+<<<<<<< HEAD
 
 **Nuvira** (formerly Nuvira) is an elite, fully-integrated, and highly secure AI medical ecosystem. Acting as a "World-Class Medical Consultant," Nuvira is built on robust healthcare protocols (like WHO guidelines). It analyzes medical imaging, provides pinpoint accurate home-care guidance, and diagnoses complex cases—all while maintaining the warm, deeply empathetic, and natural tone of a senior human physician.
 
@@ -130,12 +126,37 @@ npm install
 npm run dev
 ```
 
+=======
+title: Nuvira Clinical AI
+emoji: 🏥
+colorFrom: teal
+colorTo: slate
+sdk: docker
+app_port: 7860
+pinned: false
+>>>>>>> origin/prod/v1-release
 ---
-### 👨‍💻 Developed By
+# Nuvira Clinical RAG API
+Evidence-grounded health assistant: answers health questions in the user's own language, with a verified official Arabic source for the topic.
 
-**Abdelrahman Sayed Mohamed**  
-*Full-Stack AI Engineer & Software Architect*
+من تطوير عبدالرحمن السيد · Developed by Abdelrahman El-Sayed
 
-*Engineered with precision to unite the brilliance of human physicians with the power of artificial intelligence.*
+## What it does
 
+<<<<<<< HEAD
 Nuvira is a solo-developed ecosystem, architected from the ground up to revolutionize digital healthcare through cutting-edge Generative AI, robust security, and deeply empathetic user experiences.
+=======
+- Answers health questions only, in the language and dialect the person writes in.
+- Cites official Arabic pages (WHO, ministries of health, MSD Manuals, Mayo Clinic) through a curated catalog of verified deep links, one per specialty and per common condition. The language model never invents a reference.
+- Puts red flags first, never diagnoses, never gives dosages.
+- Speaks answers aloud with a neural voice chosen from the language and dialect of the reply.
+
+## Layout
+
+- `backend/`: FastAPI app, retrieval, generation prompt, medical-scope gate, Arabic source catalog, speech.
+- `frontend/`: React + Vite client.
+- `data/`: medical reference library and its vector index.
+- `tests/`: retrieval, citation, scope and speech tests.
+
+Provider and model names are deployment configuration and are deliberately kept out of the product interface.
+>>>>>>> origin/prod/v1-release

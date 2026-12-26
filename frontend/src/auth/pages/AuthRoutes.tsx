@@ -1,11 +1,37 @@
 import { useEffect, useState, type ReactNode } from "react";
 import { useAuth } from "../index";
-import { AuthPage, type AuthPath } from "./AuthPage";
+import type { AuthMode, AuthPath } from "../types/auth.types";
+import { AuthPage } from "./AuthPage";
 
-export const authPaths = new Set(["/login", "/signup", "/verify-email", "/forgot-password", "/reset-password"]);
+export const authPaths = new Set<string>([
+  "/login",
+  "/signup",
+  "/verify-email",
+  "/forgot-password",
+  "/reset-password",
+]);
+
+export function pathToAuthMode(pathname: string): AuthMode {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  if (normalized === "/signup") return "signup";
+  if (normalized === "/verify-email") return "verify";
+  if (normalized === "/forgot-password") return "forgot";
+  if (normalized === "/reset-password") return "reset";
+  return "login";
+}
+
+export function authModeToPath(mode: AuthMode): AuthPath {
+  if (mode === "signup") return "/signup";
+  if (mode === "verify") return "/verify-email";
+  if (mode === "forgot") return "/forgot-password";
+  if (mode === "reset") return "/reset-password";
+  return "/login";
+}
 
 export function navigate(path: string) {
-  window.history.pushState({}, "", path);
+  if (window.location.pathname !== path) {
+    window.history.pushState({}, "", path);
+  }
   window.dispatchEvent(new PopStateEvent("popstate"));
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -20,21 +46,17 @@ export function AuthRoutes({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
-  // If loading, show nothing (let AuthProvider load first)
   if (status === "loading") {
     return <div className="w-full h-screen bg-slate-950" />;
   }
 
-  // If on auth path, show auth page
   if (authPaths.has(path)) {
-    return <AuthPage path={path as AuthPath} />;
+    return <AuthPage mode={pathToAuthMode(path)} />;
   }
 
-  // If not authenticated and not on auth path, show login
   if (!user) {
-    return <AuthPage path="/login" />;
+    return <AuthPage mode="login" />;
   }
 
-  // If authenticated and not on auth path, show main app
   return children;
 }

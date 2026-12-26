@@ -42,3 +42,4 @@ logs/
 # Data files
 data/processed/*.index
 data/processed/*.pkl
+.desloppify/

@@ -1,6 +1,8 @@
 import type { Session, User } from "@supabase/supabase-js";
 
 export type AuthStatus = "loading" | "authenticated" | "unauthenticated";
+export type AuthMode = "login" | "signup" | "forgot" | "reset" | "verify";
+export type AuthPath = "/login" | "/signup" | "/verify-email" | "/forgot-password" | "/reset-password";
 
 export interface AuthContextValue {
   user: User | null;

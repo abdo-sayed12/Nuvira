@@ -12,6 +12,7 @@ import {
   Volume2,
 } from "lucide-react";
 
+import { EmergencyCard } from "../EmergencyCard";
 import type { useChat } from "../../hooks/useChat";
 import type { useSpeech } from "../../hooks/useSpeech";
 import type { ChatMessage } from "../../types/api";
@@ -30,25 +31,54 @@ import { useState, useEffect } from "react";
    text originates from the assistant.
    ================================================================ */
 
-const renderFormattedMessage = (text: string) => {
-  if (!text) return null;
+const stripPlainTextReferences = (text: string): string => {
+  if (!text) return "";
+  return text
+    .split(/\n+\s*(?:📚\s*)?(?:المراجع الطبية الداعمة|المراجع|Supporting References|References)\s*:?\s*\n/i)[0]
+    .trim();
+};
 
-  const lines = text.split("\n");
+const renderFormattedMessage = (text: string) => {
+  const cleanText = stripPlainTextReferences(text);
+  if (!cleanText) return null;
+
+  const lines = cleanText.split("\n");
 
   const parseBold = (str: string) => {
-    const parts = str.split(/(\*\*.*?\*\*)/g);
+    /* Answers sometimes arrive with single-asterisk emphasis or a stray
+       asterisk. Render **bold** and *italic* properly and drop what is left
+       over so the user never sees markdown punctuation. */
+    const nodes: React.ReactNode[] = [];
+    const pattern = /(\*\*[^*]+\*\*|\*[^*]+\*)/g;
+    let cursor = 0;
+    let match: RegExpExecArray | null;
 
-    return parts.map((part, i) => {
-      if (part.startsWith("**") && part.endsWith("**")) {
-        return (
-          <strong key={i} className="font-bold text-teal-900 dark:text-teal-200">
-            {part.slice(2, -2)}
+    while ((match = pattern.exec(str)) !== null) {
+      if (match.index > cursor) {
+        nodes.push(str.slice(cursor, match.index).replace(/\*/g, ""));
+      }
+      const token = match[0];
+      if (token.startsWith("**")) {
+        nodes.push(
+          <strong key={`b${match.index}`} className="font-bold text-teal-900 dark:text-teal-200">
+            {token.slice(2, -2)}
           </strong>
         );
+      } else {
+        nodes.push(
+          <em key={`i${match.index}`} className="italic">
+            {token.slice(1, -1)}
+          </em>
+        );
       }
+      cursor = match.index + token.length;
+    }
 
-      return part;
-    });
+    if (cursor < str.length) {
+      nodes.push(str.slice(cursor).replace(/\*/g, ""));
+    }
+
+    return nodes.length ? nodes : [str.replace(/\*/g, "")];
   };
 
   return lines.map((line, idx) => {
@@ -222,6 +252,7 @@ export function MessageBubble({
   } = chat;
 
   const { speakingId, toggleSpeech } = speech;
+  const messageIsArabic = isArabic(message.body);
 
   return (
     <div
@@ -231,13 +262,20 @@ export function MessageBubble({
         }`}
     >
       <div
-        dir={isArabic(message.body) ? "rtl" : "ltr"}
+        dir={messageIsArabic ? "rtl" : "ltr"}
+        style={{ overflowWrap: "anywhere" }}
         className={
           message.role === "user"
-            ? "select-none relative rounded-3xl rounded-br-sm rtl:rounded-br-3xl rtl:rounded-bl-sm bg-gradient-to-r from-teal-600 to-emerald-600 px-6 py-4 text-sm leading-relaxed text-white font-medium shadow-md shadow-teal-900/10 space-y-2 cursor-default"
-            : "w-[98%] rounded-3xl rounded-bl-sm rtl:rounded-bl-3xl rtl:rounded-br-sm border border-emerald-500/20 bg-gradient-to-br from-[#0a101c]/80 via-[#0a101c]/60 to-[#0a101c]/80 backdrop-blur-2xl shadow-[0_0_30px_rgba(16,185,129,0.08)] px-7 py-6 text-sm leading-relaxed text-slate-100 relative overflow-hidden before:absolute before:inset-0 before:-z-10 before:bg-gradient-to-r before:from-emerald-500/5 before:via-cyan-500/5 before:to-violet-500/5 before:animate-pulse"
+            ? `relative rounded-3xl rounded-br-sm rtl:rounded-br-3xl rtl:rounded-bl-sm bg-gradient-to-br from-teal-600 to-emerald-600 px-6 py-4 text-sm leading-relaxed text-white font-medium shadow-md shadow-teal-900/10 space-y-2 ${messageIsArabic ? "text-right" : "text-left"}`
+            : `w-[98%] rounded-3xl rounded-bl-sm rtl:rounded-bl-3xl rtl:rounded-br-sm border border-emerald-500/20 bg-gradient-to-br from-[#0a101c]/80 via-[#0a101c]/60 to-[#0a101c]/80 backdrop-blur-2xl shadow-[0_0_30px_rgba(16,185,129,0.08)] px-7 py-6 text-sm leading-relaxed text-slate-100 relative overflow-hidden before:absolute before:inset-0 before:-z-10 before:bg-gradient-to-r before:from-emerald-500/5 before:via-cyan-500/5 before:to-violet-500/5 before:animate-pulse ${messageIsArabic ? "text-right" : "text-left"}`
         }
       >
+        {message.reply && message.reply.risk_level === "urgent" && (
+          <div className="mb-4">
+            <EmergencyCard arabic={messageIsArabic} />
+          </div>
+        )}
+
         {/* EDIT */}
 
         {editingMessageId === message.id ? (
@@ -288,28 +326,65 @@ export function MessageBubble({
 
         {/* SOURCES */}
 
-        {message.reply && message.reply.sources.length > 0 && (
-          <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-extrabold text-teal-600 dark:text-teal-400 uppercase tracking-wider">
-              Evidence used:
-            </span>
+        {message.role === "assistant" && index > 0 && message.reply && message.reply.risk_level !== "urgent" && (() => {
+          const validSources = (message.reply.sources || []).filter(
+            (s) => typeof s.url === "string" && s.url.startsWith("https://")
+          );
+          if (validSources.length === 0) {
+            return (
+              <div className="mt-5 pt-4 border-t border-slate-100/15 dark:border-slate-800 text-xs text-slate-400">
+                {messageIsArabic
+                  ? "لم نجد مصدرًا موثوقًا لهذا السؤال"
+                  : "No verified source was found for this question"}
+              </div>
+            );
+          }
 
-            {message.reply.sources.map((source, idx) => (
-              <span
-                key={`${source.section_number}-${idx}`}
-                title={source.text}
-                className="inline-flex items-center gap-1.5 rounded-full bg-teal-50/80 dark:bg-slate-800 border border-teal-200/60 dark:border-slate-700 px-3.5 py-1 text-xs font-semibold text-teal-800 dark:text-teal-300"
-              >
-                <span className="w-4 h-4 rounded-full bg-teal-200 dark:bg-teal-900 text-teal-900 dark:text-teal-100 flex items-center justify-center text-[10px] font-bold">
-                  {idx + 1}
-                </span>
-                <span className="max-w-[220px] truncate">
-                  {source.section_number} · {source.section_name}
-                </span>
+          return (
+            <div className="mt-5 pt-4 border-t border-slate-100/15 dark:border-slate-800 space-y-2.5">
+              <span className="block text-[11px] font-extrabold text-teal-400 uppercase tracking-wider">
+                {messageIsArabic ? "المصادر" : "Sources"}
               </span>
-            ))}
-          </div>
-        )}
+
+              <div className="flex flex-col gap-2">
+                {validSources.map((s, idx) => {
+                  let domain = s.url;
+                  try {
+                    domain = new URL(s.url).hostname;
+                  } catch {
+                    domain = s.url;
+                  }
+                  return (
+                    <a
+                      key={`${s.url}-${idx}`}
+                      href={s.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="group/src flex items-start gap-2.5 rounded-2xl bg-slate-900/70 border border-teal-500/20 px-3.5 py-2.5 text-xs text-slate-200 hover:bg-teal-950/60 hover:border-teal-400/50 transition"
+                      title={s.url}
+                    >
+                      <span className="mt-0.5 w-5 h-5 shrink-0 rounded-full bg-teal-500/20 text-teal-300 flex items-center justify-center text-[10px] font-bold">
+                        {idx + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold text-teal-200 group-hover/src:text-white line-clamp-1">
+                          {s.title}
+                        </div>
+                        <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] text-slate-400" dir="ltr">
+                          <span className="font-medium text-slate-300">{s.publisher}</span>
+                          <span>·</span>
+                          <span className="truncate text-teal-400/90">{s.url}</span>
+                          <span className="text-slate-500">({domain})</span>
+                        </div>
+                      </div>
+                      <ExternalLink size={14} className="mt-1 shrink-0 text-teal-400 opacity-75 group-hover/src:opacity-100" />
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {message.role === "user" && !editingMessageId && (
@@ -377,7 +452,7 @@ export function MessageBubble({
           <button
             onClick={() => void copy(message.id, message.body)}
             className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition"
-            title="Copy"
+            title={messageIsArabic ? "نسخ" : "Copy"}
           >
             {copied === message.id ? (
               <Check size={15} className="text-emerald-600" />
@@ -394,7 +469,7 @@ export function MessageBubble({
                 ? "text-red-500 bg-red-50 dark:bg-red-900/20"
                 : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400"
               }`}
-            title={speakingId === message.id ? "Stop Reading" : "Read aloud"}
+            title={speakingId === message.id ? (messageIsArabic ? "إيقاف القراءة" : "Stop reading") : (messageIsArabic ? "قراءة بصوت عالٍ" : "Read aloud")}
           >
             {speakingId === message.id ? (
               <Square size={15} fill="currentColor" />
@@ -414,7 +489,7 @@ export function MessageBubble({
               }
             }}
             className="rounded-xl p-1.5 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400 transition"
-            title="Retry"
+            title={messageIsArabic ? "إعادة المحاولة" : "Retry"}
           >
             <RotateCcw size={15} />
           </button>
@@ -429,7 +504,7 @@ export function MessageBubble({
                 ? "text-teal-600 bg-teal-50 dark:bg-teal-900/30"
                 : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-teal-600 dark:hover:text-teal-400"
               }`}
-            title="Helpful"
+            title={messageIsArabic ? "مفيد" : "Helpful"}
           >
             <ThumbsUp
               size={15}
@@ -445,7 +520,7 @@ export function MessageBubble({
                 ? "text-red-600 bg-red-50 dark:bg-red-900/30"
                 : "text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-red-600 dark:hover:text-red-400"
               }`}
-            title="Not helpful"
+            title={messageIsArabic ? "غير مفيد" : "Not helpful"}
           >
             <ThumbsDown
               size={15}

@@ -2,12 +2,8 @@
    CHAT HELPERS
    ----------------------------------------------------------------
    Pure, side-effect-free utilities shared across the chat feature:
-   RTL/Arabic detection, translation dictionaries, message-language
-   detection, and evidence-source URL formatting.
-
-   Nothing in this file touches the DOM, Web Speech API, or React
-   state — that logic lives in `hooks/useSpeech.ts` and
-   `hooks/useChat.ts` respectively.
+   RTL/Arabic detection, translation dictionaries, and message-language
+   detection.
    ================================================================ */
 
 /* ----------------------------------------------------------------
@@ -39,63 +35,11 @@ export const detectMessageLanguage = (
     return "ar-SA";
   }
 
-  if (/[\u4E00-\u9FFF]/.test(text)) {
-    return "zh-CN";
-  }
-
-  if (/[\u3040-\u30ff]/.test(text)) {
-    return "ja-JP";
-  }
-
-  if (/[\uAC00-\uD7AF]/.test(text)) {
-    return "ko-KR";
-  }
-
-  if (/[\u0400-\u04FF]/.test(text)) {
-    return "ru-RU";
-  }
-
-  const lower = text.toLowerCase();
-
-  if (/\b(le|la|les|un|une|et|est|vous|nous|que|pour|c'est|des)\b/.test(lower)) {
-    return "fr-FR";
-  }
-
-  if (/\b(der|die|das|und|ist|ein|eine|nicht|sie|ich|wir)\b/.test(lower)) {
-    return "de-DE";
-  }
-
-  if (/\b(el|la|los|las|un|una|y|es|por|para|con)\b/.test(lower)) {
-    return "es-ES";
-  }
-
-  if (/\b(il|la|i|le|un|una|e|è|per|con|sono|che)\b/.test(lower)) {
-    return "it-IT";
-  }
-
-  if (/\b(bir|ve|bu|da|de|için|ile|olarak|bu gün)\b/.test(lower)) {
-    return "tr-TR";
-  }
-
-  const map: Record<string, string> = {
-    ar: "ar-SA",
-    en: "en-US",
-    fr: "fr-FR",
-    de: "de-DE",
-    es: "es-ES",
-    it: "it-IT",
-    ru: "ru-RU",
-    zh: "zh-CN",
-    ja: "ja-JP",
-    ko: "ko-KR",
-    tr: "tr-TR",
-  };
-
-  return map[currentAppLang] || "en-US";
+  return currentAppLang === "ar" ? "ar-SA" : "en-US";
 };
 
 /* ----------------------------------------------------------------
-   UI TRANSLATIONS
+   UI TRANSLATIONS (Arabic & English)
    ---------------------------------------------------------------- */
 
 export const translations: Record<string, any> = {
@@ -123,7 +67,7 @@ export const translations: Record<string, any> = {
     noRecent: "محادثاتك السابقة ستظهر هنا.",
     placeholder: "اطرح سؤالاً صحياً...",
     listening: "جاري الاستماع... تحدث بوضوح!",
-    pressEnter: "اضغط Enter لسطر جديد. استخدم إرسال للبحث.",
+    pressEnter: "اضغط Enter لسطر جديد، واضغط زر الإرسال عند الانتهاء.",
     prompts: [
       "ما هي علامات السكتة الدماغية؟",
       "كيف تدعم الرياضة صحة القلب؟",

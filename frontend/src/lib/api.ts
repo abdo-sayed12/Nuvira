@@ -1,50 +1,94 @@
-/* The only HTTP calls the web client makes.
- *
- * Each one has a matching route in the backend. The previous version also
- * exposed sources(), upload() and ingest(), which pointed at /sources,
- * /documents/upload and /documents/ingest: none of those endpoints exist, and
- * nothing in the app called them.
- */
-
+import type { RiskLevel, Source, ChatReply, ChatMessage, MessageHistory } from "../types/api";
 import { supabase } from "../auth/lib/supabase";
-import type { ChatReply } from "../types/api";
 
-export interface MessageHistory {
-  role: "user" | "assistant";
-  content: string;
-  timestamp?: string;
-}
+export type { RiskLevel, Source, ChatReply, ChatMessage, MessageHistory } from "../types/api";
 
 const API_BASE = (import.meta as any).env.VITE_API_BASE_URL ?? "/api";
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  let authHeaders: Record<string, string> = {};
-  const { data } = await supabase.auth.getSession();
-  if (data.session?.access_token) {
-    authHeaders["Authorization"] = `Bearer ${data.session.access_token}`;
+async function authHeaders(): Promise<Record<string, string>> {
+  try {
+    const { data } = await supabase.auth.getSession();
+    if (data.session?.access_token) {
+      return { Authorization: `Bearer ${data.session.access_token}` };
+    }
+  } catch {
+    // Ignore storage errors; the backend can still authenticate via cookie.
+  }
+  return {};
+}
+
+/**
+ * Copy the current Supabase tokens into the backend's HttpOnly cookies so
+ * that cookie auth and Bearer auth always reference the same session.
+ */
+async function syncSessionToBackend(session: {
+  access_token: string;
+  refresh_token?: string | null;
+}): Promise<void> {
+  try {
+    await fetch(`${API_BASE}/auth/session`, {
+      method: "POST",
+      credentials: "include",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        access_token: session.access_token,
+        refresh_token: session.refresh_token ?? null,
+      }),
+    });
+  } catch {
+    // Non-fatal: the request below will retry with the Bearer token anyway.
+  }
+}
+
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  hasRetried = false
+): Promise<T> {
+  const headers = new Headers(init?.headers);
+  if (!headers.has("Content-Type")) headers.set("Content-Type", "application/json");
+  for (const [key, value] of Object.entries(await authHeaders())) {
+    headers.set(key, value);
   }
 
   const response = await fetch(`${API_BASE}${path}`, {
     ...init,
     credentials: "include",
-    headers: { "Content-Type": "application/json", ...authHeaders, ...(init?.headers ?? {}) },
+    headers,
   });
 
-  if (response.status === 401 && path !== "/auth/refresh") {
-    const refreshed = await fetch(`${API_BASE}/auth/refresh`, {
-      method: "POST",
-      credentials: "include",
-    });
-    if (refreshed.ok) return request<T>(path, init);
-    await supabase.auth.signOut();
-    return request<T>(path, {
-      ...init,
-      headers: { ...init?.headers, Authorization: "" },
-    });
+  if (response.status === 401 && path !== "/auth/refresh" && !hasRetried) {
+    // 1) Prefer refreshing the Supabase session itself. This keeps a single
+    //    source of truth for the refresh token and avoids rotating it twice
+    //    (backend + frontend), which previously invalidated the local session
+    //    and bounced the user back to the login page.
+    const { data: current } = await supabase.auth.getSession();
+    if (current.session) {
+      const { data: refreshed, error } = await supabase.auth.refreshSession();
+      if (!error && refreshed.session) {
+        await syncSessionToBackend(refreshed.session);
+        return request<T>(path, init, true);
+      }
+    }
+
+    // 2) Fallback for clients that only have the backend cookie.
+    try {
+      const cookieRefresh = await fetch(`${API_BASE}/auth/refresh`, {
+        method: "POST",
+        credentials: "include",
+      });
+      if (cookieRefresh.ok) return request<T>(path, init, true);
+    } catch {
+      // Fall through to the error below.
+    }
+
+    // 3) Deliberately do NOT call supabase.auth.signOut() here. A backend
+    //    401/503 must never destroy a still-valid local session; otherwise a
+    //    transient server problem kicks the user back to the login screen.
   }
 
   if (!response.ok) {
-    const body = await response.json().catch(() => ({}));
+    const body = await response.json().catch(() => ({} as { detail?: string }));
     throw new Error(body.detail || `Request failed (${response.status})`);
   }
   return response.json() as Promise<T>;
@@ -62,6 +106,45 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ message, conversation_id, history, file_base64 }),
       signal,
+    }),
+
+  sources: () => request<Source[]>("/sources"),
+
+  async upload(file: File, onProgress: (percentage: number) => void): Promise<{ document_id: string }> {
+    const extraHeaders = await authHeaders();
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      xhr.open("POST", `${API_BASE}/documents/upload`);
+      xhr.withCredentials = true;
+      if (extraHeaders.Authorization) {
+        xhr.setRequestHeader("Authorization", extraHeaders.Authorization);
+      }
+      xhr.upload.onprogress = (event) => {
+        if (event.lengthComputable) onProgress(Math.round((event.loaded / event.total) * 100));
+      };
+      xhr.onerror = () => reject(new Error("Network error while uploading"));
+      xhr.onload = () => {
+        try {
+          const body = JSON.parse(xhr.responseText) as { document_id?: string; detail?: string };
+          if (xhr.status >= 200 && xhr.status < 300 && body.document_id) {
+            resolve({ document_id: body.document_id });
+          } else {
+            reject(new Error(body.detail || "Upload failed"));
+          }
+        } catch {
+          reject(new Error("Upload failed"));
+        }
+      };
+      const data = new FormData();
+      data.append("file", file);
+      xhr.send(data);
+    });
+  },
+
+  ingest: (document_ids: string[]) =>
+    request<{ chunks_upserted: number }>("/documents/ingest", {
+      method: "POST",
+      body: JSON.stringify({ document_ids }),
     }),
 
   submitFeedback: (message_id: string, feedback: "up" | "down") =>

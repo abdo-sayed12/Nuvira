@@ -1,25 +1,21 @@
-/* Types for the responses the backend actually returns.
- *
- * The previous version of this file described a richer source object
- * (source_id, title, organization, url, topic, language, status) that the
- * backend has never returned. The backend returns the guideline section a
- * piece of evidence came from, so that is what a Source is.
- */
+export type RiskLevel = "normal" | "caution" | "urgent";
 
 export interface Source {
-  /** Section heading of the guideline the excerpt came from. */
-  section_name: string;
-  /** Section number inside that guideline. */
-  section_number: string;
-  /** The excerpt itself, as it was sent to the model. */
-  text: string;
+  title: string;
+  publisher: string;
+  url: string;
+  retrieved_at: string;
 }
 
 export interface ChatReply {
-  /** The stored conversation this answer belongs to, or null when storage is off. */
-  conversation_id: string | null;
+  conversation_id?: string | null;
   answer: string;
+  risk_level?: RiskLevel;
   sources: Source[];
+  retrieval?: {
+    chunks_used: number;
+    generation_mode: "groq" | "grounded_fallback" | "safety";
+  };
 }
 
 export interface ChatMessage {
@@ -27,6 +23,13 @@ export interface ChatMessage {
   role: "user" | "assistant";
   body: string;
   reply?: ChatReply;
+  fileName?: string;
   timestamp?: string;
   isNewlyGenerated?: boolean;
+}
+
+export interface MessageHistory {
+  role: "user" | "assistant";
+  content: string;
+  timestamp?: string;
 }

@@ -1,45 +1,139 @@
-import { useState, useEffect } from "react";
+import { useEffect, useState } from "react";
 import { TopNav, type Page } from "./components/TopNav";
 import { ChatPage } from "./pages/ChatPage";
 import { HomePage } from "./pages/HomePage";
 import { SafetyPage } from "./pages/SafetyPage";
 import { SourcesPage } from "./pages/SourcesPage";
-import { MedicalServices } from "./pages/MedicalServices"; // 👈 استيراد صفحة الخدمات الجديدة
-import { motion, AnimatePresence } from "framer-motion";
-import { AlertTriangle, PhoneCall, ShieldAlert, X } from "lucide-react";
+import { MedicalServices } from "./pages/MedicalServices";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { AlertTriangle, Activity, PhoneCall, ShieldAlert, X } from "lucide-react";
 import { AuroraBackground } from "./components/AuroraBackground";
+import { BrandMark } from "./components/BrandMark";
+import { LiquidButton } from "./components/LiquidButton";
 import { AuthProvider, useAuth } from "./auth";
 import { AuthPage } from "./auth/pages/AuthPage";
+import { authPaths, navigate, pathToAuthMode } from "./auth/pages/AuthRoutes";
+import type { AuthMode } from "./auth/types/auth.types";
 
-// ملاحظة: تأكد إنك نقلت ملف MedicalServices.tsx جوه فولدر pages عشان الاستيراد ده يشتغل
+function routeFromPath(pathname: string): { page: Page; authMode: AuthMode | null } {
+  const normalized = pathname.replace(/\/+$/, "") || "/";
+  if (authPaths.has(normalized)) {
+    return { page: "chat", authMode: pathToAuthMode(normalized) };
+  }
+  if (normalized === "/chat") return { page: "chat", authMode: null };
+  if (normalized === "/sources") return { page: "sources", authMode: null };
+  if (normalized === "/safety") return { page: "safety", authMode: null };
+  if (normalized === "/services") return { page: "services", authMode: null };
+  return { page: "home", authMode: null };
+}
+
+function pageToPath(page: Page): string {
+  return page === "home" ? "/" : `/${page}`;
+}
+
+const chromeCopy: Record<string, Record<string, string>> = {
+  ar: {
+    skip: "تخطَّ إلى المحتوى",
+    disclaimerTitle: "تنبيه طبي",
+    disclaimerBody:
+      "يقدّم Nuvira معلومات صحية تعليمية مبنية على أدلة علمية. وهو ليس بديلاً عن الطبيب. في حالات الطوارئ، اتصل بخدمات الإسعاف المحلية فوراً.",
+    dontShow: "لا تعرض هذه الرسالة مرة أخرى",
+    agree: "فهمت وأوافق",
+    emergencyTitle: "طوارئ",
+    detecting: "جارٍ تحديد موقعك للعثور على رقم الإسعاف المحلي…",
+    locationDetected: "الموقع المكتشف",
+    localAmbulance: "رقم الإسعاف المحلي",
+    callAmbulance: "اتصل بالإسعاف",
+    cancel: "إلغاء",
+    emergency: "طوارئ",
+    loadingSession: "جارٍ تجهيز جلسة آمنة…",
+    footerTagline: "ذكاء صحي مبني على الأدلة العلمية",
+    footerNote: "ليس خدمة تشخيص. في الطوارئ الطبية اتصل بالخدمات المحلية فوراً.",
+    footerSafety: "الأمان",
+    footerSources: "المصادر",
+  },
+  en: {
+    skip: "Skip to content",
+    disclaimerTitle: "Medical Disclaimer",
+    disclaimerBody:
+      "Nuvira provides AI-generated health information based on clinical evidence. It is NOT a substitute for a doctor. In case of an emergency, call your local medical services immediately.",
+    dontShow: "Don't show this message again",
+    agree: "I Understand & Agree",
+    emergencyTitle: "Emergency",
+    detecting: "Detecting your location to find the local ambulance number…",
+    locationDetected: "Location detected",
+    localAmbulance: "Local ambulance",
+    callAmbulance: "Call ambulance",
+    cancel: "Cancel",
+    emergency: "Emergency",
+    loadingSession: "Preparing a secure session…",
+    footerTagline: "Evidence-grounded health intelligence",
+    footerNote: "Not a diagnostic service. For medical emergencies, contact local services immediately.",
+    footerSafety: "Safety",
+    footerSources: "Sources",
+  },
+};
+
+const emergencyNumbers: Record<string, string> = {
+  EG: "123", SA: "997", AE: "998", KW: "112", QA: "999", US: "911", GB: "999", EU: "112",
+};
 
 export default function App() {
-  return <AuthProvider><AppContent /></AuthProvider>;
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
 }
 
 function AppContent() {
-  const { user, isLoading: loading, status } = useAuth();
-  const mfaRequired = false; // Temporary placeholder as MFA is not yet implemented in AuthContextValue
-  // وسعنا نوع الـ Page (لو الـ TypeScript جاب خطأ هنا هنعدلها في الخطوة التانية)
-  const [page, setPage] = useState<Page | "services">("home");
+  const { user, isLoading: loading } = useAuth();
+  const mfaRequired = false;
+  const [route, setRoute] = useState<{ page: Page; authMode: AuthMode | null }>(() =>
+    routeFromPath(window.location.pathname)
+  );
+  const page = route.page;
+  const authMode = route.authMode;
+  const setPage = (nextPage: Page) => navigate(pageToPath(nextPage));
   const [initialPrompt, setInitialPrompt] = useState<string>();
-  
-  // 🌍 إدارة اللغة بشكل مركزي وعالمي للأبد (منع فقدانها عند الـ Refresh)
-  const [lang, setLang] = useState<string>(() => {
-    const saved = localStorage.getItem("nuvira_lang");
-    return saved || "en";
-  });
+  const reduceMotion = useReducedMotion();
 
-  // تحديث اللغة والاتجاه في جذر المستند وتخزينها فوراً عند أي تغير
+  useEffect(() => {
+    const syncRoute = () => setRoute(routeFromPath(window.location.pathname));
+    window.addEventListener("popstate", syncRoute);
+    return () => window.removeEventListener("popstate", syncRoute);
+  }, []);
+
+  const [lang, setLang] = useState<string>(() => localStorage.getItem("nuvira_lang") || "en");
+
+  useEffect(() => {
+    document.documentElement.classList.add("dark");
+    document.documentElement.style.colorScheme = "dark";
+  }, []);
+
   useEffect(() => {
     localStorage.setItem("nuvira_lang", lang);
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   }, [lang]);
-  
-  // ==========================================
-  // 1. حالات (States) نافذة التنبيه الطبي
-  // ==========================================
+
+  useEffect(() => {
+    const titles: Record<Page, string> = {
+      home: "Nuvira AI — Evidence-Grounded Medical AI Assistant | المساعد الطبي الذكي",
+      chat: "Nuvira AI — Clinical Chat Assistant",
+      sources: "Nuvira AI — Trusted Medical Sources",
+      safety: "Nuvira AI — Clinical Safety & Boundaries",
+      services: "Nuvira AI — Certified Medical Services",
+    };
+    document.title = titles[page] || titles.home;
+  }, [page]);
+
+  const copy = chromeCopy[lang] || chromeCopy.en;
+  const isRtl = lang === "ar";
+
+  /* ---------------------------------------------------------------- */
+  /* Disclaimer                                                        */
+  /* ---------------------------------------------------------------- */
   const [showDisclaimer, setShowDisclaimer] = useState(false);
   const [dontShowAgain, setDontShowAgain] = useState(false);
 
@@ -51,21 +145,15 @@ function AppContent() {
   }, []);
 
   const handleAcceptDisclaimer = () => {
-    if (dontShowAgain) {
-      localStorage.setItem("nuvira_hide_disclaimer", "true");
-    }
+    if (dontShowAgain) localStorage.setItem("nuvira_hide_disclaimer", "true");
     setShowDisclaimer(false);
   };
 
-  // ==========================================
-  // 2. حالات (States) نظام الطوارئ الذكي
-  // ==========================================
+  /* ---------------------------------------------------------------- */
+  /* Emergency                                                         */
+  /* ---------------------------------------------------------------- */
   const [showEmergency, setShowEmergency] = useState(false);
   const [emergencyInfo, setEmergencyInfo] = useState({ number: "", country: "", loading: true });
-
-  const emergencyNumbers: Record<string, string> = {
-    EG: "123", SA: "997", AE: "998", KW: "112", QA: "999", US: "911", GB: "999", EU: "112",
-  };
 
   const handleEmergencyClick = async () => {
     setShowEmergency(true);
@@ -75,178 +163,283 @@ function AppContent() {
       const data = await res.json();
       const num = emergencyNumbers[data.country_code] || "112";
       setEmergencyInfo({ number: num, country: data.country_name, loading: false });
-    } catch (err) {
-      setEmergencyInfo({ number: "123", country: "مصر (تلقائي)", loading: false });
+    } catch {
+      setEmergencyInfo({ number: "123", country: isRtl ? "مصر (تلقائي)" : "Egypt (fallback)", loading: false });
     }
   };
 
-  const startChat = (prompt?: string) => { 
-    setInitialPrompt(prompt); 
-    setPage("chat"); 
-    window.scrollTo({ top: 0, behavior: "smooth" }); 
+  /* Close modals on Escape and lock background scrolling while open. */
+  useEffect(() => {
+    if (!showDisclaimer && !showEmergency) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setShowDisclaimer(false);
+      setShowEmergency(false);
+    };
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [showDisclaimer, showEmergency]);
+
+  const startChat = (prompt?: string) => {
+    setInitialPrompt(prompt);
+    setPage("chat");
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const pageTransition = reduceMotion
+    ? { initial: { opacity: 0 }, animate: { opacity: 1 }, exit: { opacity: 0 } }
+    : {
+        initial: { opacity: 0, y: 10, filter: "blur(4px)" },
+        animate: { opacity: 1, y: 0, filter: "blur(0px)" },
+        exit: { opacity: 0, y: -8, filter: "blur(4px)" },
+      };
+
   return (
-    <div className="aurora-app flex min-h-screen flex-col justify-between relative selection:bg-teal-500 selection:text-white">
-      <AuroraBackground tone={page === "services" ? "services" : page === "sources" ? "sources" : page === "safety" ? "safety" : "home"} />
-      
-      {/* النوافذ المنبثقة (Modals) مع تأثيرات حركية فائقة النعومة */}
+    <div className="aurora-app flex min-h-screen flex-col justify-between relative selection:bg-teal-500 selection:text-white" dir={isRtl ? "rtl" : "ltr"}>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[3000] focus:rounded-xl focus:bg-teal-500 focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-slate-950"
+      >
+        {copy.skip}
+      </a>
+
+      <AuroraBackground
+        tone={page === "services" ? "services" : page === "sources" ? "sources" : page === "safety" ? "safety" : "home"}
+      />
+
+      {/* ---------------- Modals ---------------- */}
       <AnimatePresence>
         {showDisclaimer && (
-          <motion.div 
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/60 backdrop-blur-md px-4"
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/65 px-4 backdrop-blur-md"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setShowDisclaimer(false);
+            }}
           >
-            <motion.div 
-              initial={{ scale: 0.92, y: 15, opacity: 0 }} 
-              animate={{ scale: 1, y: 0, opacity: 1 }} 
-              exit={{ scale: 0.92, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center border border-slate-200 dark:border-slate-800"
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="disclaimer-title"
+              initial={{ scale: 0.94, y: 18, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.94, y: 10, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 320, damping: 26 }}
+              className="w-full max-w-md rounded-3xl border border-white/10 bg-slate-900/95 p-6 text-center shadow-2xl shadow-black/50 sm:p-8"
             >
-              <div className="w-16 h-16 mx-auto mb-4 bg-teal-100 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 rounded-2xl flex items-center justify-center shadow-inner">
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-400/10 text-teal-300 shadow-inner ring-1 ring-teal-400/20">
                 <ShieldAlert size={32} />
               </div>
-              <h2 className="text-2xl font-black text-slate-900 dark:text-white mb-2">Medical Disclaimer</h2>
-              <p className="text-slate-600 dark:text-slate-400 mb-6 text-sm leading-relaxed">
-                Nuvira provides AI-generated health information based on clinical evidence. It is <b className="text-slate-800 dark:text-slate-200">NOT</b> a substitute for a doctor. In case of an emergency, call your local medical services immediately.
-              </p>
-              
-              <div className="flex items-center justify-center gap-2 mb-6 text-sm text-slate-500">
-                <input 
-                  type="checkbox" id="dontShow" 
-                  checked={dontShowAgain} onChange={(e) => setDontShowAgain(e.target.checked)}
-                  className="w-4 h-4 cursor-pointer accent-teal-600 rounded" 
+              <h2 id="disclaimer-title" className="text-2xl font-black text-white">
+                {copy.disclaimerTitle}
+              </h2>
+              <p className="mt-3 text-sm leading-relaxed text-slate-400">{copy.disclaimerBody}</p>
+
+              <div className="mt-6 flex items-center justify-center gap-2 text-sm text-slate-400">
+                <input
+                  type="checkbox"
+                  id="dontShow"
+                  checked={dontShowAgain}
+                  onChange={(event) => setDontShowAgain(event.target.checked)}
+                  className="h-4 w-4 cursor-pointer rounded accent-teal-500"
                 />
-                <label htmlFor="dontShow" className="cursor-pointer select-none font-medium">Don't show this message again</label>
+                <label htmlFor="dontShow" className="cursor-pointer select-none font-medium">
+                  {copy.dontShow}
+                </label>
               </div>
 
-              <motion.button 
-                whileHover={{ scale: 1.02 }}
-                whileTap={{ scale: 0.97 }}
+              <LiquidButton
+                variant="primary"
+                size="lg"
                 onClick={handleAcceptDisclaimer}
-                className="w-full bg-teal-600 hover:bg-teal-700 text-white font-bold py-3.5 px-4 rounded-2xl transition-colors shadow-lg shadow-teal-600/20"
+                className="mt-6 w-full rounded-2xl px-4 py-3.5 font-bold"
               >
-                I Understand & Agree
-              </motion.button>
+                {copy.agree}
+              </LiquidButton>
             </motion.div>
           </motion.div>
         )}
 
         {showEmergency && (
-          <motion.div 
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/60 backdrop-blur-md px-4"
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/65 px-4 backdrop-blur-md"
+            onClick={(event) => {
+              if (event.target === event.currentTarget) setShowEmergency(false);
+            }}
           >
-            <motion.div 
-              initial={{ scale: 0.92, y: 15, opacity: 0 }} 
-              animate={{ scale: 1, y: 0, opacity: 1 }} 
-              exit={{ scale: 0.92, opacity: 0 }}
-              transition={{ type: "spring", stiffness: 300, damping: 25 }}
-              className="bg-white dark:bg-slate-900 rounded-3xl p-6 sm:p-8 max-w-md w-full shadow-2xl text-center border-t-4 border-t-red-500 relative overflow-hidden"
+            <motion.div
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="emergency-title"
+              initial={{ scale: 0.94, y: 18, opacity: 0 }}
+              animate={{ scale: 1, y: 0, opacity: 1 }}
+              exit={{ scale: 0.94, y: 10, opacity: 0 }}
+              transition={{ type: "spring", stiffness: 320, damping: 26 }}
+              className="relative w-full max-w-md overflow-hidden rounded-3xl border border-red-500/25 bg-slate-900/95 p-6 text-center shadow-2xl shadow-red-950/40 sm:p-8"
             >
-              <button onClick={() => setShowEmergency(false)} className="absolute top-4 right-4 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition">
-                <X size={20} />
+              <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-red-500 via-orange-400 to-red-500" />
+              <button
+                onClick={() => setShowEmergency(false)}
+                className="absolute end-4 top-4 rounded-full p-1.5 text-slate-500 transition hover:bg-white/5 hover:text-slate-200"
+                aria-label={copy.cancel}
+              >
+                <X size={18} />
               </button>
-              
-              <h2 className="text-2xl font-black text-red-500 flex items-center justify-center gap-2 mb-4">
-                <AlertTriangle /> Emergency / طوارئ
+
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-500/10 text-red-400 ring-1 ring-red-500/20">
+                <AlertTriangle size={32} />
+              </div>
+              <h2 id="emergency-title" className="text-2xl font-black text-red-400">
+                {copy.emergencyTitle}
               </h2>
 
-              <div className="my-6 min-h-[60px] flex items-center justify-center">
+              <div className="my-6 flex min-h-[60px] items-center justify-center">
                 {emergencyInfo.loading ? (
-                  <p className="text-slate-600 dark:text-slate-400 animate-pulse font-medium">
-                    Detecting your location to find the local ambulance number...
-                  </p>
+                  <p className="animate-pulse text-sm font-medium text-slate-400">{copy.detecting}</p>
                 ) : (
                   <div>
-                    <p className="text-slate-600 dark:text-slate-400 mb-2">
-                      Location detected: <b className="text-slate-800 dark:text-slate-200">{emergencyInfo.country}</b>
+                    <p className="mb-2 text-sm text-slate-400">
+                      {copy.locationDetected}: <b className="text-slate-200">{emergencyInfo.country}</b>
                     </p>
-                    <p className="text-slate-600 dark:text-slate-400">
-                      Local Ambulance: <b className="text-red-500 text-3xl tracking-wider block mt-1 font-black">{emergencyInfo.number}</b>
+                    <p className="text-sm text-slate-400">
+                      {copy.localAmbulance}
+                      <b className="mt-1 block text-3xl font-black tracking-wider text-red-400">{emergencyInfo.number}</b>
                     </p>
                   </div>
                 )}
               </div>
-              
-              <div className="flex gap-3 justify-center">
+
+              <div className="flex justify-center gap-3">
                 {!emergencyInfo.loading && (
-                  <motion.a 
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
+                  <motion.a
+                    whileHover={reduceMotion ? undefined : { scale: 1.03 }}
+                    whileTap={reduceMotion ? undefined : { scale: 0.97 }}
                     href={`tel:${emergencyInfo.number}`}
-                    className="flex-1 bg-red-500 hover:bg-red-600 text-white font-bold py-3 px-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-red-500/20 transition-colors"
+                    className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-red-500 px-4 py-3 font-bold text-white shadow-lg shadow-red-900/30 transition-colors hover:bg-red-600"
                   >
-                    <PhoneCall size={18} /> Call Ambulance
+                    <PhoneCall size={18} />
+                    {copy.callAmbulance}
                   </motion.a>
                 )}
-                <motion.button 
-                  whileHover={{ scale: 1.03 }}
-                  whileTap={{ scale: 0.97 }}
+                <LiquidButton
+                  variant="ghost"
                   onClick={() => setShowEmergency(false)}
-                  className="flex-1 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold py-3 px-4 rounded-2xl transition-colors"
+                  className="flex-1 rounded-2xl px-4 py-3 font-bold"
                 >
-                  Cancel
-                </motion.button>
+                  {copy.cancel}
+                </LiquidButton>
               </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* شريط التنقل العلوي */}
       <div className="relative z-10 flex min-h-screen flex-col">
-      <TopNav page={page as any} setPage={setPage as any} />
+        <TopNav page={page} setPage={setPage} lang={lang} onLangChange={setLang} />
 
-      {/* محتوى الصفحات مع انتقالات حركية سلسة للغاية (Page Transitions) */}
-      <div className="flex-1 flex flex-col overflow-hidden" style={{ perspective: "1500px" }}>
-        <AnimatePresence mode="wait">
-          <motion.main
-            key={page}
-            initial={{ opacity: 0, rotateY: 10, scale: 0.95, x: 30, z: -100 }}
-            animate={{ opacity: 1, rotateY: 0, scale: 1, x: 0, z: 0 }}
-            exit={{ opacity: 0, rotateY: -10, scale: 0.95, x: -30, z: -100 }}
-            transition={{ 
-              duration: 0.45, 
-              ease: [0.16, 1, 0.3, 1] 
-            }}
-            className="flex-1 flex flex-col origin-center will-change-transform"
-          >
-            {page === "home" && <HomePage startChat={startChat} />}
-            {page === "chat" && (loading ? <div className="flex flex-1 items-center justify-center">Loading secure session...</div> : user && !mfaRequired ? <ChatPage initialPrompt={initialPrompt} /> : <AuthPage path="/login" />)}
-            {page === "sources" && <SourcesPage />}
-            {page === "safety" && <SafetyPage />}
-            {/* 👈 الصفحة الرابعة أضيفت هنا */}
-            {page === "services" && <MedicalServices />} 
-          </motion.main>
-        </AnimatePresence>
-      </div>
+        <div className="flex flex-1 flex-col" id="main-content" style={reduceMotion ? undefined : { perspective: "1600px" }}>
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.main
+              key={page}
+              initial={pageTransition.initial}
+              animate={pageTransition.animate}
+              exit={pageTransition.exit}
+              transition={{ duration: reduceMotion ? 0.12 : 0.24, ease: [0.16, 1, 0.3, 1] }}
+              className="flex flex-1 flex-col will-change-transform"
+            >
+              {page === "home" && <HomePage startChat={startChat} />}
 
-      {/* الفوتر الاحترافي */}
-      <footer className="premium-footer mt-auto border-t border-white/10 bg-slate-950/70 py-8 shadow-sm transition-colors duration-300">
-        <div className="container-page flex flex-col justify-between gap-4 text-xs text-slate-500 dark:text-slate-400 sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} Nuvira · Evidence-Grounded Health Intelligence System</p>
-          <p className="font-medium text-teal-400">Not a diagnostic service. For medical emergencies, contact local services immediately.</p>
+              {page === "chat" &&
+                (loading ? (
+                  <div className="flex flex-1 flex-col items-center justify-center gap-4 py-24">
+                    <span className="relative flex h-12 w-12 items-center justify-center">
+                      <span className="absolute inset-0 animate-spin rounded-full border-2 border-teal-400/20 border-t-teal-400" />
+                      <Activity size={20} className="text-teal-300" />
+                    </span>
+                    <p className="text-sm font-semibold text-slate-400">{copy.loadingSession}</p>
+                  </div>
+                ) : authMode === "reset" || authMode === "verify" ? (
+                  <AuthPage mode={authMode} embedded lang={lang} />
+                ) : user && !mfaRequired ? (
+                  <ChatPage initialPrompt={initialPrompt} onPromptConsumed={() => setInitialPrompt(undefined)} />
+                ) : (
+                  <AuthPage mode={authMode ?? "login"} embedded lang={lang} />
+                ))}
+
+              {page === "sources" && <SourcesPage />}
+              {page === "safety" && <SafetyPage />}
+              {page === "services" && <MedicalServices />}
+            </motion.main>
+          </AnimatePresence>
         </div>
-      </footer>
 
-      {/* زر الطوارئ العائم */}
-      <motion.button 
-        whileHover={{ scale: 1.08, y: -3 }}
-        whileTap={{ scale: 0.94 }}
-        onClick={handleEmergencyClick}
-        className="fixed bottom-6 left-6 md:bottom-8 md:left-8 z-[1000] bg-red-500 hover:bg-red-600 text-white rounded-full px-6 py-3.5 shadow-[0_8px_25px_rgba(239,68,68,0.4)] flex items-center gap-2.5 font-bold transition-shadow rtl:left-auto rtl:right-6 md:rtl:right-8 cursor-pointer"
-        title="Call Emergency Services"
-      >
-        <span className="relative flex h-3 w-3">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75"></span>
-          <span className="relative inline-flex rounded-full h-3 w-3 bg-white"></span>
-        </span>
-        🚨 Emergency
-      </motion.button>
+        {page !== "chat" && (
+          <footer className="premium-footer mt-auto border-t border-white/10 bg-slate-950/60 backdrop-blur-sm">
+            <div className="container-page flex flex-col gap-5 py-8 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-center gap-4">
+                <BrandMark compact />
+                <div>
+                  <p className="text-sm font-bold text-slate-200">Nuvira</p>
+                  <p className="text-xs text-slate-500">{copy.footerTagline}</p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold">
+                <button onClick={() => setPage("safety")} className="text-slate-400 transition hover:text-teal-300">
+                  {copy.footerSafety}
+                </button>
+                <button onClick={() => setPage("sources")} className="text-slate-400 transition hover:text-teal-300">
+                  {copy.footerSources}
+                </button>
+                <span className="hidden h-3 w-px bg-white/10 sm:block" />
+                <p className="max-w-sm text-slate-500">{copy.footerNote}</p>
+              </div>
+            </div>
+            <div className="border-t border-white/5">
+              <div className="container-page flex flex-col items-center justify-between gap-1 pb-24 pt-4 text-[11px] text-slate-600 sm:flex-row sm:pb-20">
+                <p>© {new Date().getFullYear()} Nuvira · Evidence-Grounded Health Intelligence</p>
+                <p className="font-medium text-teal-500/80" dir="auto">
+                  من تطوير عبدالرحمن السيد · Developed by Abdelrahman El-Sayed
+                </p>
+              </div>
+            </div>
+          </footer>
+        )}
+
+        {/* Floating emergency button */}
+        {page !== "chat" && (
+        <motion.div
+          initial={reduceMotion ? false : { opacity: 0, y: 20, scale: 0.9 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ delay: 0.7, type: "spring", stiffness: 260, damping: 22 }}
+          className="fixed bottom-5 end-5 z-[1000] md:bottom-7 md:end-7"
+        >
+          <LiquidButton
+            variant="emergency"
+            onClick={handleEmergencyClick}
+            className="min-h-0 px-5 py-3 text-sm font-bold"
+            aria-label={copy.emergency}
+          >
+            <span className="relative flex h-2.5 w-2.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
+              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-white" />
+            </span>
+            <span>{copy.emergency}</span>
+          </LiquidButton>
+        </motion.div>
+        )}
       </div>
     </div>
   );

@@ -1,0 +1,5 @@
+{
+  "index.faiss": "0be87c7100a8b6011575218c8d2f34f44348d4ad72f3a5d2697e29386393dd8e",
+  "metadata.json": "e77c2b06af695485497353ed20ed4ad65717d0cd34283ea462ffd61e1acaeebe",
+  "embedding_model": "BAAI/bge-large-en-v1.5"
+}

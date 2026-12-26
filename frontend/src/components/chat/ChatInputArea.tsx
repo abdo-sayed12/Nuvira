@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { CornerDownLeft, Mic, Send, Square, Paperclip, X, FileText, Image as ImageIcon } from "lucide-react";
+import { LiquidButton } from "../LiquidButton";
 
 import type { useChat } from "../../hooks/useChat";
 import type { useSpeech } from "../../hooks/useSpeech";
@@ -107,8 +108,7 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
 
   const startRecording = () => {
     try {
-      const SpeechRecognition =
-        (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
+      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
       if (!SpeechRecognition) {
         alert("Your browser does not support Speech Recognition.");
         return;
@@ -186,21 +186,15 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
         {/* CHIPS */}
         <div className="flex flex-nowrap items-center gap-2 overflow-x-auto custom-scrollbar pb-1" style={{ marginBottom: "8px" }}>
           {t.prompts.map((prompt: string) => (
-            <button
+            <LiquidButton
               key={prompt}
+              variant="nav"
+              size="xs"
               onClick={() => void send(prompt)}
-              className="shrink-0 text-teal-200 transition-colors border hover:border-cyan-400 hover:text-cyan-200 hover:bg-cyan-900/30"
-              style={{
-                padding: "5px 12px",
-                fontSize: "0.78rem",
-                borderRadius: "999px",
-                background: "rgba(10, 16, 28, 0.5)",
-                border: "1px solid rgba(16, 185, 129, 0.15)",
-                backdropFilter: "blur(10px)"
-              }}
+              className="shrink-0 border border-emerald-500/20 bg-slate-950/60 px-3 py-1 text-xs font-medium text-teal-200 backdrop-blur-md hover:border-cyan-400/50"
             >
               {prompt}
-            </button>
+            </LiquidButton>
           ))}
         </div>
 
@@ -323,27 +317,29 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
 
             {/* SEND / STOP */}
             {loading ? (
-              <button
-                type="button"
+              <LiquidButton
+                variant="destructive"
+                size="icon"
                 onClick={(e) => { e.preventDefault(); stopGenerating(); }}
-                className="button-primary bg-red-500/20 hover:bg-red-500/30 text-red-400 border border-red-500/50 rounded-full shrink-0 flex items-center justify-center shadow-md hover:scale-105 transition-transform"
-                style={{ width: "36px", height: "36px", marginBottom: "1px", padding: 0 }}
+                className="mb-[1px] shrink-0 bg-red-500/20 text-red-400 shadow-md"
                 aria-label="Stop Generating"
               >
                 <Square size={14} fill="currentColor" />
-              </button>
+              </LiquidButton>
             ) : (draft.trim() || attachedFile) ? (
-              <button
+              <LiquidButton
+                type="submit"
+                variant="primary"
+                size="icon"
                 disabled={loading || isRecording}
-                className="button-primary rounded-full shrink-0 flex items-center justify-center shadow-md hover:scale-105 transition-transform disabled:opacity-30 disabled:hover:scale-100"
-                style={{ width: "36px", height: "36px", marginBottom: "1px", background: "linear-gradient(135deg, #0d9488, #059669)", border: "none", padding: 0 }}
+                className="mb-[1px] shrink-0 shadow-md"
                 aria-label="Send question"
               >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="rtl:-scale-x-100 shrink-0" style={{ flexShrink: 0 }}>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="rtl:-scale-x-100 shrink-0">
                   <line x1="22" y1="2" x2="11" y2="13"></line>
                   <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
                 </svg>
-              </button>
+              </LiquidButton>
             ) : null}
           </form>
         )}

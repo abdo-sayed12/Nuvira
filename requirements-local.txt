@@ -1,0 +1,19 @@
+-r requirements.txt
+langchain==1.4.3
+langchain-classic==1.0.8
+langchain-community==0.4.2
+langchain-core==1.6.5
+langchain-text-splitters==1.1.2
+sentence-transformers==6.1.0
+transformers==5.17.0
+torch==2.14.0
+accelerate==1.15.0
+huggingface_hub==1.33.0
+scikit-learn==1.9.1
+scipy==1.18.1
+tqdm==4.70.1
+safetensors==0.8.0
+tokenizers==0.23.3
+pytest==9.2.0
+pytest-asyncio==1.5.0
+requests==2.34.2

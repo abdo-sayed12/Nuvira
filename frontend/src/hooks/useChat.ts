@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 
+import { useAuth } from "../auth";
 import { api } from "../lib/api";
 import type { ChatMessage } from "../types/api";
 import { translations } from "../utils/chatHelpers";
@@ -25,7 +26,37 @@ export interface ChatSession {
   conversationId?: string;
 }
 
-const SESSIONS_STORAGE_KEY = "nuvira_chat_sessions";
+/* Chat history is stored per signed-in account. A shared browser (family
+   laptop, a phone passed around) must never show one person's health
+   questions to the next person who signs in. */
+const SESSIONS_STORAGE_PREFIX = "nuvira_chat_sessions";
+const LEGACY_SESSIONS_STORAGE_KEY = "nuvira_chat_sessions";
+
+const sessionsKeyFor = (userId: string | null) =>
+  userId ? `${SESSIONS_STORAGE_PREFIX}:${userId}` : `${SESSIONS_STORAGE_PREFIX}:anonymous`;
+
+function readSessions(key: string): ChatSession[] {
+  try {
+    const saved = localStorage.getItem(key);
+    return saved ? (JSON.parse(saved) as ChatSession[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+const WELCOME_MESSAGE: ChatMessage = {
+  id: "welcome",
+  role: "assistant",
+  body: "Welcome to Nuvira. Ask a health-information question. I will show the evidence I use.",
+  isNewlyGenerated: false,
+};
+
+const WELCOME_WITH_PROMPT: ChatMessage = {
+  id: "welcome",
+  role: "assistant",
+  body: "Welcome to Nuvira. I can share general health information grounded in the sources shown below each answer.",
+  isNewlyGenerated: false,
+};
 
 interface UseChatParams {
   initialPrompt?: string;
@@ -46,37 +77,18 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
     {}
   );
 
-  const [sessions, setSessions] = useState<ChatSession[]>(() => {
-    try {
-      const saved = localStorage.getItem(SESSIONS_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
-    } catch (e) {
-      return [];
-    }
-  });
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const sessionsStorageKey = sessionsKeyFor(userId);
+
+  const [sessions, setSessions] = useState<ChatSession[]>(() => readSessions(sessionsStorageKey));
 
   const [currentSessionId, setCurrentSessionId] = useState<string>(() =>
     crypto.randomUUID()
   );
 
   const [messages, setMessages] = useState<ChatMessage[]>(
-    initialPrompt
-      ? [
-          {
-            id: "welcome",
-            role: "assistant",
-            body: "Welcome to Nuvira. I can share general health information grounded in the sources shown below each answer.",
-            isNewlyGenerated: false,
-          },
-        ]
-      : [
-          {
-            id: "welcome",
-            role: "assistant",
-            body: "Welcome to Nuvira. Ask a health-information question. I will show the evidence I use.",
-            isNewlyGenerated: false,
-          },
-        ]
+    initialPrompt ? [{ ...WELCOME_WITH_PROMPT }] : [{ ...WELCOME_MESSAGE }]
   );
 
   const [draft, setDraft] = useState(initialPrompt ?? "");
@@ -105,6 +117,28 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
     document.addEventListener("click", handleClickOutside);
     return () => document.removeEventListener("click", handleClickOutside);
   }, []);
+
+  /* ==============================================================
+     ACCOUNT SWITCH
+     --------------------------------------------------------------
+     Signing in as a different person (or signing out) must not leave
+     the previous account's questions on screen or in the sidebar.
+     ============================================================== */
+
+  useEffect(() => {
+    setSessions(readSessions(sessionsStorageKey));
+    setMessages([{ ...WELCOME_MESSAGE }]);
+    setCurrentSessionId(crypto.randomUUID());
+    setConversationId(undefined);
+    setError(undefined);
+    setFeedbacks({});
+    try {
+      // Drop the pre-fix global key so no account can inherit it.
+      localStorage.removeItem(LEGACY_SESSIONS_STORAGE_KEY);
+    } catch {
+      /* storage unavailable */
+    }
+  }, [sessionsStorageKey]);
 
   /* ==============================================================
      SAVE CHAT SESSIONS
@@ -142,7 +176,7 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
 
         try {
           localStorage.setItem(
-            SESSIONS_STORAGE_KEY,
+            sessionsStorageKey,
             JSON.stringify(updated)
           );
         } catch (err) {
@@ -224,7 +258,7 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
         fileBase64
       );
 
-      setConversationId(reply.conversation_id ?? undefined);
+      if (reply.conversation_id) setConversationId(reply.conversation_id);
 
       setMessages((current) => [
         ...current,
@@ -327,7 +361,7 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
     setSessions(updated);
 
     try {
-      localStorage.setItem(SESSIONS_STORAGE_KEY, JSON.stringify(updated));
+      localStorage.setItem(sessionsStorageKey, JSON.stringify(updated));
     } catch (err) {}
 
     if (id === currentSessionId) {
