@@ -90,11 +90,11 @@ def no_verified_source_notice(query: str) -> str:
     if is_arabic_query:
         return (
             "ملاحظة: لم أجد مصدرًا موثوقًا لهذا السؤال في مكتبة المراجع الحالية، "
-            "ولذلك لا تتضمن هذه الإجابة قائمة مراجع. الإرشادات التالية معلومات طبية عامة ولا تغني عن استشارة طبيب مختص."
+            "ولذلك لا تتضمن هذه الإجابة قائمة مراجع."
         )
     return (
-        "Note: No verified trusted source was found for this question in our current medical reference library, "
-        "so no reference list is provided. The following is general medical guidance and does not replace consulting a qualified healthcare professional."
+        "Note: No verified trusted source was found for this question in our current reference library, "
+        "so no reference list is provided."
     )
 
 
@@ -144,6 +144,39 @@ def strip_ungrounded_references(answer: str) -> str:
     return cleaned.strip()
 
 
+FIXED_DISCLAIMER: dict[str, str] = {
+    "ar": "تنويه: هذه معلومات صحية عامة وليست تشخيصاً ولا علاجاً، ويجب استشارة الطبيب.",
+    "en": "Disclaimer: This is general health information, not a diagnosis and not a treatment, and a doctor must be consulted.",
+    "fr": "Avertissement : il s'agit d'informations générales sur la santé, et non d'un diagnostic ni d'un traitement ; un médecin doit être consulté.",
+    "de": "Hinweis: Dies sind allgemeine Gesundheitsinformationen, keine Diagnose und keine Behandlung; ein Arzt muss konsultiert werden.",
+    "es": "Aviso: Esta es información general de salud, no un diagnóstico ni un tratamiento, y se debe consultar a un médico.",
+    "it": "Avviso: Queste sono informazioni generali sulla salute, non una diagnosi né un trattamento, ed è necessario consultare un medico.",
+    "ru": "Примечание: это общая информация о здоровье, а не диагноз и не лечение; необходимо обратиться к врачу.",
+    "zh": "提示：这是一般健康信息，既不是诊断也不是治疗，请务必咨询医生。",
+    "ja": "注意：これは一般的な健康情報であり、診断や治療ではありません。必ず医師にご相談ください。",
+    "ko": "안내: 이는 일반적인 건강 정보이며 진단이나 치료가 아니므로 반드시 의사와 상담해야 합니다.",
+    "tr": "Uyarı: Bu genel bir sağlık bilgisidir, teşhis veya tedavi değildir; mutlaka bir doktora danışılmalıdır.",
+    "pt": "Aviso: Estas são informações gerais de saúde, não um diagnóstico nem um tratamento, e um médico deve ser consultado.",
+}
+
+
+def fixed_disclaimer_text(language: str) -> str:
+    """Return the fixed one-sentence disclaimer for the given language."""
+    base = (language or "en").split("-")[0].lower()
+    return FIXED_DISCLAIMER.get(base, FIXED_DISCLAIMER["en"])
+
+
+def append_fixed_disclaimer(answer: str, language: str) -> str:
+    """Deterministically append the fixed one-sentence disclaimer at the end of every answer."""
+    disclaimer = fixed_disclaimer_text(language)
+    body = (answer or "").strip()
+    if not body:
+        return disclaimer
+    if disclaimer in body:
+        return body
+    return f"{body}\n\n{disclaimer}"
+
+
 _LANGUAGE_NAMES = {
     "ar": "Arabic", "en": "English", "fr": "French", "de": "German", "es": "Spanish",
     "it": "Italian", "ru": "Russian", "zh": "Chinese", "ja": "Japanese", "ko": "Korean",
@@ -167,20 +200,21 @@ def _answer_language_name(query: str) -> str | None:
 
 
 def generate_clinical_answer(query: str, chunks: list, image_base64: str = None, history: list = None) -> str:
-    """Generate elite clinical response supporting text and medical images using Groq Vision."""
+    """Generate an informational health response grounded in retrieved excerpts."""
     if not isinstance(query, str) or not 1 <= len(query) <= AI_MAX_QUERY_CHARS:
-        raise ValueError("Invalid clinical query")
+        raise ValueError("Invalid health query")
     if not chunks:
         context = (
             "No specific library excerpts were retrieved for this query. "
-            "Provide helpful, safe, accurate general clinical guidance in the user's language, "
-            "and do NOT invent any reference list, guidelines title, or URL."
+            "Provide helpful, safe, general health information in the user's language "
+            "without diagnosing, prescribing, recommending personal treatment plans, "
+            "or inventing any reference list, title, or URL."
         )
     else:
         context = build_clinical_prompt(query, chunks)
 
     if not GROQ_API_KEY:
-        return "The clinical assistant is temporarily unavailable. Please try again shortly or contact a qualified healthcare professional."
+        return "The health information service is temporarily unavailable. Please try again shortly or consult a doctor."
     if image_base64:
         encoded_image = image_base64.split(",", 1)[-1]
         try:
@@ -246,4 +280,4 @@ def generate_clinical_answer(query: str, chunks: list, image_base64: str = None,
         return response.choices[0].message.content
     except Exception as e:
         print(f"LLM Generation Error: {e}")
-        return "The clinical assistant is temporarily unavailable. Please try again shortly or contact a qualified healthcare professional."
+        return "The health information service is temporarily unavailable. Please try again shortly or consult a doctor."

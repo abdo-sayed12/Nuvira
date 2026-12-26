@@ -17,7 +17,7 @@ import { BrandMark } from "./BrandMark";
 import { LiquidButton } from "./LiquidButton";
 import { useAuth } from "../auth";
 
-export type Page = "home" | "chat" | "sources" | "safety" | "services";
+export type Page = "home" | "chat" | "sources" | "safety" | "services" | "terms";
 
 const languages = [
   { code: "ar", label: "العربية", flag: "🇪🇬" },

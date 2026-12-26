@@ -20,30 +20,31 @@ import { useSpeech } from "../hooks/useSpeech";
 interface ChatPageProps {
   initialPrompt?: string;
   onPromptConsumed?: () => void;
+  onRequireTerms?: () => void;
 }
 
 const pageCopy: Record<string, Record<string, string>> = {
   ar: {
     evidenceBadge: "مبني على الأدلة",
     emptyLead:
-      "اسأل عن أي موضوع صحي بأي لغة. كل إجابة تعرض الأدلة التي بُنيت عليها، وتُنبّهك للطوارئ قبل أي شيء آخر.",
-    emptyNote: "معلومات تعليمية فقط — ليست تشخيصاً ولا بديلاً عن الطبيب.",
-    loading: "Nuvira يراجع الأدلة…",
+      "اسأل عن أي موضوع صحي بأي لغة. كل إجابة تعرض الروابط المتوفرة عندما تتطابق مع أدلة منشورة، وتُنبّهك للطوارئ قبل أي شيء آخر.",
+    emptyNote: "معلومات صحية عامة فقط — ليست تشخيصاً ولا علاجاً ولا بديلاً عن الطبيب.",
+    loading: "Nuvira يراجع المصادر…",
     scrollLatest: "الانتقال إلى أحدث رسالة",
     toggle: "إظهار المحادثات",
   },
   en: {
     evidenceBadge: "Evidence-grounded",
     emptyLead:
-      "Ask a health question in any language. Every answer shows the evidence it was built from — and emergencies are flagged before anything else.",
-    emptyNote: "Educational information only — not a diagnosis or a substitute for a clinician.",
-    loading: "Nuvira is reviewing the evidence…",
+      "Ask a general health question in any language. Answers cite retrieved published sources when available, and potential emergencies are flagged first.",
+    emptyNote: "General health information only — not a diagnosis or treatment, and not a substitute for a doctor.",
+    loading: "Nuvira is reviewing published sources…",
     scrollLatest: "Scroll to latest message",
     toggle: "Toggle conversations",
   },
 };
 
-export function ChatPage({ initialPrompt, onPromptConsumed }: ChatPageProps) {
+export function ChatPage({ initialPrompt, onPromptConsumed, onRequireTerms }: ChatPageProps) {
   /*
    * useChat needs to be able to stop in-progress speech whenever a
    * session switches — but it must not know the Web Speech API
@@ -55,6 +56,7 @@ export function ChatPage({ initialPrompt, onPromptConsumed }: ChatPageProps) {
   const chat = useChat({
     initialPrompt,
     onSessionChange: () => resetSpeechRef.current(),
+    onRequireTerms,
   });
 
   const speech = useSpeech({

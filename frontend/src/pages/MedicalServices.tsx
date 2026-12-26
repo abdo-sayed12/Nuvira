@@ -23,7 +23,7 @@ const copy = {
   en: {
     title: "Medical Services",
     description:
-      "We are working on official agreements with diagnostic laboratories and scan centers, and we will announce them here once licensing and contracts are finalized.",
+      "We are working on official agreements with medical analysis laboratories and scan centers, and we will announce them here once licensing and contracts are finalized.",
     button: "Coming soon",
   },
 } as const;

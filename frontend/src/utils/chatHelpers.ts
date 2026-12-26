@@ -45,7 +45,7 @@ export const detectMessageLanguage = (
 export const translations: Record<string, any> = {
   en: {
     welcomeTitle: "Health Information Intelligence",
-    welcomeSub: "Evidence-grounded · Verified clinical safety boundaries",
+    welcomeSub: "General health information · Clear safety boundaries",
     newChat: "New conversation",
     thisSession: "Chat History",
     noRecent: "Your past conversations will appear here.",
@@ -60,8 +60,8 @@ export const translations: Record<string, any> = {
   },
 
   ar: {
-    welcomeTitle: "مركز الذكاء الصحي المتطور",
-    welcomeSub: "مبني على الأدلة العلمية · معايير أمان سريري معتمدة",
+    welcomeTitle: "مركز المعلومات الصحية",
+    welcomeSub: "معلومات صحية عامة · حدود واضحة للسلامة",
     newChat: "محادثة جديدة",
     thisSession: "سجل المحادثات",
     noRecent: "محادثاتك السابقة ستظهر هنا.",

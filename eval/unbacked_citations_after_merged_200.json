@@ -1,0 +1,5 @@
+{
+  "count": 0,
+  "note": "Cases in the 200 holdout questions where an approved publisher source was attached despite zero retrieved chunks from the publisher index.",
+  "cases": []
+}

@@ -4,16 +4,16 @@ import { motion } from "framer-motion";
 
 const translations: Record<string, any> = {
   en: {
-    title: "Trusted Global Sources",
-    subtitle: "The organisations behind Nuvira’s answers. Every answer links to the exact page it used.",
-    visitOfficial: "Visit Official Site",
-    badge: "Verified Authorities",
+    title: "Published Health Information Sources",
+    subtitle: "Independent external publishers whose pages Nuvira may link to as information sources. Nuvira is not operated by, endorsed by, or affiliated with any of these organizations.",
+    visitOfficial: "Open Source Index",
+    badge: "Independent External Sources",
   },
   ar: {
-    title: "أقوى المصادر الطبية",
-    subtitle: "الجهات التي تعتمد عليها إجابات نوفيرا، وكل إجابة تربط بالصفحة التي استخدمتها بالضبط.",
-    visitOfficial: "زيارة الموقع الرسمي",
-    badge: "جهات معتمدة",
+    title: "مصادر المعلومات الصحية",
+    subtitle: "جهات نشر مستقلة قد يعرض نوفيرا روابط لصفحاتها كمصادر للمعلومات فقط. نوفيرا غير تابعة لأي من هذه الجهات ولا تُدار من قِبلها ولا تحمل اعتماداً منها.",
+    visitOfficial: "فتح صفحة المصدر",
+    badge: "مصادر معلومات مستقلة",
   }
 };
 
@@ -37,15 +37,15 @@ const topMedicalSources = [
   {
     name: "Mayo Clinic",
     nameAr: "مايو كلينك",
-    desc: "Symptoms, causes and diagnosis pages from Mayo Clinic.",
-    descAr: "صفحات الأعراض والأسباب والتشخيص من مايو كلينك.",
+    desc: "General health overview pages on symptoms and conditions from Mayo Clinic.",
+    descAr: "صفحات معلومات صحية عامة حول الأعراض والحالات من مايو كلينك.",
     url: "https://www.mayoclinic.org/diseases-conditions",
   },
   {
     name: "NHS (UK)",
     nameAr: "هيئة الصحة البريطانية (NHS)",
-    desc: "Conditions, treatments and when to get help, from the UK health service.",
-    descAr: "الحالات والعلاجات ومتى تطلب المساعدة، من هيئة الصحة البريطانية.",
+    desc: "General health condition overviews and guidance on when to seek medical advice, from the NHS.",
+    descAr: "نظرة عامة على الحالات الصحية ومتى تطلب المشورة الطبية، من هيئة الصحة البريطانية.",
     url: "https://www.nhs.uk/conditions/",
   },
   {
