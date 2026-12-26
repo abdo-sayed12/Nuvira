@@ -109,7 +109,7 @@ SUPABASE_JWT_SECRET = _str("SUPABASE_JWT_SECRET", "")
 # Models
 # ---------------------------------------------------------------------------
 GROQ_API_KEY = _str("GROQ_API_KEY", "")
-LLM_MODEL_NAME = _str("LLM_MODEL_NAME", "qwen/qwen3.6-27b")
+LLM_MODEL_NAME = _str("LLM_MODEL_NAME", "llama-3.3-70b-versatile")
 # Model used when the request carries an image.
 VISION_MODEL_NAME = _str("VISION_MODEL_NAME", "qwen/qwen3.6-27b")
 # Small, fast model used to rewrite Arabic answers for text-to-speech.

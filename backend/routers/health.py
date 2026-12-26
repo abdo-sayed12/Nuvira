@@ -38,10 +38,19 @@ async def model_probe():
         )
         return {"ok": True, "model": config.LLM_MODEL_NAME, "reply": (response.choices[0].message.content or "")[:40]}
     except Exception as error:  # noqa: BLE001 - the message is the answer
+        available: list[str] = []
+        try:
+            from groq import Groq as _Groq
+
+            listing = _Groq(api_key=config.GROQ_API_KEY, timeout=20.0).models.list()
+            available = sorted(getattr(item, "id", "") for item in listing.data)[:40]
+        except Exception:  # noqa: BLE001 - the listing is a nicety
+            available = []
         return {
             "ok": False,
             "model": config.LLM_MODEL_NAME,
             "error": f"{type(error).__name__}: {error}"[:300],
+            "available_models": available,
         }
 
 
