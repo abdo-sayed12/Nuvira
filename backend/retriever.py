@@ -39,16 +39,25 @@ class FaissRetriever:
         self.index: Optional[FaissIndex] = None
         self.load_error: Optional[str] = None
         self.load_stage: Optional[str] = None
+        self._bm25 = None
+        self._bm25_chunks: list[dict] = []
         self._embedder = None
         self._lock = threading.Lock()
 
     # -- loading -----------------------------------------------------------
     def load(self, force: bool = False) -> bool:
-        """Load the embedding model and the index. True when the index is usable."""
+        """Load the index and, when it is available, the embedding model.
+
+        The two halves fail independently on purpose: a host that could not
+        install the model runtime can still answer from the lexical index.
+        """
         with self._lock:
-            if not force and self.index is not None and self._embedder is not None:
+            if not force and self.index is not None and (
+                self._embedder is not None or self._bm25 is not None
+            ):
                 return True
 
+            # The embedding model. Optional.
             self.load_stage = "model"
             try:
                 from fastembed import TextEmbedding
@@ -68,28 +77,65 @@ class FaissRetriever:
                     model_name=self.settings.embedding_model_name,
                     threads=self.settings.threads,
                 )
-                self.load_stage = "index"
+                self.load_error = None
+            except Exception as error:  # noqa: BLE001 - reported through status()
+                self._embedder = None
+                self.load_error = f"{type(error).__name__}: {error}"
+                print("Embedding model unavailable:", self.load_error)
+
+            # The index. Required.
+            self.load_stage = "index"
+            try:
                 self.index = FaissIndex.load(self.settings.index_dir)
             except Exception as error:  # noqa: BLE001 - reported through status()
+                self.index = None
                 self.load_error = f"{type(error).__name__}: {error}"
+                print("Index load failed:", self.load_error)
+
+            self._build_lexical_index()
+
+            if self.index is None:
+                self.load_error = self.load_error or f"no index in {self.settings.index_dir}"
                 print("Retriever load failed:", self.load_error)
                 return False
 
-            self.load_error = None
-            if self.index is None:
-                self.load_error = f"no index in {self.settings.index_dir}"
-                print("Retriever load failed:", self.load_error)
-                return False
             print(f"Loaded index with {self.index.size} chunks")
             return True
 
+    def _build_lexical_index(self) -> None:
+        """A BM25 index over the same chunks, used when no model is available."""
+        try:
+            import json
+
+            from rank_bm25 import BM25Okapi
+
+            path = os.path.join(self.settings.index_dir, "chunks.json")
+            with open(path, "r", encoding="utf-8") as handle:
+                chunks = json.load(handle)
+            if not chunks:
+                return
+            self._bm25_chunks = chunks
+            self._bm25 = BM25Okapi([str(chunk.get("text", "")).lower().split() for chunk in chunks])
+        except Exception as error:  # noqa: BLE001 - lexical search is optional
+            print("Lexical index unavailable:", error)
+            self._bm25 = None
+            self._bm25_chunks = []
+
     def is_ready(self) -> bool:
-        return self.index is not None and self._embedder is not None
+        return self.index is not None and (
+            self._embedder is not None or self._bm25 is not None
+        )
+
+    def is_degraded(self) -> bool:
+        """True when answers come from lexical search instead of embeddings."""
+        return self.is_ready() and self._embedder is None
 
     def status(self) -> str:
         """A short machine-readable reason the retriever is or is not usable."""
         if self.index is not None and self._embedder is not None:
             return "ready"
+        if self.is_ready():
+            return "ready_degraded_lexical" if self._embedder is None else "ready"
         if self.load_error and self.load_stage == "model":
             return "embedding_model_unavailable"
         if self.load_error and self.load_stage == "index":
@@ -127,10 +173,10 @@ class FaissRetriever:
 
         vector = self._embed(query)
         if vector is None:
-            return []
-
-        # Ask for more than we need: some hits are filtered out below.
-        hits: list[SearchHit] = self.index.search(vector, k=max(k * 3, 6))
+            hits = self._lexical_hits(query, limit=max(k * 3, 6))
+        else:
+            # Ask for more than we need: some hits are filtered out below.
+            hits = self.index.search(vector, k=max(k * 3, 6))
 
         retrieved: list[dict] = []
         for hit in hits:
@@ -180,6 +226,26 @@ class FaissRetriever:
             or "general" in str(chunk["metadata"]["section_number"]).lower()
         ]
         return filtered[:k]
+
+    def _lexical_hits(self, query: str, limit: int) -> list[SearchHit]:
+        """BM25 over the same chunks: no model, no network, deterministic."""
+        if self._bm25 is None or not self._bm25_chunks:
+            return []
+        scores = self._bm25.get_scores(str(query).lower().split())
+        ranked = sorted(range(len(scores)), key=lambda index: scores[index], reverse=True)
+        hits: list[SearchHit] = []
+        for position in ranked[:limit]:
+            if scores[position] <= 0:
+                continue
+            chunk = self._bm25_chunks[position]
+            hits.append(
+                SearchHit(
+                    text=str(chunk.get("text", "")),
+                    metadata=dict(chunk.get("metadata", {})),
+                    score=float(scores[position]),
+                )
+            )
+        return hits
 
     def rerank(self, query: str, retrieved_chunks: list, top_k: int = 3) -> list[dict]:
         """No reranker: keep the retrieval order and cut to top_k."""
