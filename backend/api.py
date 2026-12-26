@@ -260,6 +260,7 @@ class QueryResponse(BaseModel):
     sources: list[SourceItem]
     risk_level: Literal["normal", "caution", "urgent"] = "normal"
     conversation_id: Optional[UUID] = None
+    response_type: Optional[Literal["medical", "greeting", "off_topic", "urgent"]] = None
 
 class FeedbackRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -267,10 +268,10 @@ class FeedbackRequest(BaseModel):
     feedback: str = Field(pattern="^(up|down)$")
 
 class TTSRequest(BaseModel):
-    text: str
-    lang: str | None = None
+    model_config = ConfigDict(extra="forbid")
 
-TTS_CACHE = {}
+    text: str = Field(..., min_length=1, max_length=5000)
+    lang: Optional[str] = Field(default=None, max_length=20)
 
 @app.post("/api/tts")
 async def generate_tts(request: TTSRequest, user: UserIdentity = Depends(get_verified_user)):
@@ -432,7 +433,8 @@ async def chat_endpoint(
                 return QueryResponse(
                     answer=safety_result["guidance"],
                     sources=[],
-                    risk_level="urgent"
+                    risk_level="urgent",
+                    response_type="urgent",
                 )
 
             # 2. Scope gate: Nuvira answers health questions only.
@@ -442,15 +444,19 @@ async def chat_endpoint(
                     answer=refusal_text(detect_language(query_request.message)),
                     sources=[],
                     risk_level="normal",
+                    response_type="off_topic",
                 )
 
             # 3. Greeting Check
             greeting = greeting_response(final_message) if not query_request.file_base64 else None
             if greeting is not None:
-                answer = greeting
-                top_chunks = []
-                verified_source_dicts = []
-                catalog_dicts = []
+                return QueryResponse(
+                    answer=greeting,
+                    sources=[],
+                    risk_level="normal",
+                    conversation_id=query_request.conversation_id,
+                    response_type="greeting",
+                )
             else:
                 from datetime import datetime, timezone
                 from backend.generator import translate_to_english_medical_query

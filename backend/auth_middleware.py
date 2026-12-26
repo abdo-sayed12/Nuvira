@@ -18,7 +18,7 @@ from datetime import datetime
 
 import jwt
 from fastapi import HTTPException, Depends, Request
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 
 
 class SupabaseConfig:
@@ -56,8 +56,7 @@ class UserIdentity(BaseModel):
     # account whose token omits the field).
     email_verified: Optional[bool] = None
 
-    class Config:
-        frozen = True
+    model_config = ConfigDict(frozen=True)
 
 
 _jwks_clients: dict[str, jwt.PyJWKClient] = {}

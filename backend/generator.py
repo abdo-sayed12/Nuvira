@@ -5,34 +5,49 @@ import binascii
 import unicodedata
 from groq import Groq
 from backend.prompts import SYSTEM_PROMPT
-from backend.scope import detect_language, greeting_text
+from backend.scope import (
+    checkin_greeting_text,
+    detect_language,
+    greeting_text,
+    is_greeting,
+    is_wellbeing_checkin,
+)
 from backend.config import AI_MAX_CONTEXT_CHARS, AI_MAX_IMAGE_BYTES, AI_MAX_OUTPUT_TOKENS, AI_MAX_QUERY_CHARS, AI_PROVIDER_TIMEOUT_SECONDS, GROQ_API_KEY, LLM_MODEL_NAME
 
 # Initialize the Groq Client
 client = Groq(api_key=GROQ_API_KEY)
 
 
+_GREETING_LANG_HINTS: tuple[tuple[str, str], ...] = (
+    ("fr", r"\b(?:bonjour|salut|bonsoir|comment\s+[cç]a\s+va|[cç]a\s+va|comment\s+allez\s+vous)\b"),
+    ("es", r"\b(?:hola|buenos\s+d[ií]as|buenas\s+tardes|c[oó]mo\s+est[aá]s|como\s+estas|qu[eé]\s+tal|que\s+tal)\b"),
+    ("de", r"\b(?:hallo|guten\s+tag|guten\s+morgen|guten\s+abend|wie\s+geht(?:\s+es\s+dir|s)?)\b"),
+    ("it", r"\b(?:ciao|buongiorno|buonasera|come\s+stai)\b"),
+    ("tr", r"\b(?:merhaba|selam|nas[iı]ls[iı]n|ne\s+haber)\b"),
+)
+
+
+def _greeting_language(query: str) -> str:
+    lowered = (query or "").casefold()
+    for lang_code, pattern in _GREETING_LANG_HINTS:
+        if re.search(pattern, lowered):
+            return lang_code
+    return detect_language(query)
+
+
 def greeting_response(query: str) -> str | None:
     """Return a short, warm greeting that invites a health question.
 
-    Only standalone greetings are answered here; anything else goes through the
-    normal clinical path. The reply is written in the language of the greeting.
+    Only standalone greetings and conversational check-ins are answered here;
+    anything else goes through the normal clinical path. The reply is written
+    in the language of the greeting.
     """
-    normalized = unicodedata.normalize("NFKC", query).casefold()
-    normalized = re.sub(r"[\u064b-\u065f\u0670]", "", normalized)
-    normalized = re.sub(r"[^\w\s]", " ", normalized)
-    normalized = " ".join(normalized.split())
-
-    greeting_markers = {
-        "hi", "hello", "hey", "howdy", "greetings", "good morning", "good evening",
-        "how are you", "مرحبا", "اهلا", "اهلا بك", "هاي", "هلا", "السلام عليكم",
-        "صباح الخير", "مساء الخير", "ازيك", "إزيك", "عامل ايه", "bonjour", "salut",
-        "hallo", "guten tag", "hola", "ciao", "привет", "приветствую", "你好", "こんにちは",
-        "안녕하세요", "merhaba",
-    }
-    if normalized not in greeting_markers:
+    if not is_greeting(query):
         return None
-    return greeting_text(detect_language(query))
+    language = _greeting_language(query)
+    if is_wellbeing_checkin(query):
+        return checkin_greeting_text(language)
+    return greeting_text(language)
 
 
 def translate_to_english_medical_query(query: str) -> str:

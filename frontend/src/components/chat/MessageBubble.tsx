@@ -326,7 +326,7 @@ export function MessageBubble({
 
         {/* SOURCES */}
 
-        {message.role === "assistant" && index > 0 && message.reply && message.reply.risk_level !== "urgent" && (() => {
+        {message.role === "assistant" && index > 0 && message.reply && message.reply.risk_level !== "urgent" && message.reply.response_type !== "greeting" && message.reply.response_type !== "off_topic" && (() => {
           const validSources = (message.reply.sources || []).filter(
             (s) => typeof s.url === "string" && s.url.startsWith("https://")
           );

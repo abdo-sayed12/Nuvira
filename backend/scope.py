@@ -125,13 +125,92 @@ _OFF_TOPIC: tuple[tuple[str, tuple[str, ...]], ...] = (
 
 # Greetings and pleasantries are allowed; they get a warm answer, not a refusal.
 _GREETING_PATTERNS = (
-    r"^(hi|hello|hey|hiya|good morning|good evening|salam|assalam|مرحبا|مرحبًا|السلام عليكم|اهلا|أهلا|هاي|هلا|صباح الخير|مساء الخير)[\s!.,؟?]*$",
+    r"^(hi|hello|hey|hiya|howdy|greetings|good morning|good afternoon|good evening|good night|salam|assalam|assalamu alaikum|marhaba|ahlan|مرحبا|مرحبًا|السلام عليكم|السلام عليكم ورحمة الله|السلام عليكم ورحمة الله وبركاته|اهلا|أهلا|اهلا بيك|أهلا بيك|اهلا بك|أهلا بك|اهلا وسهلا|أهلا وسهلا|هاي|هلا|هلو|صباح الخير|صباح النور|صباح الفل|مساء الخير|مساء النور|مساء الفل|يا دكتور|سلام|تشرفنا|bonjour|salut|bonsoir|hallo|guten tag|guten morgen|guten abend|hola|buenos dias|buenas tardes|ciao|buongiorno|buonasera|привет|здравствуйте|你好|您好|こんにちは|안녕하세요|merhaba|selam)[\s!.,؟?]*$",
 )
+
+_CHECKIN_PATTERNS = (
+    r"^(how are you|how are you doing|how r u|how are u|hows it going|how is it going|whats up|what is up|how do you do|عامل اي|عامل ايه|عامل إيه|عامله ايه|عاملة إيه|عاملة ايه|عاملين ايه|عاملين إيه|ازيك|إزيك|ازي حضرتك|إزي حضرتك|ازيكم|أخبارك|اخبارك|اخبارك ايه|أخبارك إيه|ايه الاخبار|إيه الأخبار|كيف حالك|كيفك|كيف الحال|شلونك|شخبارك|لاباس|comment ca va|comment ça va|ca va|ça va|comment allez vous|wie geht es dir|wie gehts|como estas|cómo estás|que tal|qué tal|come stai|как дела|как ты|你好吗|最近怎么样|お元気ですか|잘 지냈어요|잘 지내세요|nasilsin|nasılsın|ne haber)[\s!.,؟?]*$",
+)
+
+_GREETING_FRAGMENT_RE = re.compile(
+    r"^(?:hi|hello|hey|hiya|good morning|good afternoon|good evening|salam|assalam|assalamu alaikum|"
+    r"مرحبا|مرحبًا|السلام عليكم(?:\s+ورحمة الله(?:\s+وبركاته)?)?|اهلا(?:\s+وسهلا|\s+بيك|\s+بك)?|أهلا(?:\s+وسهلا|\s+بيك|\s+بك)?|"
+    r"هاي|هلا|صباح الخير|صباح النور|مساء الخير|مساء النور|يا دكتور|سلام|"
+    r"bonjour|salut|hallo|guten tag|hola|ciao|привет|你好|こんにちは|안녕하세요|merhaba)$"
+)
+
+_CHECKIN_FRAGMENT_RE = re.compile(
+    r"^(?:how are you(?:\s+doing)?(?:\s+today)?|how r u|how are u|hows it going|how is it going|whats up|what is up|"
+    r"عامل اي|عامل ايه|عامل إيه|عامله ايه|عاملة إيه|عاملين ايه|عاملين إيه|"
+    r"ازيك|إزيك|ازي حضرتك|إزي حضرتك|اخبارك(?:\s+ايه)?|أخبارك(?:\s+إيه)?|ايه الاخبار|إيه الأخبار|"
+    r"كيف حالك|كيفك|كيف الحال|شلونك|شخبارك|لاباس|"
+    r"comment ça va|comment ca va|ça va|ca va|comment allez vous|"
+    r"wie geht es dir|wie gehts|como estas|cómo estás|come stai|как дела|как ты|"
+    r"你好吗|お元気ですか|잘 지냈어요|잘 지내세요|nasılsın|nasilsin)$"
+)
+
+CHECKIN_GREETING: dict[str, str] = {
+    "ar": "الحمد لله بخير! وأنت عامل إيه وأخبارك؟ بتعاني من إيه النهاردة أو تحب تطمئن على إيه؟ 🩺",
+    "en": "I'm doing well, thank you for asking! 🩺 How are you feeling today, and what symptoms or health question can I help you with?",
+    "fr": "Je vais très bien, merci de demander ! 🩺 Comment vous sentez-vous aujourd'hui, et quel symptôme ou question de santé puis-je vous aider à clarifier ?",
+    "de": "Mir geht es gut, danke der Nachfrage! 🩺 Wie fühlen Sie sich heute, und bei welchen Symptomen oder Gesundheitsfragen kann ich Ihnen helfen?",
+    "es": "¡Estoy muy bien, gracias por preguntar! 🩺 ¿Cómo te sientes hoy y qué síntoma o duda de salud te gustaría consultar?",
+    "it": "Sto molto bene, grazie per averlo chiesto! 🩺 Come ti senti oggi e quale sintomo o domanda sulla tua salute posso aiutarti a chiarire?",
+    "ru": "У меня всё хорошо, спасибо, что спросили! 🩺 Как вы себя чувствуете сегодня и с каким симптомом или вопросом о здоровье вам помочь?",
+    "zh": "我很好，谢谢你的关心！🩺 你今天感觉怎么样？有什么症状、检查或健康问题想让我帮你解答吗？",
+    "ja": "元気ですよ、お気遣いありがとうございます！🩺 今日の体調はいかがですか？気になる症状や健康・お薬のご質問があればお話しください。",
+    "ko": "저는 잘 지내고 있어요, 물어봐 주셔서 감사합니다! 🩺 오늘 컨디션은 어떠신가요? 불편한 증상이나 건강 관련 궁금한 점을 편하게 말씀해 주세요.",
+    "tr": "İyiyim, teşekkür ederim! 🩺 Bugün kendinizi nasıl hissediyorsunuz ve hangi şikayet veya sağlık sorusuyla ilgili yardımcı olabilirim?",
+}
+
+
+def _strip_greeting_punctuation(text: str) -> str:
+    cleaned = _normalize(text)
+    cleaned = re.sub(r"[^\w\s\u0600-\u06FF\u0400-\u04FF\u4E00-\u9FFF\u3040-\u30FF\uAC00-\uD7AF]", " ", cleaned)
+    return " ".join(cleaned.split()).strip()
+
+
+def is_wellbeing_checkin(text: str) -> bool:
+    if not text or len(text) > 90 or re.search(r"\d", text):
+        return False
+    normalized = _strip_greeting_punctuation(text)
+    if not normalized:
+        return False
+    if any(re.match(pattern, normalized) for pattern in _CHECKIN_PATTERNS):
+        return True
+    # Check two-part "greeting + check-in", e.g. "أهلاً عامل إيه" or "hi how are you"
+    words = normalized.split()
+    for split_idx in range(1, min(len(words), 5)):
+        first = " ".join(words[:split_idx])
+        second = " ".join(words[split_idx:])
+        if (_GREETING_FRAGMENT_RE.match(first) and _CHECKIN_FRAGMENT_RE.match(second)) or (
+            _CHECKIN_FRAGMENT_RE.match(first) and _GREETING_FRAGMENT_RE.match(second)
+        ):
+            return True
+    return False
 
 
 def is_greeting(text: str) -> bool:
-    normalized = _normalize(text).strip()
-    return any(re.match(pattern, normalized) for pattern in _GREETING_PATTERNS)
+    if not text or len(text) > 90 or re.search(r"\d", text):
+        return False
+    normalized = _strip_greeting_punctuation(text)
+    if not normalized:
+        return False
+    if is_wellbeing_checkin(text):
+        return True
+    if any(re.match(pattern, normalized) for pattern in _GREETING_PATTERNS):
+        return True
+    words = normalized.split()
+    for split_idx in range(1, min(len(words), 5)):
+        first = " ".join(words[:split_idx])
+        second = " ".join(words[split_idx:])
+        if _GREETING_FRAGMENT_RE.match(first) and _GREETING_FRAGMENT_RE.match(second):
+            return True
+    return False
+
+
+def checkin_greeting_text(language: str) -> str:
+    return CHECKIN_GREETING.get(language, CHECKIN_GREETING["en"])
 
 
 def classify_scope(text: str) -> str:
@@ -140,6 +219,13 @@ def classify_scope(text: str) -> str:
         return "unclear"
     if is_greeting(text):
         return "greeting"
+    normalized_lower = _normalize(text).strip()
+    if not has_medical_signal(text) and re.search(
+        r"\b(?:python|javascript|typescript|java|c\+\+|html|css|sql|rust|golang)\s+(?:code|script|program|function|snippet)\b"
+        r"|\bwrite\s+(?:python|javascript|typescript|java|code|a\s+script)\b",
+        normalized_lower,
+    ):
+        return "off_topic"
     haystack = _normalize(text)
     off_topic_hit = False
     for _category, phrases in _OFF_TOPIC:
@@ -218,8 +304,8 @@ REFUSAL: dict[str, str] = {
 }
 
 GREETING: dict[str, str] = {
-    "ar": "أهلاً بيك 🩺 أنا معاك في أي سؤال عن صحتك، من أعراض بسيطة لحد فهم تحليل أو دواء. قولي إيه اللي مضايقك؟",
-    "en": "Hi, good to see you 🩺 Ask me anything about your health, from a small symptom to understanding a test result or a medicine. What's going on?",
+    "ar": "أهلاً بيك! نورتني 🩺 أنا تمام الحمد لله، أنت عامل إيه؟ قولي بتحس بإيه النهاردة أو إيه السؤال الصحي اللي تحب تطمئن عليه؟",
+    "en": "Hi there, good to see you! 🩺 How are you feeling today? Tell me what's bothering you or any health, lab, or medication question on your mind.",
     "fr": "Bonjour 🩺 Posez-moi vos questions de santé, d'un symptôme léger à la compréhension d'un bilan ou d'un médicament. Qu'est-ce qui vous préoccupe ?",
     "de": "Hallo 🩺 Fragen Sie mich alles rund um Ihre Gesundheit, von einem kleinen Symptom bis zu einem Befund oder Medikament. Was beschäftigt Sie?",
     "es": "Hola 🩺 Pregúntame lo que quieras sobre tu salud, desde un síntoma leve hasta entender un análisis o un medicamento. ¿Qué te pasa?",

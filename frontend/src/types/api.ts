@@ -11,6 +11,7 @@ export interface ChatReply {
   conversation_id?: string | null;
   answer: string;
   risk_level?: RiskLevel;
+  response_type?: "medical" | "greeting" | "off_topic" | "urgent";
   sources: Source[];
   retrieval?: {
     chunks_used: number;

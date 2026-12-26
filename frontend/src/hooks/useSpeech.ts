@@ -267,6 +267,13 @@ export function useSpeech({
   useEffect(() => {
     return () => {
       window.speechSynthesis.cancel();
+      abortAudioQueueRef.current = true;
+      if (audioRef.current) {
+        audioRef.current.pause();
+        audioRef.current.currentTime = 0;
+      }
+      audioCacheRef.current.forEach((url) => URL.revokeObjectURL(url));
+      audioCacheRef.current.clear();
 
       if (recognitionRef.current) {
         try {
@@ -445,6 +452,7 @@ export function useSpeech({
 
       const audioUrl = URL.createObjectURL(audioBlob);
       if (audioCacheRef.current.size > 12) {
+        audioCacheRef.current.forEach((url) => URL.revokeObjectURL(url));
         audioCacheRef.current.clear();
       }
       audioCacheRef.current.set(cleanText, audioUrl);
@@ -557,6 +565,12 @@ export function useSpeech({
 
   function resetSpeech() {
     window.speechSynthesis.cancel();
+    abortAudioQueueRef.current = true;
+    if (audioRef.current) {
+      audioRef.current.pause();
+      audioRef.current.currentTime = 0;
+    }
+    speakingIdRef.current = null;
     setSpeakingId(null);
   }
 
