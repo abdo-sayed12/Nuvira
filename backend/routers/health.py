@@ -25,7 +25,7 @@ async def dependencies():
     import importlib
 
     report = {}
-    for name in ("fastembed", "onnxruntime", "faiss", "numpy", "huggingface_hub"):
+    for name in ("fastembed", "onnxruntime", "faiss", "numpy", "huggingface_hub", "fastapi", "groq", "pydantic", "uvicorn", "httpx"):
         try:
             module = importlib.import_module(name)
             report[name] = getattr(module, "__version__", "imported")
