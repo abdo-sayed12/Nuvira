@@ -16,6 +16,24 @@ async def liveness():
     return {"status": "ok"}
 
 
+@router.get("/health/deps")
+async def dependencies():
+    """Which optional runtime dependencies the deployed function actually has.
+
+    Temporary: it says which import fails after a deployment, without a log.
+    """
+    import importlib
+
+    report = {}
+    for name in ("fastembed", "onnxruntime", "faiss", "numpy", "huggingface_hub"):
+        try:
+            module = importlib.import_module(name)
+            report[name] = getattr(module, "__version__", "imported")
+        except Exception as error:  # noqa: BLE001 - the message is the answer
+            report[name] = f"{type(error).__name__}: {error}"[:120]
+    return report
+
+
 @router.get("/health/ready")
 async def readiness(probe=Depends(get_readiness_probe)):
     if not probe():
