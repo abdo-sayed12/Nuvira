@@ -11,6 +11,8 @@ import '../theme/app_theme.dart';
 import '../widgets/aurora_background.dart';
 import '../widgets/chat_bubble.dart';
 import '../widgets/emergency_modal.dart';
+import '../widgets/liquid_button.dart';
+import '../widgets/motion.dart';
 import 'auth_view.dart';
 import 'sub_views.dart';
 
@@ -569,11 +571,28 @@ class _ChatScreenState extends State<ChatScreen> {
         ],
       ),
       body: AnimatedAuroraBackground(
+        tone: _toneForPage(_activePage),
         child: SafeArea(
-          child: _buildBody(t),
+          child: PageMotionSwitcher(
+            pageKey: _activePage,
+            child: _buildBody(t),
+          ),
         ),
       ),
     );
+  }
+
+  AuroraTone _toneForPage(int page) {
+    switch (page) {
+      case 1:
+        return AuroraTone.sources;
+      case 2:
+        return AuroraTone.safety;
+      case 3:
+        return AuroraTone.services;
+      default:
+        return AuroraTone.home;
+    }
   }
 
   Widget _buildBody(String Function(String) t) {
@@ -690,14 +709,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         ),
                         child: Row(
                           children: [
-                            const SizedBox(
-                              width: 18,
-                              height: 18,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.2,
-                                color: AppTheme.turquoise,
-                              ),
-                            ),
+                            const TypingDots(),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
@@ -710,7 +722,11 @@ class _ChatScreenState extends State<ChatScreen> {
                       );
                     }
                     final msg = session.messages[idx];
-                    return ChatBubble(
+                    return EntranceIn(
+                      key: ValueKey('entrance-${msg.id}'),
+                      duration: const Duration(milliseconds: 420),
+                      offset: const Offset(0, 14),
+                      child: ChatBubble(
                       key: ValueKey(msg.id),
                       message: msg,
                       lang: widget.lang,
@@ -723,6 +739,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       onEditPrompt: msg.role == 'user'
                           ? () => setState(() => _inputCtrl.text = msg.content)
                           : null,
+                      ),
                     );
                   },
                 ),
@@ -843,15 +860,12 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
               const SizedBox(width: 8),
-              Container(
-                decoration: const BoxDecoration(
-                  gradient: AppTheme.emeraldButtonGradient,
-                  shape: BoxShape.circle,
-                ),
-                child: IconButton(
-                  icon: const Icon(Icons.send_rounded, color: Colors.white, size: 19),
-                  onPressed: () => _sendMessage(),
-                ),
+              LiquidButton(
+                onPressed: () => _sendMessage(),
+                minHeight: 44,
+                borderRadius: 999,
+                padding: const EdgeInsets.all(12),
+                child: const Icon(Icons.send_rounded, color: Colors.white, size: 19),
               ),
             ],
           ),

@@ -2,11 +2,16 @@ name: Flutter APK
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
     paths:
       - "nuvira_mobile/**"
       - ".github/workflows/flutter-apk.yml"
   workflow_dispatch:
+    inputs:
+      publish_web:
+        description: "Publish this branch's web build to GitHub Pages (preview)"
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -36,6 +41,9 @@ jobs:
         # Errors and warnings fail the build; deprecation infos are reported, not fatal.
         run: flutter analyze --no-fatal-infos
 
+      - name: Test
+        run: flutter test
+
       - name: Build APK
         # The Supabase URL and publishable key are the project's public client
         # configuration: they ship inside the web bundle already. Override them
@@ -46,6 +54,20 @@ jobs:
             --dart-define=SUPABASE_URL=${{ vars.NUVIRA_SUPABASE_URL || 'https://zqyppizlirmlyorfdijl.supabase.co' }} \
             --dart-define=SUPABASE_ANON_KEY=${{ vars.NUVIRA_SUPABASE_ANON_KEY || 'sb_publishable_bsJ3_6caI7nSWgK9zMic4w_2obLXHwt' }}
 
+      - name: Check the release APK can reach the network
+        # A release build that cannot open a socket makes every sign-in look
+        # like a wrong password, which is exactly what shipped before. The
+        # build fails here if the permission is missing again.
+        run: |
+          AAPT=$(ls -d "$ANDROID_SDK_ROOT"/build-tools/*/aapt2 2>/dev/null | sort -V | tail -1)
+          if [ -z "$AAPT" ]; then
+            echo "aapt2 not found; falling back to the manifest string pool"
+            unzip -p build/app/outputs/flutter-apk/app-release.apk AndroidManifest.xml | strings -el | grep -q "android.permission.INTERNET"
+          else
+            "$AAPT" dump permissions build/app/outputs/flutter-apk/app-release.apk | tee /tmp/apk-permissions.txt
+            grep -q "android.permission.INTERNET" /tmp/apk-permissions.txt
+          fi
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
@@ -54,6 +76,10 @@ jobs:
           if-no-files-found: error
 
   web:
+    # The public web build belongs to main. A branch can publish a preview on
+    # purpose, with the publish_web input, so the app's presentation can be
+    # checked at phone size before anything merges.
+    if: github.ref == 'refs/heads/main' || inputs.publish_web == true
     runs-on: ubuntu-latest
     permissions:
       pages: write

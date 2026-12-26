@@ -3,6 +3,9 @@ import 'package:url_launcher/url_launcher.dart';
 import '../theme/app_localization.dart';
 import '../theme/app_theme.dart';
 import '../widgets/emergency_modal.dart';
+import '../widgets/liquid_button.dart';
+import '../widgets/motion.dart';
+import '../widgets/motion_text.dart';
 
 class WebEmergencyFooter extends StatelessWidget {
   final String lang;
@@ -87,7 +90,10 @@ class HomeView extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
+          EntranceIn(
+            offset: const Offset(0, 10),
+            duration: const Duration(milliseconds: 520),
+            child: Text(
             t('hero_badge').replaceAll('✨ ', '').toUpperCase(),
             style: const TextStyle(
               color: AppTheme.turquoise,
@@ -96,6 +102,7 @@ class HomeView extends StatelessWidget {
               letterSpacing: 1.4,
             ),
           ),
+          ),
           const SizedBox(height: 12),
           ShaderMask(
             shaderCallback: (bounds) => const LinearGradient(
@@ -103,47 +110,37 @@ class HomeView extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ).createShader(bounds),
-            child: Text(
-              t('hero_title'),
+            child: WaveText(
+              text: t('hero_title'),
               style: Theme.of(context).textTheme.headlineLarge?.copyWith(
                     color: Colors.white,
                     fontSize: 32,
                     fontWeight: FontWeight.w900,
                     height: 1.18,
                   ),
+              entranceDelay: const Duration(milliseconds: 120),
             ),
           ),
           const SizedBox(height: 14),
-          Text(
-            t('hero_desc'),
-            style: const TextStyle(color: AppTheme.mutedText, fontSize: 14.5, height: 1.6),
+          EntranceIn(
+            delay: const Duration(milliseconds: 200),
+            offset: const Offset(0, 12),
+            child: Text(
+              t('hero_desc'),
+              style: const TextStyle(color: AppTheme.mutedText, fontSize: 14.5, height: 1.6),
+            ),
           ),
           const SizedBox(height: 24),
           Wrap(
             spacing: 12,
             runSpacing: 12,
             children: [
-              Container(
-                decoration: BoxDecoration(
-                  gradient: AppTheme.emeraldButtonGradient,
-                  borderRadius: BorderRadius.circular(30),
-                  boxShadow: [
-                    BoxShadow(
-                      color: AppTheme.emerald.withOpacity(0.4),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.transparent,
-                    shadowColor: Colors.transparent,
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                  ),
+              EntranceIn(
+                delay: const Duration(milliseconds: 280),
+                offset: const Offset(0, 14),
+                child: LiquidButton(
                   onPressed: onStartChat,
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -154,25 +151,27 @@ class HomeView extends StatelessWidget {
                   ),
                 ),
               ),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: Colors.white,
-                  backgroundColor: Colors.white.withOpacity(0.03),
-                  side: BorderSide(color: Colors.white.withOpacity(0.16)),
+              EntranceIn(
+                delay: const Duration(milliseconds: 340),
+                offset: const Offset(0, 14),
+                child: LiquidButton(
+                  variant: LiquidVariant.secondary,
+                  onPressed: onExploreServices,
                   padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
-                ),
-                onPressed: onExploreServices,
-                child: Text(
-                  t('explore_services_btn'),
-                  style: const TextStyle(color: Colors.white70, fontWeight: FontWeight.w700, fontSize: 14),
+                  child: Text(
+                    t('explore_services_btn'),
+                    style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                  ),
                 ),
               ),
             ],
           ),
           const SizedBox(height: 28),
           // بطاقة CARE SIGNAL المطابقة لموقع الويب
-          Container(
+          EntranceIn(
+            delay: const Duration(milliseconds: 400),
+            offset: const Offset(0, 18),
+            child: Container(
             width: double.infinity,
             padding: const EdgeInsets.all(22),
             decoration: BoxDecoration(
@@ -225,7 +224,12 @@ class HomeView extends StatelessWidget {
               ],
             ),
           ),
-          WebEmergencyFooter(lang: lang),
+          ),
+          EntranceIn(
+            delay: const Duration(milliseconds: 470),
+            offset: const Offset(0, 18),
+            child: WebEmergencyFooter(lang: lang),
+          ),
         ],
       ),
     );

@@ -1,8 +1,35 @@
-﻿import 'dart:convert';
+﻿import 'dart:async';
+import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/app_config.dart';
 import '../models/chat_models.dart';
+
+/// Why a sign-in or sign-up did not go through. The form turns each one into
+/// its own message, so a network problem never reads as a wrong password.
+enum AuthFailure {
+  notConfigured,
+  offline,
+  timeout,
+  invalidCredentials,
+  emailNotConfirmed,
+  weakPassword,
+  userExists,
+  rateLimited,
+  emailInvalid,
+  confirmationRequired,
+  server,
+}
+
+class AuthException implements Exception {
+  final AuthFailure failure;
+  final String? detail;
+
+  const AuthException(this.failure, [this.detail]);
+
+  @override
+  String toString() => 'AuthException(${failure.name}${detail == null ? '' : ': $detail'})';
+}
 
 class ApiService {
   static const String _prefKeyUrl = 'nuvira_backend_url';
@@ -32,15 +59,17 @@ class ApiService {
     required String password,
     String? fullName,
   }) async {
-    final prefs = await SharedPreferences.getInstance();
-    final rawUsers = prefs.getString('nuvira_users_db') ?? '{}';
-    final Map<String, dynamic> localUsers = jsonDecode(rawUsers);
+    if (!AppConfig.isConfigured) {
+      throw const AuthException(AuthFailure.notConfigured);
+    }
 
-    if (supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty) {
-      final endpoint = isLogin
-          ? '$supabaseUrl/auth/v1/token?grant_type=password'
-          : '$supabaseUrl/auth/v1/signup';
-      final res = await http
+    final endpoint = isLogin
+        ? '$supabaseUrl/auth/v1/token?grant_type=password'
+        : '$supabaseUrl/auth/v1/signup';
+
+    final http.Response res;
+    try {
+      res = await http
           .post(
             Uri.parse(endpoint),
             headers: {
@@ -54,45 +83,157 @@ class ApiService {
               if (!isLogin && fullName != null) 'data': {'full_name': fullName},
             }),
           )
-          .timeout(const Duration(seconds: 10));
+          .timeout(const Duration(seconds: 20));
+    } on TimeoutException {
+      throw const AuthException(AuthFailure.timeout);
+    } on http.ClientException {
+      throw const AuthException(AuthFailure.offline);
+    } catch (e) {
+      // On a phone without network access (or without the INTERNET permission)
+      // this is where every attempt ends. Say so instead of blaming the
+      // password.
+      throw AuthException(AuthFailure.offline, e.toString());
+    }
 
-      if (res.statusCode == 200 || res.statusCode == 201) {
-        final data = jsonDecode(res.body);
-        final token = (data['access_token'] ?? '').toString();
-        final userObj = data['user'] ?? data;
-        final userId = (userObj['id'] ?? email).toString();
-        final meta = userObj['user_metadata'] ?? {};
-        final resolvedName = (meta['full_name'] ?? fullName ?? email.split('@').first).toString();
+    final body = _decodeJsonObject(res.body);
+    final ok = res.statusCode == 200 || res.statusCode == 201;
+    if (!ok) {
+      throw _authFailureFrom(res.statusCode, body);
+    }
 
-        // History is not mirrored to the device or to user metadata: the
-        // account's conversations live on the server and are read from
-        // /api/conversations.
-
-        final userMap = {
-          'id': userId,
-          'name': resolvedName,
-          'email': email,
-          'token': token,
-          'refresh_token': (data['refresh_token'] ?? '').toString(),
-        };
-        // The device keeps the account's name and id only. A password is never
-        // written to SharedPreferences.
-        localUsers[email] = {'name': resolvedName, 'id': userId};
-        await prefs.setString('nuvira_users_db', jsonEncode(localUsers));
-        await prefs.setString('nuvira_active_user', jsonEncode(userMap));
-        return userMap;
-      } else {
-        final errBody = jsonDecode(res.body);
-        final msg = (errBody['error_description'] ?? errBody['msg'] ?? errBody['message'] ?? 'Invalid credentials').toString();
-        throw Exception(msg);
+    if (!isLogin) {
+      // With email confirmation switched on, signUp answers 200 with a user but
+      // no session. The account exists; nobody can sign in until the address is
+      // confirmed, so this is not a successful sign-in.
+      final hasSession = (body['access_token'] ?? '').toString().isNotEmpty ||
+          body['session'] != null;
+      if (!hasSession) {
+        throw const AuthException(AuthFailure.confirmationRequired);
       }
     }
 
-    // Without Supabase there is no account system. The old offline path kept a
-    // plaintext password per account in SharedPreferences and compared against
-    // it, which is why it is gone: configure Supabase instead (see
-    // lib/config/app_config.dart).
-    throw Exception('AUTH_NOT_CONFIGURED');
+    final data = body['session'] is Map
+        ? Map<String, dynamic>.from(body['session'] as Map)
+        : body;
+    final token = (data['access_token'] ?? '').toString();
+    if (token.isEmpty) {
+      throw const AuthException(AuthFailure.server, 'No access token in the response');
+    }
+    final userObj = (body['user'] ?? data['user'] ?? data);
+    final Map<String, dynamic> user =
+        userObj is Map ? Map<String, dynamic>.from(userObj) : <String, dynamic>{};
+    final userId = (user['id'] ?? email).toString();
+    final meta = user['user_metadata'] is Map
+        ? Map<String, dynamic>.from(user['user_metadata'] as Map)
+        : <String, dynamic>{};
+    final resolvedName =
+        (meta['full_name'] ?? fullName ?? email.split('@').first).toString();
+
+    final userMap = {
+      'id': userId,
+      'name': resolvedName,
+      'email': email,
+      'token': token,
+      'refresh_token': (data['refresh_token'] ?? '').toString(),
+    };
+
+    // History is not mirrored to the device or to user metadata: the account's
+    // conversations live on the server and are read from /api/conversations.
+    final prefs = await SharedPreferences.getInstance();
+    final rawUsers = prefs.getString('nuvira_users_db') ?? '{}';
+    final Map<String, dynamic> localUsers = _decodeJsonObject(rawUsers);
+    // The device keeps the account's name and id only. A password is never
+    // written to SharedPreferences.
+    localUsers[email] = {'name': resolvedName, 'id': userId};
+    await prefs.setString('nuvira_users_db', jsonEncode(localUsers));
+    await prefs.setString('nuvira_active_user', jsonEncode(userMap));
+    return userMap;
+  }
+
+  /// Ask Supabase to send the signup confirmation email again.
+  static Future<void> resendConfirmation(String email) async {
+    if (!AppConfig.isConfigured) {
+      throw const AuthException(AuthFailure.notConfigured);
+    }
+    final http.Response res;
+    try {
+      res = await http
+          .post(
+            Uri.parse('$supabaseUrl/auth/v1/resend'),
+            headers: {
+              'apikey': supabaseAnonKey,
+              'Authorization': 'Bearer $supabaseAnonKey',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({'type': 'signup', 'email': email}),
+          )
+          .timeout(const Duration(seconds: 20));
+    } on TimeoutException {
+      throw const AuthException(AuthFailure.timeout);
+    } on http.ClientException {
+      throw const AuthException(AuthFailure.offline);
+    } catch (e) {
+      throw AuthException(AuthFailure.offline, e.toString());
+    }
+    if (res.statusCode == 200 || res.statusCode == 201) return;
+    throw _authFailureFrom(res.statusCode, _decodeJsonObject(res.body));
+  }
+
+  static Map<String, dynamic> _decodeJsonObject(String raw) {
+    if (raw.trim().isEmpty) return <String, dynamic>{};
+    try {
+      final decoded = jsonDecode(raw);
+      if (decoded is Map) return Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      // Not JSON: the caller still gets a usable empty body.
+    }
+    return <String, dynamic>{};
+  }
+
+  /// Supabase answers with `error_code` on newer keys and `error`/`msg` on
+  /// older ones, so the reason is read from whichever field is there.
+  static AuthFailure classifyAuthError(int status, Map<String, dynamic> body) {
+    final code = (body['error_code'] ?? body['error'] ?? '').toString().toLowerCase();
+    final msg = _errorMessage(body).toLowerCase();
+    final haystack = '$code $msg';
+
+    if (haystack.contains('invalid_credentials') || haystack.contains('invalid login')) {
+      return AuthFailure.invalidCredentials;
+    }
+    if (haystack.contains('email_not_confirmed') || haystack.contains('not confirmed')) {
+      return AuthFailure.emailNotConfirmed;
+    }
+    if (haystack.contains('weak_password') || haystack.contains('password should')) {
+      return AuthFailure.weakPassword;
+    }
+    if (haystack.contains('user_already_exists') || haystack.contains('already registered')) {
+      return AuthFailure.userExists;
+    }
+    if (status == 429 || haystack.contains('rate limit') || haystack.contains('too many')) {
+      return AuthFailure.rateLimited;
+    }
+    if (haystack.contains('invalid_email') ||
+        haystack.contains('email_address_invalid') ||
+        haystack.contains('unable to validate email')) {
+      return AuthFailure.emailInvalid;
+    }
+    return AuthFailure.server;
+  }
+
+  static String _errorMessage(Map<String, dynamic> body) {
+    return (body['msg'] ??
+            body['message'] ??
+            body['error_description'] ??
+            '')
+        .toString();
+  }
+
+  static AuthException _authFailureFrom(int status, Map<String, dynamic> body) {
+    final message = _errorMessage(body);
+    return AuthException(
+      classifyAuthError(status, body),
+      message.isEmpty ? 'HTTP $status' : message,
+    );
   }
 
   /// The signed-in user's access token, or null.

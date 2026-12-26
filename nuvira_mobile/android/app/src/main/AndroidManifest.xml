@@ -1,4 +1,10 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The app talks to Supabase for sign-in and to the Nuvira API for chat.
+         Flutter's template only puts this permission in the debug and profile
+         manifests, so a release build had no network access at all: every
+         request failed and sign-in looked like a wrong password. It belongs in
+         the main manifest so release builds can reach the network too. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="nuvira_mobile"
         android:name="${applicationName}"
