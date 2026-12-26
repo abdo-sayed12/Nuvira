@@ -214,22 +214,6 @@ class ApiService {
     return 'en';
   }
 
-  static String _languageName(String code) {
-    switch (code.toLowerCase()) {
-      case 'ar': return 'Arabic (العربية)';
-      case 'fr': return 'French (Français)';
-      case 'de': return 'German (Deutsch)';
-      case 'es': return 'Spanish (Español)';
-      case 'it': return 'Italian (Italiano)';
-      case 'ru': return 'Russian (Русский)';
-      case 'zh': return 'Chinese (中文)';
-      case 'ja': return 'Japanese (日本語)';
-      case 'ko': return 'Korean (한국어)';
-      case 'hi': return 'Hindi (हिन्दी)';
-      case 'tr': return 'Turkish (Türkçe)';
-      default: return 'English';
-    }
-  }
 
   static String _normalizeAnswerLanguage(String answer, String targetLang) {
     if (targetLang == 'ar') return answer;
