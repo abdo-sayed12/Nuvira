@@ -32,6 +32,13 @@ ASYMMETRIC_ALGORITHMS = {
 }
 
 
+# Supabase issues user tokens with "aud": "authenticated". PyJWT rejects any
+# token that carries an audience claim when no audience is passed, which made
+# every real sign-in a 401. The audience is not what this service authorises on:
+# the subject is, and it is checked after decoding.
+_DECODE_OPTIONS = {"verify_exp": True, "verify_aud": False}
+
+
 class TokenVerificationError(Exception):
     """The token is not valid."""
 
@@ -51,7 +58,7 @@ class SharedSecretVerifier:
             token,
             self._secret,
             algorithms=["HS256"],
-            options={"verify_exp": True},
+            options=_DECODE_OPTIONS,
         )
 
 
@@ -91,12 +98,15 @@ class JwksVerifier:
             raise TokenVerificationError(str(error)) from error
 
         try:
-            return jwt.decode(
+            claims = jwt.decode(
                 token,
                 signing_key.key,
                 algorithms=[algorithm],
-                options={"verify_exp": True},
+                options=_DECODE_OPTIONS,
             )
+            if not claims.get("sub"):
+                raise TokenVerificationError("token has no subject")
+            return claims
         except jwt.InvalidTokenError as error:
             raise TokenVerificationError(str(error)) from error
 
