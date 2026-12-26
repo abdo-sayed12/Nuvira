@@ -9,7 +9,7 @@ import { translations } from "../utils/chatHelpers";
    useChat
    ----------------------------------------------------------------
    Owns all chat state: the active message list, the session
-   history sidebar (persisted to localStorage), sending/cancelling
+   history sidebar (read from the backend), sending/cancelling
    requests, per-message feedback, copy/share, and the in-place
    message editor.
 
@@ -24,21 +24,26 @@ export interface ChatSession {
   title: string;
   messages: ChatMessage[];
   conversationId?: string;
+  /* False until this conversation's turns have been read from the backend. */
+  loaded?: boolean;
 }
 
-/* Chat history is stored per signed-in account. A shared browser (family
-   laptop, a phone passed around) must never show one person's health
-   questions to the next person who signs in. */
-const SESSIONS_STORAGE_PREFIX = "nuvira_chat_sessions";
+/* History lives in the database, scoped to the signed-in account, and the
+   browser only reads it. Nothing about a conversation is written to device
+   storage, so a shared browser (family laptop, a phone passed around) keeps
+   nothing behind when the next person signs in. */
 const LEGACY_SESSIONS_STORAGE_KEY = "nuvira_chat_sessions";
 
-const sessionsKeyFor = (userId: string | null) =>
-  userId ? `${SESSIONS_STORAGE_PREFIX}:${userId}` : `${SESSIONS_STORAGE_PREFIX}:anonymous`;
-
-function readSessions(key: string): ChatSession[] {
+async function fetchSessions(): Promise<ChatSession[]> {
   try {
-    const saved = localStorage.getItem(key);
-    return saved ? (JSON.parse(saved) as ChatSession[]) : [];
+    const rows = await api.conversations();
+    return rows.map((row) => ({
+      id: row.id,
+      title: row.title || "Conversation",
+      messages: [],
+      conversationId: row.id,
+      loaded: false,
+    }));
   } catch {
     return [];
   }
@@ -79,9 +84,7 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
 
   const { user } = useAuth();
   const userId = user?.id ?? null;
-  const sessionsStorageKey = sessionsKeyFor(userId);
-
-  const [sessions, setSessions] = useState<ChatSession[]>(() => readSessions(sessionsStorageKey));
+  const [sessions, setSessions] = useState<ChatSession[]>([]);
 
   const [currentSessionId, setCurrentSessionId] = useState<string>(() =>
     crypto.randomUUID()
@@ -126,19 +129,32 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
      ============================================================== */
 
   useEffect(() => {
-    setSessions(readSessions(sessionsStorageKey));
+    setSessions([]);
     setMessages([{ ...WELCOME_MESSAGE }]);
     setCurrentSessionId(crypto.randomUUID());
     setConversationId(undefined);
     setError(undefined);
     setFeedbacks({});
+
     try {
-      // Drop the pre-fix global key so no account can inherit it.
+      // Remove history the old build left on this device.
       localStorage.removeItem(LEGACY_SESSIONS_STORAGE_KEY);
     } catch {
       /* storage unavailable */
     }
-  }, [sessionsStorageKey]);
+
+    if (!userId) return;
+
+    let cancelled = false;
+    void (async () => {
+      const rows = await fetchSessions();
+      if (!cancelled) setSessions(rows);
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [userId]);
 
   /* ==============================================================
      SAVE CHAT SESSIONS
@@ -154,33 +170,29 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
           ? firstUserMsg.substring(0, 28) + "..."
           : firstUserMsg;
 
+      const sessionKey = conversationId || currentSessionId;
+
       setSessions((prev) => {
-        const index = prev.findIndex((s) => s.id === currentSessionId);
+        const index = prev.findIndex(
+          (s) => s.id === sessionKey || s.id === currentSessionId
+        );
 
         let updated;
 
         if (index >= 0) {
           updated = [...prev];
           updated[index] = {
-            id: currentSessionId,
+            id: sessionKey,
             title,
             messages,
             conversationId,
+            loaded: true,
           };
         } else {
           updated = [
-            { id: currentSessionId, title, messages, conversationId },
+            { id: sessionKey, title, messages, conversationId, loaded: true },
             ...prev,
           ];
-        }
-
-        try {
-          localStorage.setItem(
-            sessionsStorageKey,
-            JSON.stringify(updated)
-          );
-        } catch (err) {
-          console.error(err);
         }
 
         return updated;
@@ -334,7 +346,7 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
      LOAD SESSION
      ============================================================== */
 
-  function loadSession(session: ChatSession) {
+  async function loadSession(session: ChatSession) {
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();
       abortControllerRef.current = null;
@@ -343,9 +355,38 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
 
     onSessionChange?.();
 
-    setCurrentSessionId(session.id);
-    setMessages(session.messages.map(m => ({ ...m, isNewlyGenerated: false })));
-    setConversationId(session.conversationId);
+    let target = session;
+
+    if (!session.loaded && session.conversationId) {
+      try {
+        const detail = await api.conversation(session.conversationId);
+        target = {
+          ...session,
+          loaded: true,
+          messages: detail.messages.map((message) => ({
+            id: message.id,
+            role: message.role === "user" ? "user" : "assistant",
+            body: message.content,
+            timestamp: message.created_at ?? undefined,
+          })),
+        };
+        setSessions((prev) =>
+          prev.map((item) => (item.id === session.id ? target : item))
+        );
+      } catch {
+        setError("Could not open that conversation.");
+        setSidebarOpen(false);
+        return;
+      }
+    }
+
+    setCurrentSessionId(target.id);
+    setMessages(
+      target.messages.length
+        ? target.messages.map((m) => ({ ...m, isNewlyGenerated: false }))
+        : [{ ...WELCOME_MESSAGE }]
+    );
+    setConversationId(target.conversationId);
     setError(undefined);
     setSidebarOpen(false);
   }
@@ -357,12 +398,13 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
   function deleteSession(e: React.MouseEvent, id: string) {
     e.stopPropagation();
 
-    const updated = sessions.filter((s) => s.id !== id);
-    setSessions(updated);
+    setSessions((prev) => prev.filter((s) => s.id !== id));
 
-    try {
-      localStorage.setItem(sessionsStorageKey, JSON.stringify(updated));
-    } catch (err) {}
+    if (conversationId !== id) {
+      void api.deleteConversation(id).catch(() => {
+        /* the row may already be gone */
+      });
+    }
 
     if (id === currentSessionId) {
       newConversation();

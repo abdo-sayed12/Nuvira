@@ -33,3 +33,22 @@ export interface MessageHistory {
   content: string;
   timestamp?: string;
 }
+
+export interface ConversationSummary {
+  id: string;
+  title?: string | null;
+  created_at?: string | null;
+}
+
+export interface StoredMessage {
+  id: string;
+  role: string;
+  content: string;
+  created_at?: string | null;
+}
+
+export interface ConversationDetail {
+  id: string;
+  title?: string | null;
+  messages: StoredMessage[];
+}

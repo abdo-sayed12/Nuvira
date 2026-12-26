@@ -1,7 +1,23 @@
-import type { RiskLevel, Source, ChatReply, ChatMessage, MessageHistory } from "../types/api";
+import type {
+  RiskLevel,
+  Source,
+  ChatReply,
+  ChatMessage,
+  MessageHistory,
+  ConversationSummary,
+  ConversationDetail,
+} from "../types/api";
 import { supabase } from "../auth/lib/supabase";
 
-export type { RiskLevel, Source, ChatReply, ChatMessage, MessageHistory } from "../types/api";
+export type {
+  RiskLevel,
+  Source,
+  ChatReply,
+  ChatMessage,
+  MessageHistory,
+  ConversationSummary,
+  ConversationDetail,
+} from "../types/api";
 
 const API_BASE = (import.meta as any).env.VITE_API_BASE_URL ?? "/api";
 
@@ -109,6 +125,14 @@ export const api = {
     }),
 
   sources: () => request<Source[]>("/sources"),
+
+  /* History lives in the database, scoped to the signed-in account. */
+  conversations: () => request<ConversationSummary[]>("/conversations"),
+
+  conversation: (id: string) => request<ConversationDetail>(`/conversations/${id}`),
+
+  deleteConversation: (id: string) =>
+    request<{ deleted: boolean }>(`/conversations/${id}`, { method: "DELETE" }),
 
   async upload(file: File, onProgress: (percentage: number) => void): Promise<{ document_id: string }> {
     const extraHeaders = await authHeaders();
