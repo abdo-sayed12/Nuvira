@@ -67,7 +67,7 @@ export const translations: Record<string, any> = {
     noRecent: "محادثاتك السابقة ستظهر هنا.",
     placeholder: "اطرح سؤالاً صحياً...",
     listening: "جاري الاستماع... تحدث بوضوح!",
-    pressEnter: "اضغط Enter لسطر جديد. استخدم إرسال للبحث.",
+    pressEnter: "اضغط Enter لسطر جديد، واضغط زر الإرسال عند الانتهاء.",
     prompts: [
       "ما هي علامات السكتة الدماغية؟",
       "كيف تدعم الرياضة صحة القلب؟",
