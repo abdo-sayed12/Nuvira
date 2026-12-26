@@ -21,6 +21,19 @@ export type {
 
 const API_BASE = (import.meta as any).env.VITE_API_BASE_URL ?? "/api";
 
+/** An API failure with the machine-readable code the backend sent, when it sent one. */
+export class ApiError extends Error {
+  status: number;
+  code?: string;
+
+  constructor(message: string, status: number, code?: string) {
+    super(message);
+    this.name = "ApiError";
+    this.status = status;
+    this.code = code;
+  }
+}
+
 async function authHeaders(): Promise<Record<string, string>> {
   try {
     const { data } = await supabase.auth.getSession();
@@ -104,8 +117,22 @@ async function request<T>(
   }
 
   if (!response.ok) {
-    const body = await response.json().catch(() => ({} as { detail?: string }));
-    throw new Error(body.detail || `Request failed (${response.status})`);
+    const body = await response
+      .json()
+      .catch(() => ({} as { detail?: unknown }));
+    const detail = (body as { detail?: unknown }).detail;
+    if (detail && typeof detail === "object") {
+      const typed = detail as { code?: string; message?: string };
+      throw new ApiError(
+        typed.message || `Request failed (${response.status})`,
+        response.status,
+        typed.code
+      );
+    }
+    throw new ApiError(
+      typeof detail === "string" ? detail : `Request failed (${response.status})`,
+      response.status
+    );
   }
   return response.json() as Promise<T>;
 }

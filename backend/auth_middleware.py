@@ -198,7 +198,13 @@ async def get_verified_user(user: UserIdentity = Depends(get_supabase_user)) -> 
     Use this for endpoints that require confirmed email.
     """
     if not user.email_verified:
-        raise HTTPException(status_code=403, detail="Email verification required. Please verify your email.")
+        raise HTTPException(
+            status_code=403,
+            detail={
+                "code": "email_not_confirmed",
+                "message": "Please verify your email address before asking a question.",
+            },
+        )
 
     return user
 

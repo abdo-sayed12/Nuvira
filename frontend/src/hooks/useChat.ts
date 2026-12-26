@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { useAuth } from "../auth";
-import { api } from "../lib/api";
+import { ApiError, api } from "../lib/api";
 import type { ChatMessage } from "../types/api";
 import { translations } from "../utils/chatHelpers";
 
@@ -286,6 +286,20 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
     } catch (caught: any) {
       if (caught.name === "AbortError") {
         return; // Ignore aborted requests silently
+      }
+      if (caught instanceof ApiError && caught.code === "email_not_confirmed") {
+        // An unconfirmed address is not a chat error: send the person to the
+        // state that explains it and can resend the link.
+        try {
+          if (user?.email) {
+            sessionStorage.setItem("nuvira_pending_verify_email", user.email);
+          }
+        } catch {
+          /* storage unavailable */
+        }
+        window.history.pushState({}, "", "/verify-email");
+        window.dispatchEvent(new PopStateEvent("popstate"));
+        return;
       }
       setError(
         caught instanceof Error
