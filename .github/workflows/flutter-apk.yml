@@ -52,3 +52,39 @@ jobs:
           name: nuvira-apk
           path: nuvira_mobile/build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
+  web:
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    defaults:
+      run:
+        working-directory: nuvira_mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install packages
+        run: flutter pub get
+
+      - name: Build web
+        run: |
+          flutter build web --release --base-href /Nuvira/ \
+            --dart-define=API_BASE_URL=${{ vars.NUVIRA_API_BASE_URL || 'https://nuvira-api-codex-team2.vercel.app' }} \
+            --dart-define=SUPABASE_URL=${{ vars.NUVIRA_SUPABASE_URL || 'https://zqyppizlirmlyorfdijl.supabase.co' }} \
+            --dart-define=SUPABASE_ANON_KEY=${{ vars.NUVIRA_SUPABASE_ANON_KEY || 'sb_publishable_bsJ3_6caI7nSWgK9zMic4w_2obLXHwt' }}
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: nuvira_mobile/build/web
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
