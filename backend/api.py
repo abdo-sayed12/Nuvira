@@ -16,7 +16,7 @@ import httpx
 import uvicorn
 import io
 
-from backend.retriever import metadata_aware_retrieve, rerank_evidence
+from backend.retriever import metadata_aware_retrieve, rerank_evidence, retrieve_with_corpora
 from backend.external_sources import search_verified_medical_web
 from backend.generator import (
     generate_clinical_answer,
@@ -764,10 +764,18 @@ async def chat_endpoint(
                 from backend.generator import translate_to_english_medical_query
                 english_query = await asyncio.to_thread(translate_to_english_medical_query, search_query_context)
 
-                retrieved_chunks = await asyncio.wait_for(
-                    asyncio.to_thread(metadata_aware_retrieve, english_query, 5, user.user_id),
+                corpus_bundle = await asyncio.wait_for(
+                    asyncio.to_thread(
+                        retrieve_with_corpora,
+                        final_message,
+                        5,
+                        user.user_id,
+                        english_query,
+                    ),
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
                 )
+                retrieved_chunks = corpus_bundle.get("publisher_chunks", [])
+                corpus_chunks = corpus_bundle.get("corpus_chunks", [])
                 top_chunks = await asyncio.wait_for(
                     asyncio.to_thread(rerank_evidence, english_query, retrieved_chunks, 5),
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
@@ -778,6 +786,8 @@ async def chat_endpoint(
                     candidates: list[dict] = []
                     for chunk in chunks_list:
                         meta = chunk.get("metadata", {}) or {}
+                        if meta.get("citable") is False:
+                            continue
                         resolved = resolve_source_metadata(meta)
                         if resolved:
                             allowed_urls.add(resolved["url"])
@@ -806,7 +816,8 @@ async def chat_endpoint(
                         top_chunks = external_chunks
                         verified_source_dicts = _extract_verified_sources(top_chunks)
 
-                active_chunks = top_chunks if verified_source_dicts else []
+                publisher_active = top_chunks if verified_source_dicts else []
+                active_chunks = publisher_active + list(corpus_chunks)
                 raw_answer = await asyncio.wait_for(
                     asyncio.to_thread(generate_clinical_answer, final_message, active_chunks, final_file_base64, clean_history),
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
