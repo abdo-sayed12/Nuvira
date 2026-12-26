@@ -213,7 +213,7 @@ class _AuthViewState extends State<AuthView> {
                   ),
                 ),
                 const SizedBox(height: 20),
-                if (_pendingEmail == null) ..._buildForm(t) else _buildConfirmation(t),
+                if (_pendingEmail == null) ..._buildForm(t) else ..._buildConfirmation(t),
               ],
             ),
           ),
