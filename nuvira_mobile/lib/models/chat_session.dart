@@ -16,6 +16,7 @@ class ChatSession {
     required this.messages,
     this.isPinned = false,
     required this.updatedAt,
+    this.conversationId,
   });
 
   Map<String, dynamic> toJson() {

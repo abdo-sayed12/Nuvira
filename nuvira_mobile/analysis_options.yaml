@@ -12,6 +12,7 @@ include: package:flutter_lints/flutter.yaml
 analyzer:
   exclude:
     - build/**
+    - Safe_Nuvira_Mobile_Backup/**
     - android/**
     - ios/**
     - web/**

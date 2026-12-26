@@ -205,13 +205,12 @@ class _ChatBubbleState extends State<ChatBubble> {
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: widget.message.sources.map((rawSrc) {
-                  final formatted = rawSrc.contains('|||')
-                      ? rawSrc
-                      : ApiService.formatSourceEntry(rawTitle: rawSrc);
-                  final parts = formatted.split('|||');
-                  final label = parts.first;
-                  final targetUrl = parts.length > 1 ? parts.last : 'https://www.who.int';
+                children: widget.message.sources.map((source) {
+                  final label = [source.publisher, source.title]
+                      .where((part) => part.isNotEmpty)
+                      .join(' · ');
+                  if (label.isEmpty) return const SizedBox.shrink();
+                  final targetUrl = source.url;
 
                   return ActionChip(
                     backgroundColor: const Color(0xFF092226),
@@ -227,7 +226,7 @@ class _ChatBubbleState extends State<ChatBubble> {
                     ),
                     onPressed: () async {
                       final uri = Uri.tryParse(targetUrl);
-                      if (uri != null) {
+                      if (uri != null && targetUrl.startsWith('https://')) {
                         await launchUrl(
                           uri,
                           mode: LaunchMode.externalApplication,
