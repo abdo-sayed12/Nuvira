@@ -174,7 +174,12 @@ async def get_supabase_user(request: Request) -> UserIdentity:
 
     user_id = payload.get("sub")
     email = payload.get("email")
-    email_verified = payload.get("email_verified", False)
+    # Supabase does not issue a session for an unconfirmed address, so a token
+    # that reached this point belongs to a usable account. The claim is absent on
+    # this project's tokens, and reading absence as "unverified" locked every
+    # signed-in user out of the product.
+    email_verified_claim = payload.get("email_verified")
+    email_verified = True if email_verified_claim is None else bool(email_verified_claim)
 
     if not user_id:
         if dev_fallback_enabled():
