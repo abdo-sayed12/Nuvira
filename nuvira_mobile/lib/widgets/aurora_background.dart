@@ -29,15 +29,33 @@ class AnimatedAuroraBackground extends StatefulWidget {
 }
 
 class _AnimatedAuroraBackgroundState extends State<AnimatedAuroraBackground>
-    with SingleTickerProviderStateMixin {
+    with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final Ticker _ticker = createTicker(_tick);
   final ValueNotifier<double> _seconds = ValueNotifier<double>(0);
   int _lastMicros = 0;
+  /// Seconds of animation before the current ticker run, so pausing (background,
+  /// keyboard, a stopped ticker) never jumps the ribbons back to the start.
+  double _baseSeconds = 0;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _ticker.start();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // A backgrounded app does not need to paint an aurora.
+    final resumed = state == AppLifecycleState.resumed;
+    if (resumed && !_ticker.isActive) {
+      _lastMicros = 0;
+      _ticker.start();
+    } else if (!resumed && _ticker.isActive) {
+      _baseSeconds += _lastMicros / 1000000;
+      _lastMicros = 0;
+      _ticker.stop();
+    }
   }
 
   void _tick(Duration elapsed) {
@@ -46,14 +64,16 @@ class _AnimatedAuroraBackgroundState extends State<AnimatedAuroraBackground>
       _lastMicros = micros;
       return;
     }
-    // 30fps is enough for a slow aurora and keeps the phone cool.
-    if (micros - _lastMicros < 33000) return;
+    // ~15fps: the ribbons drift far too slowly to need more, and this keeps the
+    // background cheap while a list scrolls over it.
+    if (micros - _lastMicros < 66000) return;
     _lastMicros = micros;
-    _seconds.value = micros / 1000000;
+    _seconds.value = _baseSeconds + micros / 1000000;
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _ticker.dispose();
     _seconds.dispose();
     super.dispose();

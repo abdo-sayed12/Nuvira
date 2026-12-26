@@ -185,6 +185,16 @@ class _LiquidButtonState extends State<LiquidButton> with SingleTickerProviderSt
     _lastMicros = micros;
     _time += dt;
 
+    // The keyboard opening or a rotation changes the button's box while the
+    // blob is grown; re-measure so the fill still reaches every corner and the
+    // spring settles on the real size.
+    if (_pointerActive) {
+      final measured = _measure();
+      if (measured.width > 0 && measured.height > 0 && measured != _size) {
+        _size = measured;
+      }
+    }
+
     final desiredStretch = 1 + _speed * 0.55;
     _stretch += (desiredStretch - _stretch) * (1 - math.exp(-dt / 0.08));
     _speed += (0 - _speed) * (1 - math.exp(-dt / 0.105));
@@ -266,6 +276,7 @@ class _LiquidButtonState extends State<LiquidButton> with SingleTickerProviderSt
   }
 
   void _release() {
+    if (!mounted) return;
     _lastPointerMicros = 0;
     setState(() {
       _pointerActive = false;
@@ -392,7 +403,16 @@ class _LiquidButtonState extends State<LiquidButton> with SingleTickerProviderSt
           onPointerCancel: enabled ? (_) => _release() : null,
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
-            onTap: enabled ? widget.onPressed : null,
+            onTap: enabled
+                ? () {
+                    final callback = widget.onPressed!;
+                    callback();
+                    // On a phone there is no hover to keep the fill grown: let it
+                    // settle once the tap has gone through, so a keyboard opening
+                    // over the button cannot leave the blob frozen open.
+                    _release();
+                  }
+                : null,
             child: AnimatedScale(
               scale: _pressed ? 0.96 : 1,
               duration: const Duration(milliseconds: 90),
