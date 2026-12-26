@@ -344,3 +344,50 @@ def test_medlineplus_rejects_palliative_noise_and_ranks_title_match():
 
     assert captured_terms == ["migraine"]
     assert [r["metadata"]["url"] for r in results] == ["https://medlineplus.gov/migraine.html"]
+
+
+def test_grounding_counts_any_language_while_display_prefers_arabic():
+    from backend.sources_catalog import select_sources_with_grounding
+    from backend.arabic_sources import catalog_sources as ar_catalog
+    from backend.english_sources import catalog_sources as en_catalog
+
+    en_retrieved = [
+        {
+            "title": "High blood pressure",
+            "publisher": "World Health Organization (WHO)",
+            "url": "https://www.who.int/news-room/fact-sheets/detail/hypertension",
+        }
+    ]
+
+    # Case 1: Arabic answer with English retrieved chunk + matching Arabic topic ->
+    # grounding counts from English retrieval, displayed links stay Arabic.
+    res_matched = select_sources_with_grounding(
+        answer_is_arabic=True,
+        topic_text="ما هي أعراض ارتفاع ضغط الدم؟",
+        retrieved_sources=en_retrieved,
+        catalog_sources_fn=ar_catalog,
+        english_catalog_sources_fn=en_catalog,
+        max_items=5,
+    )
+    assert res_matched["has_retrieved_grounding"] is True
+    assert res_matched["retrieved_languages"] == ["non_ar"]
+    assert res_matched["sources"]
+    assert all(
+        "/ar/" in s["url"] or "moh.gov.sa" in s["url"]
+        for s in res_matched["sources"]
+    )
+
+    # Case 2: Arabic answer with English retrieved chunk and NO matching Arabic catalog ->
+    # falls back to displaying the retrieved English link (labelled).
+    res_fallback = select_sources_with_grounding(
+        answer_is_arabic=True,
+        topic_text="سؤال نادر غير موجود في الفهرس",
+        retrieved_sources=en_retrieved,
+        catalog_sources_fn=ar_catalog,
+        english_catalog_sources_fn=en_catalog,
+        max_items=5,
+    )
+    assert res_fallback["has_retrieved_grounding"] is True
+    assert len(res_fallback["sources"]) == 1
+    assert res_fallback["sources"][0]["url"] == "https://www.who.int/news-room/fact-sheets/detail/hypertension"
+    assert "English" in res_fallback["sources"][0]["publisher"]

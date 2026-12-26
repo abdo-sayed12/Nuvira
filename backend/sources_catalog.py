@@ -50,8 +50,8 @@ def is_valid_https_url(url: Any) -> bool:
 
 
 def resolve_source_metadata(metadata: dict[str, Any] | None) -> Optional[dict[str, str]]:
-    """Resolve verified {title, publisher, url} from chunk metadata, or None if no valid https URL."""
-    if not isinstance(metadata, dict):
+    """Resolve verified {title, publisher, url} from chunk metadata, or None if non-citable or lacking https URL."""
+    if not isinstance(metadata, dict) or metadata.get("citable") is False:
         return None
 
     raw_source = str(metadata.get("source") or "")
@@ -134,6 +134,50 @@ def is_arabic_source(item: dict[str, Any]) -> bool:
     return bool(_ARABIC_SCRIPT_RE.search(title))
 
 
+def has_retrieved_grounding(retrieved_sources: list[dict[str, Any]] | None) -> bool:
+    """Return True when retrieval returned at least one verified HTTPS source in any language.
+
+    Evidence backing ("grounding") is language-agnostic: English retrieved chunks
+    still count as verified backing for an Arabic answer even when Arabic display
+    links are preferred for the user.
+    """
+    for item in retrieved_sources or []:
+        if isinstance(item, dict) and is_valid_https_url(item.get("url")):
+            return True
+    return False
+
+
+def select_sources_with_grounding(
+    *,
+    answer_is_arabic: bool,
+    topic_text: str,
+    retrieved_sources: list[dict[str, str]],
+    catalog_sources_fn: Callable[..., list[dict[str, str]]],
+    english_catalog_sources_fn: Optional[Callable[..., list[dict[str, str]]]] = None,
+    max_items: int = 5,
+    retrieved_at: Optional[str] = None,
+) -> dict[str, Any]:
+    """Select display links (preferring answer language) while preserving any-language grounding."""
+    selected = select_language_matched_sources(
+        answer_is_arabic=answer_is_arabic,
+        topic_text=topic_text,
+        retrieved_sources=retrieved_sources,
+        catalog_sources_fn=catalog_sources_fn,
+        english_catalog_sources_fn=english_catalog_sources_fn,
+        max_items=max_items,
+        retrieved_at=retrieved_at,
+    )
+    return {
+        "sources": selected,
+        "has_retrieved_grounding": has_retrieved_grounding(retrieved_sources),
+        "retrieved_languages": sorted({
+            "ar" if is_arabic_source(item) else "non_ar"
+            for item in (retrieved_sources or [])
+            if isinstance(item, dict) and is_valid_https_url(item.get("url"))
+        }),
+    }
+
+
 def select_language_matched_sources(
     *,
     answer_is_arabic: bool,
@@ -144,12 +188,15 @@ def select_language_matched_sources(
     max_items: int = 5,
     retrieved_at: Optional[str] = None,
 ) -> list[dict[str, str]]:
-    """Return citations in the language of the answer, retrieved evidence first.
+    """Select user-facing citations, preferring the answer's language (Arabic for Arabic replies).
 
-    Order: what retrieval actually found (the strongest evidence, and never
-    suppressed by a catalog), then the curated catalog for the answer language,
-    and only then the other language's catalog, labelled so the reader knows the
-    page is not in their language.
+    Priority for Arabic replies (`answer_is_arabic=True`):
+      1. Retrieved verified sources already in Arabic.
+      2. Curated Arabic deep links (`arabic_sources`).
+      3. Cross-language verified retrieved sources (any language, labelled), then English catalog.
+
+    Grounding itself (`has_retrieved_grounding`) counts verified retrieved sources
+    regardless of language.
     """
     other_language_label = "English" if answer_is_arabic else "العربية"
     other_language_catalog = (
@@ -175,14 +222,14 @@ def select_language_matched_sources(
         selected.append(entry)
         return True
 
-    # 1. Retrieved evidence in the answer's language.
+    # 1. Retrieved evidence already in the preferred display language.
     for item in retrieved_sources or []:
         if is_arabic_source(item) != answer_is_arabic:
             continue
         if _take(item) and len(selected) >= max_items:
             return selected
 
-    # 2. The curated catalog for the answer's language.
+    # 2. The curated catalog in the preferred display language (keeps Arabic links Arabic).
     if own_language_catalog is not None:
         for item in own_language_catalog(
             topic_text, max_items=max_items, retrieved_at=retrieved_at
@@ -190,7 +237,8 @@ def select_language_matched_sources(
             if _take(item) and len(selected) >= max_items:
                 return selected
 
-    # 3. Nothing at all in the asked language: fall back and say so on each source.
+    # 3. Nothing available in the preferred display language: surface any-language
+    #    retrieved evidence first, then cross-language catalog fallback.
     if selected:
         return selected
 

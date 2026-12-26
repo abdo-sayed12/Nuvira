@@ -32,6 +32,7 @@ from backend.sources_catalog import (
     is_arabic_text,
     resolve_source_metadata,
     select_language_matched_sources,
+    select_sources_with_grounding,
     verify_sources,
 )
 from backend.arabic_sources import catalog_sources
@@ -849,7 +850,7 @@ async def chat_endpoint(
 
                     return pick
 
-                verified_source_dicts = select_language_matched_sources(
+                citation_bundle = select_sources_with_grounding(
                     answer_is_arabic=answer_is_arabic,
                     topic_text=f"{query_request.message}\n{cleaned_answer}",
                     retrieved_sources=verified_source_dicts,
@@ -858,6 +859,7 @@ async def chat_endpoint(
                     max_items=5,
                     retrieved_at=retrieved_at,
                 )
+                verified_source_dicts = citation_bundle["sources"]
 
                 if not verified_source_dicts:
                     notice = no_verified_source_notice(final_message)

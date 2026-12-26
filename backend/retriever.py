@@ -16,6 +16,7 @@ from backend.config import (
     RERANKER_MODEL_NAME,
 )
 from backend.dialect import map_dialect_query
+from backend.pgvector_store import is_pgvector_enabled, pgvector_search
 from backend.sources_catalog import resolve_source_metadata
 
 DB_DIR = os.path.join(PROCESSED_DATA_DIR, "my_rag")
@@ -172,6 +173,30 @@ def reciprocal_rank_fusion(dense_ranks: list, lex_ranks: list, k: int = 60) -> l
 
     sorted_docs = sorted(rrf_score.items(), key=lambda item: item[1], reverse=True)
     return [doc_id for doc_id, _score in sorted_docs]
+
+
+def pgvector_retrieve(
+    query: str,
+    k: int = AI_MAX_RETRIEVAL_CHUNKS,
+    *,
+    source_keys: list[str] | None = None,
+    citable: bool | None = None,
+    min_similarity: float = 0.575,
+) -> list[dict]:
+    """Query Supabase pgvector via _embed_query + match_medical_chunks RPC."""
+    if not isinstance(query, str) or not query.strip() or not is_pgvector_enabled():
+        return []
+    query_vector = _embed_query(query)
+    if query_vector is None:
+        return []
+    rows = pgvector_search(
+        query_vector,
+        k=k,
+        min_similarity=min_similarity,
+        source_keys=source_keys,
+        citable=citable,
+    )
+    return rows or []
 
 
 def hybrid_retrieve(query: str, k: int = AI_MAX_RETRIEVAL_CHUNKS, authorized_user_id: str | None = None) -> list:
