@@ -32,15 +32,15 @@ async def model_probe():
 
         client = Groq(api_key=config.GROQ_API_KEY, timeout=20.0)
         response = client.chat.completions.create(
-            model=config.MODEL_NAME,
+            model=config.LLM_MODEL_NAME,
             messages=[{"role": "user", "content": "say ok"}],
             max_tokens=5,
         )
-        return {"ok": True, "model": config.MODEL_NAME, "reply": (response.choices[0].message.content or "")[:40]}
+        return {"ok": True, "model": config.LLM_MODEL_NAME, "reply": (response.choices[0].message.content or "")[:40]}
     except Exception as error:  # noqa: BLE001 - the message is the answer
         return {
             "ok": False,
-            "model": config.MODEL_NAME,
+            "model": config.LLM_MODEL_NAME,
             "error": f"{type(error).__name__}: {error}"[:300],
         }
 
