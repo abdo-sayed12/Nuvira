@@ -388,19 +388,39 @@ CONDITIONS: list[tuple[tuple[str, ...], str, str, str]] = [
 _WORD_SPLIT = re.compile(r"[^\w\u0600-\u06FF]+")
 
 
-def matches_word(needle: str, haystack: str) -> bool:
-    """True when `needle` occurs in `haystack`.
+_ARABIC_LETTER = re.compile(r"[\u0600-\u06FF]")
 
-    Long needles (4+ characters) match anywhere. Short ones ("دم", "سن", "عين")
-    must match a whole word, allowing the Arabic prefixes ال / و / ب / ل, so
-    "قدم" never counts as "دم".
+
+def matches_word(needle: str, haystack: str) -> bool:
+    """True when `needle` occurs in `haystack` as a word of its own.
+
+    Latin words match anywhere inside the haystack, so "symptom" still finds
+    "symptoms". Arabic words must be a whole token, with the prefixes ال / و /
+    ب / ل / بال / لل allowed: matching Arabic anywhere made "سكري" (diabetes)
+    match inside "سكريبت" (script), which turned a request for code into a
+    medical question about diabetes.
     """
     if not needle or not haystack:
         return False
-    if len(needle) >= 4 or " " in needle:
+    if " " in needle:
         return needle in haystack
+    if not _ARABIC_LETTER.search(needle):
+        if len(needle) >= 4:
+            return needle in haystack
+        tokens = _WORD_SPLIT.split(haystack)
+        variants = {needle, "ال" + needle, "و" + needle, "وال" + needle, "ب" + needle, "ل" + needle}
+        return any(token in variants for token in tokens)
     tokens = _WORD_SPLIT.split(haystack)
-    variants = {needle, "ال" + needle, "و" + needle, "وال" + needle, "ب" + needle, "ل" + needle}
+    variants = {
+        needle,
+        "ال" + needle,
+        "و" + needle,
+        "وال" + needle,
+        "ب" + needle,
+        "ل" + needle,
+        "بال" + needle,
+        "لل" + needle,
+    }
     return any(token in variants for token in tokens)
 
 
