@@ -16,6 +16,35 @@ async def liveness():
     return {"status": "ok"}
 
 
+@router.get("/health/model")
+async def model_probe():
+    """Ask the provider for one token and report what came back.
+
+    Temporary: it separates "the key is missing" from "the provider refused the
+    call" without a log or a secret.
+    """
+    from backend import config
+
+    if not config.GROQ_API_KEY:
+        return {"ok": False, "reason": "no_api_key"}
+    try:
+        from groq import Groq
+
+        client = Groq(api_key=config.GROQ_API_KEY, timeout=20.0)
+        response = client.chat.completions.create(
+            model=config.MODEL_NAME,
+            messages=[{"role": "user", "content": "say ok"}],
+            max_tokens=5,
+        )
+        return {"ok": True, "model": config.MODEL_NAME, "reply": (response.choices[0].message.content or "")[:40]}
+    except Exception as error:  # noqa: BLE001 - the message is the answer
+        return {
+            "ok": False,
+            "model": config.MODEL_NAME,
+            "error": f"{type(error).__name__}: {error}"[:300],
+        }
+
+
 @router.get("/health/deps")
 async def dependencies():
     """Which optional runtime dependencies the deployed function actually has.
