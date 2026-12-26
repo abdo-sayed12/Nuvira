@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/chat_models.dart';
-import '../services/api_service.dart';
 import '../theme/app_localization.dart';
 import '../theme/app_theme.dart';
 

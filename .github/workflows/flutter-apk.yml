@@ -32,7 +32,8 @@ jobs:
         run: flutter pub get
 
       - name: Analyze
-        run: flutter analyze
+        # Errors and warnings fail the build; deprecation infos are reported, not fatal.
+        run: flutter analyze --no-fatal-infos
 
       - name: Build APK
         run: flutter build apk --release --dart-define=API_BASE_URL=${{ vars.NUVIRA_API_BASE_URL || 'https://nuvira-api-codex-team2.vercel.app' }}

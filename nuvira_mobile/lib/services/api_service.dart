@@ -1,5 +1,4 @@
 ﻿import 'dart:convert';
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../config/app_config.dart';
@@ -137,64 +136,6 @@ class ApiService {
     }
   }
 
-  static Future<void> _pullSupabaseTableChats(
-    String userId,
-    String email,
-    String token,
-    SharedPreferences prefs,
-  ) async {
-    try {
-      final convRes = await http.get(
-        Uri.parse('$supabaseUrl/rest/v1/conversations?user_id=eq.$userId&select=*&order=updated_at.desc'),
-        headers: {
-          'apikey': supabaseAnonKey,
-          'Authorization': 'Bearer $token',
-        },
-      ).timeout(const Duration(seconds: 5));
-
-      if (convRes.statusCode == 200) {
-        final List convs = jsonDecode(convRes.body);
-        if (convs.isNotEmpty) {
-          final List<ChatSession> loaded = [];
-          for (final c in convs) {
-            final cid = c['id'].toString();
-            final title = (c['title'] ?? 'Medical Consultation').toString();
-            final msgRes = await http.get(
-              Uri.parse('$supabaseUrl/rest/v1/messages?conversation_id=eq.$cid&select=*&order=created_at.asc'),
-              headers: {
-                'apikey': supabaseAnonKey,
-                'Authorization': 'Bearer $token',
-              },
-            );
-            final List<ChatMessage> msgs = [];
-            if (msgRes.statusCode == 200) {
-              final List rawMsgs = jsonDecode(msgRes.body);
-              for (final m in rawMsgs) {
-                msgs.add(ChatMessage(
-                  id: m['id']?.toString() ?? DateTime.now().millisecondsSinceEpoch.toString(),
-                  role: (m['role'] ?? 'assistant').toString(),
-                  content: (m['content'] ?? '').toString(),
-                  timestamp: DateTime.tryParse(m['created_at']?.toString() ?? '') ?? DateTime.now(),
-                ));
-              }
-            }
-            loaded.add(ChatSession(
-              id: cid,
-              title: title,
-              messages: msgs,
-              updatedAt: DateTime.tryParse(c['updated_at']?.toString() ?? '') ?? DateTime.now(),
-            ));
-          }
-          if (loaded.isNotEmpty) {
-            await prefs.setString(
-              'chat_sessions_$email',
-              jsonEncode(loaded.map((s) => s.toJson()).toList()),
-            );
-          }
-        }
-      }
-    } catch (_) {}
-  }
 
   // مزامنة وحفظ الشاتات والذكريات سحابياً في حساب المستخدم على Supabase
   static Future<void> syncSessionsToCloud(String email, List<ChatSession> sessions) async {
@@ -322,7 +263,6 @@ class ApiService {
     final uri = Uri.parse('$baseUrl/api/chat');
 
     final targetLang = detectQueryLanguage(message, lang);
-    final langName = _languageName(targetLang);
 
     String combinedMessage = message;
     if (extractedFileText != null && extractedFileText.trim().isNotEmpty) {
