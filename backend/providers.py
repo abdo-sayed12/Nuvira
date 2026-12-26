@@ -249,6 +249,12 @@ def get_readiness_probe():
     return probe
 
 
+def readiness_detail() -> str:
+    """The underlying error, trimmed, for an operator reading the health check."""
+    error = get_retriever().load_error or ""
+    return error[:200]
+
+
 def readiness_reason() -> str:
     """Why the service is not ready, in words an operator can act on."""
     if not config.SUPABASE_URL:
