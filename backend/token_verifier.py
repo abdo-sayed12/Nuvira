@@ -111,13 +111,43 @@ class JwksVerifier:
             raise TokenVerificationError(str(error)) from error
 
 
+class DispatchingVerifier:
+    """Verify each token with the strategy its own algorithm calls for.
+
+    A project can hold both an old shared secret and published asymmetric keys,
+    and a deployment that still has the secret in its environment must not
+    reject the tokens the project now issues. Choosing by the token's algorithm
+    is the only choice that is right for both.
+    """
+
+    def __init__(self, supabase_url: str, jwt_secret: str) -> None:
+        self._jwks = (
+            JwksVerifier(f"{supabase_url.rstrip('/')}/auth/v1/.well-known/jwks.json")
+            if supabase_url
+            else None
+        )
+        self._shared = SharedSecretVerifier(jwt_secret) if jwt_secret else None
+
+    def verify(self, token: str) -> dict[str, Any]:
+        try:
+            algorithm = str(jwt.get_unverified_header(token).get("alg", ""))
+        except jwt.DecodeError as error:
+            raise TokenVerificationError(str(error)) from error
+
+        if algorithm == "HS256":
+            if self._shared is None:
+                raise TokenVerificationError("no shared secret configured")
+            return self._shared.verify(token)
+        if self._jwks is None:
+            raise TokenVerificationError("no published keys configured")
+        return self._jwks.verify(token)
+
+
 def build_verifier(supabase_url: str, jwt_secret: str):
     """Pick the verification strategy for this deployment, or None if neither is set."""
-    if jwt_secret:
-        return SharedSecretVerifier(jwt_secret)
-    if supabase_url:
-        return JwksVerifier(f"{supabase_url.rstrip('/')}/auth/v1/.well-known/jwks.json")
-    return None
+    if not supabase_url and not jwt_secret:
+        return None
+    return DispatchingVerifier(supabase_url, jwt_secret)
 
 
 _cache: dict[tuple[str, str], Any] = {}

@@ -9,6 +9,7 @@ from cryptography.hazmat.primitives.asymmetric import ec
 from jwt.algorithms import ECAlgorithm
 
 from backend.token_verifier import (
+    DispatchingVerifier,
     JwksVerifier,
     SharedSecretVerifier,
     TokenVerificationError,
@@ -97,13 +98,15 @@ def test_shared_secret_verifier_round_trip():
     assert SharedSecretVerifier("secret").verify(token)["sub"] == "user-1"
 
 
-def test_a_configured_secret_takes_precedence():
-    assert isinstance(build_verifier("https://p.supabase.co", "secret"), SharedSecretVerifier)
+def test_a_deployment_with_both_uses_each_strategy_for_its_own_tokens():
+    """A stale shared secret in the environment must not reject asymmetric tokens."""
+    verifier = build_verifier("https://p.supabase.co", "secret")
+    assert isinstance(verifier, DispatchingVerifier)
 
 
 def test_without_a_secret_the_published_keys_are_used():
     verifier = build_verifier("https://p.supabase.co", "")
-    assert isinstance(verifier, JwksVerifier)
+    assert isinstance(verifier, DispatchingVerifier)
 
 
 def test_with_neither_nothing_is_configured():
