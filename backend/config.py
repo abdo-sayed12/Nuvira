@@ -109,11 +109,11 @@ SUPABASE_JWT_SECRET = _str("SUPABASE_JWT_SECRET", "")
 # Models
 # ---------------------------------------------------------------------------
 GROQ_API_KEY = _str("GROQ_API_KEY", "")
-LLM_MODEL_NAME = _str("LLM_MODEL_NAME", "llama-3.3-70b-versatile")
+LLM_MODEL_NAME = _str("LLM_MODEL_NAME", "qwen/qwen3.8-27b")
 # Model used when the request carries an image.
-VISION_MODEL_NAME = _str("VISION_MODEL_NAME", "qwen/qwen3.6-27b")
+VISION_MODEL_NAME = _str("VISION_MODEL_NAME", "qwen/qwen3.8-27b")
 # Small, fast model used to rewrite Arabic answers for text-to-speech.
-TTS_MODEL_NAME = _str("TTS_MODEL_NAME", "llama-3.3-70b-versatile")
+TTS_MODEL_NAME = _str("TTS_MODEL_NAME", "canopylabs/orpheus-v1-english")
 
 # A small ONNX embedding model: no GPU, no API key, no external service, and a
 # few tens of megabytes instead of the multi-gigabyte models this project used
