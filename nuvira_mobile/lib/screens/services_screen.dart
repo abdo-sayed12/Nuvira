@@ -7,14 +7,18 @@ class ServicesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Medical Services')),
+      appBar: AppBar(title: const Text('Partner Health Services')),
       body: Stack(
         children: [
           CustomPaint(painter: GlassPainter(), child: Container()),
-          Center(
-            child: Text(
-              'Lab Analysis • Prescriptions • Diagnostics',
-              style: TextStyle(color: Colors.white, fontSize: 18),
+          const Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'Partner Health Services are coming soon after official licensing and agreements.',
+                textAlign: TextAlign.center,
+                style: TextStyle(color: Colors.white, fontSize: 16),
+              ),
             ),
           ),
         ],

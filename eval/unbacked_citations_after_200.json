@@ -1,0 +1,3312 @@
+{
+  "count": 152,
+  "note": "Cases in the 200 holdout questions where an approved publisher source was attached despite zero retrieved chunks from the publisher index.",
+  "cases": [
+    {
+      "row_idx": 6091,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "السلام عليكم.\n\nابنتي عمرها سنة و 8 أشهر، وحيدة فطمتها منذ 3 أشهر، كانت معتمدة على الرضاعة 80 بالمائة، منذ الفطام لا تشرب الحليب، بل بعد جهد تشرب كأسا لبن (عيران)، وعلى مراحل، أكلها انتقائي، وقليل جدا، -الحمد لله- صحتها بخير، ووزنها جيد نسبي",
+      "attached_sources": [
+        {
+          "title": "التوعية بالتهاب القولون التقرحي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UlcerativeColitis.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 369,
+      "category": "أمراض الرأس",
+      "question": "السلام عليكم\n\nأعاني منذ شهر من دوخة عند الاستلقاء والنظر في اتجاه اليمين، أو عندما أنهض من على السرير، وعدم اتزان وألم خفيف أعلى الرأس وخلف العين، مع إحساس بالتنميل أو الحرق في الجزء الأيسر تحت العين بجانب الأنف.\n\nوأيضا أحس ببعض التنميل في ",
+      "attached_sources": [
+        {
+          "title": "التوعية بالماء الأزرق (الجلوكوما)",
+          "publisher": "وزارة الصحة السعودية · العيون",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/Glaucoma.aspx"
+        },
+        {
+          "title": "اضطرابات العين",
+          "publisher": "دليل MSD الطبي (بالعربية) · العيون",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%8A%D9%86"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2179,
+      "category": "أمراض العضلات",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nجزاكم الله خيراً على ما تقدمونه.\n\nأمي عندها ألم في الظهر منذ حوالي خمس سنوات، يعاودها كل سنة تقريباً، أو بعد عدة أشهر، ويستمر الألم معها في النوبة الواحدة حوالي أسبوع، يشتد خلال هذا الأسبوع، ثم يخف، حتى أنها",
+      "attached_sources": [
+        {
+          "title": "ألم في الظهر: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/back-pain/symptoms-causes/syc-20369906"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 4472,
+      "category": "الأدوية والمستحضرات",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأنا سيدة متزوجة، أوقفت حبوب منع الحمل منذ سنة، والآن أستخدم طريقة العد الطبيعي لمنع الحمل، ومنذ شهر قررت أنا وزوجي الحمل مجدداً، فذهبت إلى الطبيبة للفحص، وقالت: إن المبايض منفوخة، وتلزمها حبوب منع الحمل grac",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        },
+        {
+          "title": "التوعية بمتلازمة تكيس المبايض",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/PCOS.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6531,
+      "category": "الجراحة العامة والتجميل",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nمشكلتي بأن وجهي صغير ونحيف، وأنا أريد وجهي مشدودا وعريضا، جربت استعمال الزيوت، مثل زيت الحلبة، وجربت استعمال الخلطات والماسكات لشد الوجه، واستعملت الكريمات مثل كريم الخميرة لنفخ الخدود، وغيرها من المستحضرات ",
+      "attached_sources": [
+        {
+          "title": "اضطرابات العين",
+          "publisher": "دليل MSD الطبي (بالعربية) · العيون",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%8A%D9%86"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6702,
+      "category": "الصحة البدنية",
+      "question": "السلام عليكم.\n\nشاب عمري 25 سنة، منذ بضع سنوات وأنا أقضي ساعات طويلة أمام الحاسوب خاصة في الأشهر الأخيرة أصبحت لا أفارقه أبدا إلاّ وقت النوم، فأنا لا أضيع وقتي، بل وأقضي كلّ هذا الوقت في العمل، أو في التعلّم على الإنترنت.\n\nمشكلتي أنّني أشعر ",
+      "attached_sources": [
+        {
+          "title": "السرطان",
+          "publisher": "منظمة الصحة العالمية · الأورام",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/cancer"
+        },
+        {
+          "title": "السرطان",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأورام",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%B3%D9%91%D9%8E%D8%B1%D8%B7%D8%A7%D9%86"
+        },
+        {
+          "title": "اضطرابات العين",
+          "publisher": "دليل MSD الطبي (بالعربية) · العيون",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%8A%D9%86"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6899,
+      "category": "الطب البديل",
+      "question": "السلام عليكم\n\nأشكركم على هذا الموقع المفيد، أسأل الله أن يجعله في ميزان حسناتكم.\n\nأنا فتاة أبلغ من العمر 29 عاما، متزوجة من سنة وأربعة شهور، ودورتي غير منتظمة منذ أيام البلوغ، حملت مرتين وأجهضتهما، الأول كان في أول شهر من زواجي ولم يستمر إل",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 5010,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأنا سيدة متزوجة، طفلي عمره تسعة أشهر، ظهرت لديه الأسنان العلوية والسفلية، ويستطيع الجلوس فقط دون أن يحبو، فهل هذا الوضع طبيعي في عمره، وما هو السن الذي يحبو فيه الطفل؟\n\nأفيدوني جزاكم الله خيراً.",
+      "attached_sources": [
+        {
+          "title": "تسوس الأسنان",
+          "publisher": "وزارة الصحة السعودية · الأسنان",
+          "url": "https://www.moh.gov.sa/awarenessplateform/OralHealth/Pages/DentalCaries.aspx"
+        },
+        {
+          "title": "نمو الطفل",
+          "publisher": "وزارة الصحة السعودية · الأطفال",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChildsHealth/Pages/ChildGrowth.aspx"
+        },
+        {
+          "title": "تغذية الطفل",
+          "publisher": "وزارة الصحة السعودية · الأطفال",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChildsHealth/Pages/ChildNutrition.aspx"
+        },
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 7530,
+      "category": "أمراض الجلدية",
+      "question": "أعاني من تجمع نسيج كأنه قطني في منطقة السرة وأسفل الظهر يظهر بشكل عام، وخاصة عند ارتداء ملابس قطنية، ولا توجد أي حكة، علماً أني كثير العرق وقيامي بتطهير هذه المناطق بالعديد من المطهرات . فهل هذا نوع من مرض جلدي أم ماذا ؟",
+      "attached_sources": [
+        {
+          "title": "ألم في الظهر: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/back-pain/symptoms-causes/syc-20369906"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 9,
+      "category": "أمراض الجهاز العصبي",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nلو سمحتم: أنا تقدمت لخطبة فتاة, ولما سألت عنها علمت أنها أجرت عملية زراعة النخاع, وعندها مرض بلاستيك أنيميا, فهل إذا ارتبطت بها يؤثر ذلك على الأطفال, أو يتوارثونه منها؟\n\nوجزاكم الله خيرا.",
+      "attached_sources": [
+        {
+          "title": "الأنيميا (فقر الدم): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anemia/symptoms-causes/syc-20351360"
+        },
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        },
+        {
+          "title": "صحة الأطفال",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأطفال",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 27,
+      "category": "أمراض الدم والأورام",
+      "question": "السلام عليكم\n\nتنتابني رعشة مفرطة في الأطراف في الحالات التالية.\n-عندما يخطئ الإمام وأعدله.\n-إذا قدت سيارات في المحلات العامة، ولا أعاني من أي عرض غير الرعشة فقط.\nوإذا استخدمت اندرال 40 تختفي الأعراض.\nالرجاء شاكراً التشخيص والعلاج.",
+      "attached_sources": [
+        {
+          "title": "التوعية بالسكتة الدماغية",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Stroke.aspx"
+        },
+        {
+          "title": "التصلب اللويحي",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/MultipleSclerosis.aspx"
+        },
+        {
+          "title": "اضطرابات الدماغ والحبل الشوكي والأعصاب",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأعصاب",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%BA-%D9%88%D8%A7%D9%84%D8%AD%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A-%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B5%D8%A7%D8%A8"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 432,
+      "category": "أمراض الرأس",
+      "question": "السلام عليكم\n\nكنت أصلي العشاء بجانب سريري، وعندما رفعت رأسي للسجود ضرب رأسي بحافة السرير بقوة، وتألمت بشدة، وبعدها توجهت للنوم، واليوم استيقظت وأنا أشعر بدوخة وغثيان، وقلبي يدق بسرعة.\n\nصرت خائفة من أن يكون حدث لي نزيف دماغي أو كسر، لا قدر ا",
+      "attached_sources": [
+        {
+          "title": "اضطرابات الدماغ والحبل الشوكي والأعصاب",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأعصاب",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%BA-%D9%88%D8%A7%D9%84%D8%AD%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A-%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B5%D8%A7%D8%A8"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2156,
+      "category": "أمراض العضلات",
+      "question": "السلام عليكم\n\nقبل 5 شهور -تقريبا- كنت أركض وسقطت على ظهري، والألم كان شديدا لدقائق ثم ذهب، والآن كل فترة أحس بألم بسيط، ويأتيني ذات الألم مع الدورة الشهرية، هل يمكن أن يظهر في المستقبل شيء كبير؟ خاصة وأنا لم أذهب للمستشفى، وحينما أصحو من ال",
+      "attached_sources": [
+        {
+          "title": "الأنيميا (فقر الدم): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anemia/symptoms-causes/syc-20351360"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        },
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2535,
+      "category": "أمراض العظام",
+      "question": "السلام عليكم\nجزاكم الله خيرا على ما تقدمونه في هذا الموقع، وجعله في ميزان حسناتكم.\n\nأنا أم لشابين أعمارهم23 و20 سنة، لكن يعانون من وجود كتف أعلى من كتف، لأسباب، أما الكبير فللجلوس على الحائط ولفترات طويلة أمام الكمبيوتر، وأيضا وهو في سن 13 ",
+      "attached_sources": [
+        {
+          "title": "صحة الفم",
+          "publisher": "منظمة الصحة العالمية · الأسنان",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/oral-health"
+        },
+        {
+          "title": "تسوس الأسنان",
+          "publisher": "وزارة الصحة السعودية · الأسنان",
+          "url": "https://www.moh.gov.sa/awarenessplateform/OralHealth/Pages/DentalCaries.aspx"
+        },
+        {
+          "title": "اضطرابات الفم والأسنان",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأسنان",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D9%81%D9%85-%D9%88%D8%A7%D9%84%D8%A3%D8%B3%D9%86%D8%A7%D9%86"
+        },
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 3470,
+      "category": "أمراض الغدد والهرمونات",
+      "question": "السلام عليكم.\n\nأعاني من أورام غدية ليفية كثيرة في الثدي بأحجام كبيرة وصغيرة، مع ألم، هل يجب إزالتها؟ وهل لها خطورة إذا تركتها؟ وما هي أسباب تكاثر الأورام؟ هل بسبب عدم اتباع نظام غذائي صحي؟ وما هو النظام الغذائي المناسب؟",
+      "attached_sources": [
+        {
+          "title": "التوعية بسرطان الثدي",
+          "publisher": "وزارة الصحة السعودية · الأورام",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/BreastCancer.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6644,
+      "category": "الجراحة العامة والتجميل",
+      "question": "السلام عليكم.\n\nالمرجو منكم إيضاح بعض المعلومات عن إمكانية إجراء عملية جراحية للقفص الصدري، علماً بحدوث تشوه بسيط في العظام العلوية، وبالضبط عظمتان، وذلك منذ الصغر، حيث أخذتا شكلاً متقعراً، وهل هذه العملية مكلفة وخطيرة؟",
+      "attached_sources": [
+        {
+          "title": "التوعية بالربو",
+          "publisher": "وزارة الصحة السعودية · الصدر والتنفس",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Asthma.aspx"
+        },
+        {
+          "title": "الربو",
+          "publisher": "منظمة الصحة العالمية · الصدر والتنفس",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/asthma"
+        },
+        {
+          "title": "مرض الانسداد الرئوي المزمن",
+          "publisher": "منظمة الصحة العالمية · الصدر والتنفس",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd)"
+        },
+        {
+          "title": "الربو: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · الصدر والتنفس",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/asthma/symptoms-causes/syc-20369653"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6712,
+      "category": "الصحة البدنية",
+      "question": "السلام عليكم.\n\nعمري 38 سنة، لا أعاني من أمراض مزمنة.\n\nعندي مرض ديسك، مع فتق نواة لبية بين الفقرة الرابعة والخامسة، مع تنميل، وألم يزيد مع الوقوف لفترة طويلة في القدم اليسرى فقط، أتاني المرض منذ حوالي سنة ونصف نتيجة حمل شيء ثقيل.\n\nوعملت رنين",
+      "attached_sources": [
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 7166,
+      "category": "الطب البديل",
+      "question": "السلام عليكم.\n\nأختي متزوجة منذ خمس سنوات، ولم ترزق بأطفال حتى الآن، ولديها تكيس وضعف في التبويض، وقد قامت بالرقية مؤخراً هي وزوجها لعل الله أن يسهل الحمل، وبعد أن قامت بالرقية أصابها نزيف لمدة خمسة أيام دون سبب طبي، فهل هذا طبيعي؟!\n\nعلماً ب",
+      "attached_sources": [
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        },
+        {
+          "title": "صحة الأطفال",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأطفال",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84"
+        },
+        {
+          "title": "أمراض الكلى المزمنة",
+          "publisher": "وزارة الصحة السعودية · الكلى والمسالك البولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/CKD.aspx"
+        },
+        {
+          "title": "اضطرابات الكلى",
+          "publisher": "دليل MSD الطبي (بالعربية) · الكلى والمسالك البولية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D9%83%D9%84%D9%89"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 12169,
+      "category": "شئون طبية ومشاكل متفرقة",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nمشكلتي بدأت عندما أجريت كشفا طبيا لأقيد نفسي بنقابة المحامين، ومن هذه الكشوف هو تحليل المخدرات، ولا بد من التبول أمام الدكتور، ومن هنا شعرت بالخجل ولم أتبول، وقال لي: احضر في اليوم التالي، وعندما ذهبت حاولت",
+      "attached_sources": [
+        {
+          "title": "اضطرابات القلق: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anxiety/symptoms-causes/syc-20350961"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 4833,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "السلام عليكم.\n\nعندي طفل بعمر سنة وشهر، تمت ولادته بسبعة أشهر، وأموره طبيعية والحمد لله، لكن قبل أيام شعرت بجمجمة طفلي بجانب أذنه من الخلف طرية.\n\nعلما أن طفلي توأم وأخاه جمجمته ليست طرية، وشعرت بجمجمة طفلي بعد وقوعه من السرير بعد يومين، ولاح",
+      "attached_sources": [
+        {
+          "title": "اضطرابات القلق: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anxiety/symptoms-causes/syc-20350961"
+        },
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        },
+        {
+          "title": "نمو الطفل",
+          "publisher": "وزارة الصحة السعودية · الأطفال",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChildsHealth/Pages/ChildGrowth.aspx"
+        },
+        {
+          "title": "تغذية الطفل",
+          "publisher": "وزارة الصحة السعودية · الأطفال",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChildsHealth/Pages/ChildNutrition.aspx"
+        },
+        {
+          "title": "صحة الأطفال",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأطفال",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 28,
+      "category": "أمراض الدم والأورام",
+      "question": "السلام عليكم\n\nأعاني من برودة في الجسم خصوصا الأطراف وأعلى الظهر مع صداع، وإذا تعرضت للمكيف وقت النوم أستيقظ وأشعر بتعب وضعف في الجسم، مع العلم أنني أجريت تحاليل الغدة وفقر الدم والسكر التراكمي والفيتامينات، وكانت كلها سليمة ما عدا نقص في في",
+      "attached_sources": [
+        {
+          "title": "الأنيميا (فقر الدم): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anemia/symptoms-causes/syc-20351360"
+        },
+        {
+          "title": "مشاكل الغدة الدرقية",
+          "publisher": "وزارة الصحة السعودية · السكري والغدد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/ThyroidDiseases.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 1784,
+      "category": "أمراض العضلات",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأنا شاب أصبت بكسر في الترقوة ليلة 2 من نوفمبر، وكان آخر فحص أو مراقبة أجراها لي الطبيب بعد الكسر يوم 13 ديسمبر، أي بعد حوالي 41 يوما، وقال: إن وضع الكسر جيد، ولا زال القليل ليلتأم، وأعطاني موعدا آخر، لكنه لم",
+      "attached_sources": [
+        {
+          "title": "الإسعافات الأولية للحروق",
+          "publisher": "وزارة الصحة السعودية · الطوارئ والإسعافات الأولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/FirstAid/Pages/Burns.aspx"
+        },
+        {
+          "title": "الإختناق (الغصة)",
+          "publisher": "وزارة الصحة السعودية · الطوارئ والإسعافات الأولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/FirstAid/Pages/Choking.aspx"
+        },
+        {
+          "title": "الطوارئ والإسعافات الأولية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الطوارئ والإسعافات الأولية",
+          "url": "https://www.msdmanuals.com/ar/home/first-aid"
+        },
+        {
+          "title": "الإصابات والتسمم",
+          "publisher": "دليل MSD الطبي (بالعربية) · الطوارئ والإسعافات الأولية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A5%D8%B5%D8%A7%D8%A8%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D8%AA%D9%91%D9%8E%D8%B3%D9%85%D9%91%D9%8F%D9%85"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2481,
+      "category": "أمراض العظام",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأود أن أستشيركم في موضوع طبي يتعلق حقيقةً بيدي اليسرى التي أجريت لها عمليةً جراحيةً قبل 12 سنةً على مستوى الكوع، حيث كان عمري حينها 10 سنوات.\n\nثم أصيبت بالتيبس، مما اضطرني لعمل علاج طبيعي لفرد الكوع، واستعا",
+      "attached_sources": [
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 3856,
+      "category": "الأدوية والمستحضرات",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nلاحظت على نفسي عندما كنت أتناول السيروكسات جرعة 50 ملجم باليوم، عدم الاكتراث واللامبالاة، وتكرار الأفكار الانتحارية بصورة مخيفة وغير مسبوقة، والتصرف دون تفكير، وتأكدت أن هذه الأعراض من السيروكسات عندما قرأت",
+      "attached_sources": [
+        {
+          "title": "التوعية بالاكتئاب",
+          "publisher": "وزارة الصحة السعودية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/Depression.aspx"
+        },
+        {
+          "title": "الاكتئاب: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · الصحة النفسية",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/depression/symptoms-causes/syc-20356007"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6639,
+      "category": "الجراحة العامة والتجميل",
+      "question": "أريد التخلص من الزوائد الجلدية في منطقة الظهر وتحت الإبطين.",
+      "attached_sources": [
+        {
+          "title": "الاضطرابات الجلدية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الجلدية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AC%D9%84%D8%AF%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6711,
+      "category": "الصحة البدنية",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nنريد من الدكتور محمد عبد العليم -حفظه الله ورعاه- إجابة شاملة لفوائد الرياضة للأمراض النفسية والعصبية، وأي أنواع الرياضة أكثرها فائدة للحالة النفسي؟\n\nوجزاكم الله خيرا.",
+      "attached_sources": [
+        {
+          "title": "الصحة النفسية",
+          "publisher": "منظمة الصحة العالمية · الصحة النفسية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/mental-health-strengthening-our-response"
+        },
+        {
+          "title": "الصحة النفسية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الصحة النفسية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%B3%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6796,
+      "category": "الطب البديل",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nهل زيت الورد آمن الاستعمال تحت العين؟ وهل يزيل الهالات السوداء؟ علما أني لما أستخدمه يكون ساخن فهل هذا طبيعي؟ أم عندي حساسية منه؟",
+      "attached_sources": [
+        {
+          "title": "حساسية الفول السوداني",
+          "publisher": "وزارة الصحة السعودية · الحساسية والمناعة",
+          "url": "https://www.moh.gov.sa/awarenessplateform/HealthyLifestyle/Pages/PeanutsAllergy.aspx"
+        },
+        {
+          "title": "اضطرابات الحساسية والجهاز المناعي",
+          "publisher": "دليل MSD الطبي (بالعربية) · الحساسية والمناعة",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B9%D9%8A%D9%91%D9%8E%D8%A9"
+        },
+        {
+          "title": "اضطرابات العين",
+          "publisher": "دليل MSD الطبي (بالعربية) · العيون",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%8A%D9%86"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 12073,
+      "category": "شئون طبية ومشاكل متفرقة",
+      "question": "غلّاية الماء البلاستيكية هل تسبب أضراراً؟ لأني سمعت أنه إذا اجتمع الماء الحار مع البلاستيك فإنه يسبب السرطان.",
+      "attached_sources": [
+        {
+          "title": "السرطان",
+          "publisher": "منظمة الصحة العالمية · الأورام",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/cancer"
+        },
+        {
+          "title": "السرطان",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأورام",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%B3%D9%91%D9%8E%D8%B1%D8%B7%D8%A7%D9%86"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6300,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأحضرت قريبتي ماء زمزم معها من الديار المقدسة في قنينة كبيرة من المصانع التي تبيع ماء زمزم للحجاج، فهل يصح إعطاء ماء زمزم لطفل رضيع عمره 4 شهور؟ وهل يجب غليه مسبقا؟ وهل تخزينه في البلاستيك مع ظروف السفر -حرا",
+      "attached_sources": [
+        {
+          "title": "نمو الطفل",
+          "publisher": "وزارة الصحة السعودية · الأطفال",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChildsHealth/Pages/ChildGrowth.aspx"
+        },
+        {
+          "title": "تغذية الطفل",
+          "publisher": "وزارة الصحة السعودية · الأطفال",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChildsHealth/Pages/ChildNutrition.aspx"
+        },
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 95,
+      "category": "أمراض الباطنية والصدر",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nجزاكم الله خيرا على هذا الموقع المفيد.\n\nأجريت عملية إزالة ورم من البطن فوق البنكرياس، وفي العملية وجد الطبيب أن الغدد اللمفاوية متضخمة في البطن، فأخد منها عينة للتحليل، بالإضافة إلى تحليل الورم، وبعد 17 يوم",
+      "attached_sources": [
+        {
+          "title": "اضطرابات العين",
+          "publisher": "دليل MSD الطبي (بالعربية) · العيون",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%8A%D9%86"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 9831,
+      "category": "أمراض الجلدية",
+      "question": "السلام عليكم.\nأريد أن أعرف هل من علاج لحب الشباب الذي ملأ ظهري؟ ذهبت إلى الطبيب ووصف لي حبوب (دوكسيمسين)، لكن لم أر أي تحسن.",
+      "attached_sources": [
+        {
+          "title": "حب الشباب (البثور): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/acne/symptoms-causes/syc-20368047"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 4,
+      "category": "أمراض الجهاز العصبي",
+      "question": "السلام عليكم\n\nأنا بنت عمري 23 سنة، ولدت مع مرض s.m.a ضمور عضلات الشوكي، لمدة سنة عشت بوزن كيلو فقط؛ لأني لا أستطيع الرضاعة من أمي، أو أي حليب آخر، فأي شيء يدخل معدتي أستفرغه فورا.\n\nوكانت عندي مشاكل في التنفس وكنت بين الحياة والموت، والدكاتر",
+      "attached_sources": [
+        {
+          "title": "اضطرابات الدماغ والحبل الشوكي والأعصاب",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأعصاب",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%BA-%D9%88%D8%A7%D9%84%D8%AD%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A-%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B5%D8%A7%D8%A8"
+        },
+        {
+          "title": "مرض الانسداد الرئوي المزمن",
+          "publisher": "منظمة الصحة العالمية · الصدر والتنفس",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd)"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 46,
+      "category": "أمراض الدم والأورام",
+      "question": "السلام عليكم\n\nعمري 23 سنة، منذ سنة أو أكثر أعاني من برودة في الأطراف، ونوم وتعب أثناء القيام بأي عمل مجهد، وضيق في الصدر، ودقات قلبي قوية جدا، حتى إني أشعر بدوخة وعدم القدرة على الوقوف!\n\nأحيانا أحس بحرارة في جسمي، وعصبية غير إرادية، ومنذ سن",
+      "attached_sources": [
+        {
+          "title": "السمنة وزيادة الوزن",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/obesity-and-overweight"
+        },
+        {
+          "title": "مشاكل الغدة الدرقية",
+          "publisher": "وزارة الصحة السعودية · السكري والغدد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/ThyroidDiseases.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 625,
+      "category": "أمراض الرأس",
+      "question": "أعاني من شد خلف الرأس فوق الرقبة بالتحديد، أحس كأن هناك أحدا يقوم بشد شعري للأسفل، ويكون ذلك إذا كنت جالسة، أو واقفة فقط، أما إذا استلقيت على السرير، وثبت رأسي على المخدة، فلا أحس بشيء.\n\nمع العلم بأن لدي ضعف نظر، وألبس نظارة منذ 3 أسابيع، و",
+      "attached_sources": [
+        {
+          "title": "الصحة النفسية",
+          "publisher": "منظمة الصحة العالمية · الصحة النفسية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/mental-health-strengthening-our-response"
+        },
+        {
+          "title": "الاكتئاب: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · الصحة النفسية",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/depression/symptoms-causes/syc-20356007"
+        },
+        {
+          "title": "الصحة النفسية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الصحة النفسية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%B3%D9%8A%D9%91%D9%8E%D8%A9"
+        },
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2364,
+      "category": "أمراض العضلات",
+      "question": "حملت أوزاناً ثقيلة لتمرين الصدر فتمزق كتفي، وأتناول مسكنات حالياً، فهل سأشفى بشكل نهائي بدون علاج طبيعي؟!",
+      "attached_sources": [
+        {
+          "title": "التوعية بالربو",
+          "publisher": "وزارة الصحة السعودية · الصدر والتنفس",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Asthma.aspx"
+        },
+        {
+          "title": "الربو",
+          "publisher": "منظمة الصحة العالمية · الصدر والتنفس",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/asthma"
+        },
+        {
+          "title": "مرض الانسداد الرئوي المزمن",
+          "publisher": "منظمة الصحة العالمية · الصدر والتنفس",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/chronic-obstructive-pulmonary-disease-(copd)"
+        },
+        {
+          "title": "الربو: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · الصدر والتنفس",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/asthma/symptoms-causes/syc-20369653"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2516,
+      "category": "أمراض العظام",
+      "question": "السلام عليكم.\n\nأنا فتاة عمري 20 سنة، كنت أعاني من ورم عظمي عظماني في كاحلي لمدة 5 سنوات، والأطباء لا يعرفون ما هو المرض، لكن السنة الماضية -والحمد لله- اكتشفوا المرض، وتم استئصاله.\n\nالآن وبعد مرور حوالي 8 شهور، لاحظت بؤرة صغيرة في العظم، وب",
+      "attached_sources": [
+        {
+          "title": "السرطان",
+          "publisher": "منظمة الصحة العالمية · الأورام",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/cancer"
+        },
+        {
+          "title": "التوعية بالسرطان",
+          "publisher": "وزارة الصحة السعودية · الأورام",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Cancer.aspx"
+        },
+        {
+          "title": "التوعية بسرطان الثدي",
+          "publisher": "وزارة الصحة السعودية · الأورام",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/BreastCancer.aspx"
+        },
+        {
+          "title": "السرطان",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأورام",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%B3%D9%91%D9%8E%D8%B1%D8%B7%D8%A7%D9%86"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2804,
+      "category": "أمراض الغدد والهرمونات",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأشكر القائمين على هذا الموقع، وأتمنى أن أجد الرد الطبي الذي يريحني ويضع حلا لمشكلتي.\n\nتقريباً منذ 8 سنوات عندما حصل لدي التهاب في اللوز وصديد فتورمت لدي الغدة اللمفاوية اليمنى، وكانت تؤلمني، وعند أخذ المضاد",
+      "attached_sources": [
+        {
+          "title": "التوعية بالتهاب القولون التقرحي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UlcerativeColitis.aspx"
+        },
+        {
+          "title": "تسوس الأسنان",
+          "publisher": "وزارة الصحة السعودية · الأسنان",
+          "url": "https://www.moh.gov.sa/awarenessplateform/OralHealth/Pages/DentalCaries.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 4552,
+      "category": "الأدوية والمستحضرات",
+      "question": "السلام عليكم ورحمة الله وبركاته..\n\nسمعت أنه لا يجب إزالة الشعر في أيام الدورة، ولا يجب أن تمارس المرأة التمارين الرياضية خلال تلك الفترة، كذلك يجب أن تمتنع عن الاستحمام في أول 3 أيام من الدورة، فهل هذا صحيح؟ وهل شرب مغلي النعناع يؤدي لتخفيف",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        },
+        {
+          "title": "صحة المرأة",
+          "publisher": "دليل MSD الطبي (بالعربية) · النساء والتوليد",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%A3%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6564,
+      "category": "الجراحة العامة والتجميل",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nجزاكم الله خيراً أيها الاستشاريون على جهودكم المبذولة.\n\nأنا سيدة أرسلت لكم استشارة سابقة رقمها: 2289878، بخصوص أمي التي تبلغ من العمر 72 سنة، والتي كانت تعاني من خروج الرحم بمقدار حبة برتقالة خارج الجسم، وقد",
+      "attached_sources": [
+        {
+          "title": "التوعية بالتهاب المسالك البولية",
+          "publisher": "وزارة الصحة السعودية · الكلى والمسالك البولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UrinaryTractInfection.aspx"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        },
+        {
+          "title": "اضطرابات السبيل البولي",
+          "publisher": "دليل MSD الطبي (بالعربية) · الكلى والمسالك البولية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B3%D8%A8%D9%8A%D9%84-%D8%A7%D9%84%D8%A8%D9%88%D9%84%D9%8A"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 7174,
+      "category": "الطب البديل",
+      "question": "السلام عليكم ورحمة الله وبركاته\nصديقي يعمل في ضيعة فلاحية بمكان ناءٍ به الكثير من الأفاعي والعقارب والحشرات السامة، ومعه عائلته المتكوّنة من طفلة لا يتجاوز عمرها العامين، وطفل في حدود الرابعة، فكيف يبعدها عنه؟ وكيف تكون الإسعافات الأولية عن",
+      "attached_sources": [
+        {
+          "title": "الإسعافات الأولية للحروق",
+          "publisher": "وزارة الصحة السعودية · الطوارئ والإسعافات الأولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/FirstAid/Pages/Burns.aspx"
+        },
+        {
+          "title": "الطوارئ والإسعافات الأولية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الطوارئ والإسعافات الأولية",
+          "url": "https://www.msdmanuals.com/ar/home/first-aid"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 11903,
+      "category": "شئون طبية ومشاكل متفرقة",
+      "question": "السلام عليكم\n\nلدي ألم في منطقة العانة، كان يأت ويذهب، منذ فترة استمر معي الألم يوميا، أحس بألم بالمنطقة عند الضغط عليها، وحرقة عند التبول، وازداد الألم بعد كي عنق الرحم كيا كميائيا (كيا للمرة الثانية).\n\nعملت تحليل بول ووجدوا فيه كريات دم حم",
+      "attached_sources": [
+        {
+          "title": "حب الشباب (البثور): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/acne/symptoms-causes/syc-20368047"
+        },
+        {
+          "title": "أمراض الكلى المزمنة",
+          "publisher": "وزارة الصحة السعودية · الكلى والمسالك البولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/CKD.aspx"
+        },
+        {
+          "title": "التوعية بالتهاب المسالك البولية",
+          "publisher": "وزارة الصحة السعودية · الكلى والمسالك البولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UrinaryTractInfection.aspx"
+        },
+        {
+          "title": "اضطرابات الكلى",
+          "publisher": "دليل MSD الطبي (بالعربية) · الكلى والمسالك البولية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D9%83%D9%84%D9%89"
+        },
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 5345,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "السلام عليكم\n\nابني عمره سبعة أشهر -والحمد لله-، طلع له سِنَّان في الفك السفلي، لكن أحس أن رأسه غير ثابت، ودائما يميله إلى الجنب، وهو صغير في الأربعين قال الدكتور: إن فتحة رأسه الأمامية كبيرة قليلا، وهذا لأنه ليس عنده كالسيوم. وبدأت أعطيه بي",
+      "attached_sources": [
+        {
+          "title": "التوعية بالسكتة الدماغية",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Stroke.aspx"
+        },
+        {
+          "title": "التصلب اللويحي",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/MultipleSclerosis.aspx"
+        },
+        {
+          "title": "اضطرابات الدماغ والحبل الشوكي والأعصاب",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأعصاب",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%BA-%D9%88%D8%A7%D9%84%D8%AD%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A-%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B5%D8%A7%D8%A8"
+        },
+        {
+          "title": "النظم الغذائية الصحية",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/healthy-diet"
+        },
+        {
+          "title": "السمنة وزيادة الوزن",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/obesity-and-overweight"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 94,
+      "category": "أمراض الباطنية والصدر",
+      "question": "السلام عليكم ورحمة الله وبركاته.\nأود أن أشكركم جزيل الشكر على مساعدتكم الدائمة لنا.\n\nفي بداية شهر سبتمبر أحسست بوجع في الجانب الأيسر من بطني، وإحساس بالقيء لمدة يومين، وعند زيارتي للطبيب اتضح أنني مصابة بالتهاب البنكرياس من النوع (ب)، ودخلت",
+      "attached_sources": [
+        {
+          "title": "متلازمة القولون المتهيج: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/irritable-bowel-syndrome/symptoms-causes/syc-20360016"
+        },
+        {
+          "title": "اضطرابات القلق: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anxiety/symptoms-causes/syc-20350961"
+        },
+        {
+          "title": "التوعية بالتهاب القولون التقرحي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UlcerativeColitis.aspx"
+        },
+        {
+          "title": "أمراض الكلى المزمنة",
+          "publisher": "وزارة الصحة السعودية · الكلى والمسالك البولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/CKD.aspx"
+        },
+        {
+          "title": "التوعية بالتهاب المسالك البولية",
+          "publisher": "وزارة الصحة السعودية · الكلى والمسالك البولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UrinaryTractInfection.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 7891,
+      "category": "أمراض الجلدية",
+      "question": "أعاني من وجود كمية دهون في الرأس والحواجب (إكزيما مدهنة) وأدت لتساقط الكثير من شعري، وأحياناً أهرش في أماكن هذه الدهون، وحتى شعر الحاجب يتساقط، أخذت العديد من الأدوية والشامبوهات لكن بلا فائدة.\n\nأفيدونا أفادكم الله.",
+      "attached_sources": [
+        {
+          "title": "التهاب الجلد التأتبي (الإكزيما): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/atopic-dermatitis-eczema/symptoms-causes/syc-20353273"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 55,
+      "category": "أمراض الدم والأورام",
+      "question": "السلام عليكم.\n\nأنا سيدة أبلغ من العمر 35 وعندي ولدان، قبل ثلاثة أشهر تقريبا شعرت بتنميل في القدمين واليدين، وبرودة في الأطراف، وسرعة في دقات القلب، وصداع خلف الرأس لمدة دقيقة، ثم عدت طبيعية، وتكررت هذه الحالة بعد شهرين بصورة أشد.\n\nذهبت إلى ",
+      "attached_sources": [
+        {
+          "title": "التهاب الحلق: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/sore-throat/symptoms-causes/syc-20351635"
+        },
+        {
+          "title": "مشاكل الغدة الدرقية",
+          "publisher": "وزارة الصحة السعودية · السكري والغدد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/ThyroidDiseases.aspx"
+        },
+        {
+          "title": "السكري من النوع الثاني: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · السكري والغدد",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/type-2-diabetes/symptoms-causes/syc-20351193"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 114,
+      "category": "أمراض الرأس",
+      "question": "لدي ثلاثة أيام أعاني من صداع جانبي الرأس من الخلف، خاصة جهة اليسار، عندما أضغط عليه أشعر بانتفاخ بسيط، وعوار عند الضغط على جانبي الرأس، ومن الأمام كذلك يؤلمني، دخلت على قوقل، فقرأت أنه ورم، وكلام كثير، وخفت ووسوست، تعبت، وأنا على هذا الحال ",
+      "attached_sources": [
+        {
+          "title": "التوعية بارتفاع ضغط الدم",
+          "publisher": "وزارة الصحة السعودية · القلب والشرايين",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Hypertension.aspx"
+        },
+        {
+          "title": "ارتفاع ضغط الدم",
+          "publisher": "منظمة الصحة العالمية · القلب والشرايين",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/hypertension"
+        },
+        {
+          "title": "ارتفاع ضغط الدم: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · القلب والشرايين",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/high-blood-pressure/symptoms-causes/syc-20373410"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2131,
+      "category": "أمراض العضلات",
+      "question": "السلام عليكم\n\nعمري 22 سنة، منذ أسبوعين وأنا أشعر بتنميل وثقل في الجانب الأيمن من الرأس، بدأ من وسط الرأس، واستمر لعدة أيام، ثم امتد الثقل إلى فوق الأذن وما حولها، وخلف الرأس والفكين، ويزيد الألم عند السجود، ويخف عند الضغط عليه باليد، علماً ",
+      "attached_sources": [
+        {
+          "title": "اضطرابات الأذن والأنف والحنجرة",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأنف والأذن والحنجرة",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D8%B0%D9%86-%D9%88%D8%A7%D9%84%D8%A3%D9%86%D9%81-%D9%88%D8%A7%D9%84%D8%AD%D9%86%D8%AC%D8%B1%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2582,
+      "category": "أمراض العظام",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأنا أعاني من ألم من اليد اليمنى، وذلك عند تكسري في صغري، وكان التكسر ابتعاد عظام الكتف عن بعضها، وبعد سنة من التكسر أحسست بألم في اليد اليمنى، وفي رقبتي ألم شديد، خاصة عند العمل، وأحياناً من لا شيء!\n\nحين ين",
+      "attached_sources": [
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 3491,
+      "category": "أمراض الغدد والهرمونات",
+      "question": "السلام عليكم.\n\nأعاني من غدة لمفاوية في الرقبة تحت الفك الأيسر غير مؤلمة ومحسوسة فقط عند اللمس منذ سنة، وقد نزل وزني تقريبا 3 كيلو خلال هذه السنة.\n\nذهبت للطبيب، فوصف لي مضادا حيويا لمدة أسبوع، ولم أستفد، فراجعته وعملت تحليل الدم cbc، فكانت ا",
+      "attached_sources": [
+        {
+          "title": "السرطان",
+          "publisher": "منظمة الصحة العالمية · الأورام",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/cancer"
+        },
+        {
+          "title": "السرطان",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأورام",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%B3%D9%91%D9%8E%D8%B1%D8%B7%D8%A7%D9%86"
+        },
+        {
+          "title": "السمنة وزيادة الوزن",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/obesity-and-overweight"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 4310,
+      "category": "الأدوية والمستحضرات",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأنا فتاة عمري 16 سنة، ومنذ البلوغ وأنا أعاني من اضطرابات في الدورة الشهرية، حيث إنها تتجدد كل 15 يوما تقريبا، وأحيانا 8 أيام أو 18 يوما على الأكثر.\n\nذهبت إلى طبيبة فأخبرتني أن لدي كيسا صغيرا في المبيض، فوصفت",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        },
+        {
+          "title": "التوعية بمتلازمة تكيس المبايض",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/PCOS.aspx"
+        },
+        {
+          "title": "وفيات الأمهات",
+          "publisher": "منظمة الصحة العالمية · النساء والتوليد",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/maternal-mortality"
+        },
+        {
+          "title": "صحة المرأة",
+          "publisher": "دليل MSD الطبي (بالعربية) · النساء والتوليد",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%A3%D8%A9"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6638,
+      "category": "الجراحة العامة والتجميل",
+      "question": "أيهما أفضل لاستئصال البواسير والناسور والشق الشرجي، الجراحة التقليدية أم بالأشعة تحت الحمراء أو ما يسمى بالليزر؟",
+      "attached_sources": [
+        {
+          "title": "التوعية بالارتجاع المريئي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GERD.aspx"
+        },
+        {
+          "title": "التوعية بالتهاب القولون التقرحي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UlcerativeColitis.aspx"
+        },
+        {
+          "title": "مرض الإسهال",
+          "publisher": "منظمة الصحة العالمية · الجهاز الهضمي",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/diarrhoeal-disease"
+        },
+        {
+          "title": "الاضطرابات الهضمية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الجهاز الهضمي",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D9%87%D8%B6%D9%85%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6781,
+      "category": "الصحة البدنية",
+      "question": "السلام عليكم ورحمة الله.\n\nمن صغري كنت أُعاني قليلاً من النحافة، لكن بعد أن تناولت دواءً فاتحاً للشهية تخلصت منها، إلا أن الذراعين بدأ عليهم فقط تغير ملحوظ ولا أعرف السبب.\n\nفكرت أن أدخل رياضة كمال الأجسام لكن يلزمها مصاريف كثيرة، فأريد أن أع",
+      "attached_sources": [
+        {
+          "title": "النظم الغذائية الصحية",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/healthy-diet"
+        },
+        {
+          "title": "السمنة وزيادة الوزن",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/obesity-and-overweight"
+        },
+        {
+          "title": "التوعية بالغذاء الصحي",
+          "publisher": "وزارة الصحة السعودية · التغذية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/HealthyLifestyle/Pages/HealthyEatingHabits.aspx"
+        },
+        {
+          "title": "التغذية",
+          "publisher": "دليل MSD الطبي (بالعربية) · التغذية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D8%BA%D8%B0%D9%8A%D8%A9"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6929,
+      "category": "الطب البديل",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأعاني من السمنة, فوصف لي بعض الأصدقاء شرب منقوع عشبة السنامكي, فأريد أن أعرف هل تنحف حقا؟ وما هي أضرارها وكيفية استعمالها؟ هل أغلي الأوراق أو القرون؟ وكم مرة وكم يوم أداوم عليها؟ حيث إنه توجد أحاديث كثيرة ع",
+      "attached_sources": [
+        {
+          "title": "السمنة وزيادة الوزن",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/obesity-and-overweight"
+        },
+        {
+          "title": "التوعية بالغذاء الصحي",
+          "publisher": "وزارة الصحة السعودية · التغذية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/HealthyLifestyle/Pages/HealthyEatingHabits.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 5283,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nابني عمره سنة وأربعة أشهر، نحيف، يزحف ولا يستند على شيء كي يقف، أخذته لأكثر من دكتور أطفال، وعملنا أشعة وقالوا كل شيء سليم، أعطوني فيتامين (د) استخدمه منذ أن كان عمره 5 شهور، وأعطوه حديدا وكالسيوم، ولا أرى ",
+      "attached_sources": [
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        },
+        {
+          "title": "صحة الأطفال",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأطفال",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 97,
+      "category": "أمراض الباطنية والصدر",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nيعطيك العافية يا دكتور، أشعر منذ نحو 20 يوما بألم متوسط وأحيانا خفيف في الظهر أسفل الكتف الأيمن بحوالي 20 إلى 25 سم، كلما ابتلعت لعابي أو شربة من سائل أو لقمة، ومكان الإحساس متنقل وليس ثابتا، وأحيانا نادرا ",
+      "attached_sources": [
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        },
+        {
+          "title": "التوعية بالارتجاع المريئي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GERD.aspx"
+        },
+        {
+          "title": "التوعية بالتهاب القولون التقرحي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UlcerativeColitis.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 7345,
+      "category": "أمراض الجلدية",
+      "question": "السلام عليكم.\n\nأنا شاب عمري 20 سنة، لدي ناسور عصعصي منذ ثلاث سنوات، كان خفيفاً نوعاً ما، منذ ما يقارب السنة من الآن أصبحت مع الجلوس أحس بتغيرات بذهني، أشبه بصداع، اشتد علي قبل 5 شهور، مع بداية الدراسة والجلوس المتكرر، الأعراض الحسية خفيفة ن",
+      "attached_sources": [
+        {
+          "title": "التوعية بالسكتة الدماغية",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Stroke.aspx"
+        },
+        {
+          "title": "التصلب اللويحي",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/MultipleSclerosis.aspx"
+        },
+        {
+          "title": "اضطرابات الدماغ والحبل الشوكي والأعصاب",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأعصاب",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%BA-%D9%88%D8%A7%D9%84%D8%AD%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A-%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B5%D8%A7%D8%A8"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 10,
+      "category": "أمراض الجهاز العصبي",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nعمري 36 عاما، أعاني من أن الشق الأيمن في جسمي به ثقل، يدي لا تتحرك تلقائيا وتتوازن مع اليد اليسرى، وأجر رجلي في المشي، وينخلع الحذاء المفتوح من قدمي، مع فتور.\n\nذهبت لطبيب مخ وأعصاب فقام بفحصي سريريا، وعمل رن",
+      "attached_sources": [
+        {
+          "title": "التوعية بالسكتة الدماغية",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Stroke.aspx"
+        },
+        {
+          "title": "التصلب اللويحي",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/MultipleSclerosis.aspx"
+        },
+        {
+          "title": "اضطرابات الدماغ والحبل الشوكي والأعصاب",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأعصاب",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%BA-%D9%88%D8%A7%D9%84%D8%AD%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A-%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B5%D8%A7%D8%A8"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        },
+        {
+          "title": "حالات السحب والاستدعاء للأدوية",
+          "publisher": "الهيئة العامة للغذاء والدواء (السعودية) · الأدوية",
+          "url": "https://www.sfda.gov.sa/ar/drugs_circulars_withdrawal"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 41,
+      "category": "أمراض الدم والأورام",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nشكراً على جهودكم الجبارة في موقعكم الرائع.\n\nأبلغ من العمر (25) سنة، وأعاني من برودة بسيطة في الأطراف، وألم مرافق لتخثر الدم، فحينما أنزل يدي أو أجلس يتغير لون اليد وأشعر بالثقل والتنميل إذا لم أحرك أحد أطراف",
+      "attached_sources": [
+        {
+          "title": "اضطرابات الدماغ والحبل الشوكي والأعصاب",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأعصاب",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%BA-%D9%88%D8%A7%D9%84%D8%AD%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A-%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B5%D8%A7%D8%A8"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 779,
+      "category": "أمراض الرأس",
+      "question": "بسم الله الرحمن الرحيم\nالسلام عليكم ورحمة الله وبركاته، وجزاكم الله خيراً على عملكم الطيب.\nأشعر بطقطقة في عظام الرأس بشكل مستمر حين أكون موجهة رأسي في اتجاه معين، ثم أديره أسمع صوت الطقطقة، كذلك أشعر بها عندما أضع يدي على رأسي، ثم ينتقل الأ",
+      "attached_sources": [
+        {
+          "title": "التهاب الجيوب الأنفية الحاد: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/acute-sinusitis/symptoms-causes/syc-20351671"
+        },
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "الصمم وفقدان السمع",
+          "publisher": "منظمة الصحة العالمية · الأنف والأذن والحنجرة",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/deafness-and-hearing-loss"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2537,
+      "category": "أمراض العظام",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nيوم الخميس مساءً، أبي -حفظه الله- تعرض لحادث، إذ أغلق باب حديدي على طرف أصبعه السبابة، وهي الآن متورمة، وتوجد بها علامة في كلا الجانبين في اللحمة والظفر، وهي تؤلمه كثيرا، بماذا تنصحونه؟\n\nجزاكم الله خيرا.",
+      "attached_sources": [
+        {
+          "title": "النظم الغذائية الصحية",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/healthy-diet"
+        },
+        {
+          "title": "السمنة وزيادة الوزن",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/obesity-and-overweight"
+        },
+        {
+          "title": "التوعية بالغذاء الصحي",
+          "publisher": "وزارة الصحة السعودية · التغذية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/HealthyLifestyle/Pages/HealthyEatingHabits.aspx"
+        },
+        {
+          "title": "التغذية",
+          "publisher": "دليل MSD الطبي (بالعربية) · التغذية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D8%BA%D8%B0%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 3117,
+      "category": "أمراض الغدد والهرمونات",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأنا فتاة عمري 21 سنة، غير متزوجة.\n\nمشكلتي أن في أوقات معينة يكون جسمي باردا وعاديا، لكن وجهي يكون وكأنه مشتعل ومحترق لدرجة أن وجهي وخدودي تصبح حمراء، وأتأذى لو أتتني الحالة في وقت النوم، لدرجة أن بعض الأحيا",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6561,
+      "category": "الجراحة العامة والتجميل",
+      "question": "السلام عليكم\n\nأنا شاب بعمر 26 سنة، لا أعاني من الضغط أو السكر، وإنما عندي جرح دائري في اليد فوق الكوع بحجم حبة البازلاء.\n\nعلماً أن الجرح عميق نسبياً، والكلام هذا منذ شهر، ثم الجرح التأم، وكون طبقة نسيج جديدة، والمشكلة أن لونه وردي أو أحمر، ",
+      "attached_sources": [
+        {
+          "title": "التوعية بارتفاع ضغط الدم",
+          "publisher": "وزارة الصحة السعودية · القلب والشرايين",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Hypertension.aspx"
+        },
+        {
+          "title": "ارتفاع ضغط الدم",
+          "publisher": "منظمة الصحة العالمية · القلب والشرايين",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/hypertension"
+        },
+        {
+          "title": "ارتفاع ضغط الدم: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · القلب والشرايين",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/high-blood-pressure/symptoms-causes/syc-20373410"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6780,
+      "category": "الصحة البدنية",
+      "question": "السلام عليكم ورحمة الله وبركاته..\n\nأنا شاب عمري (34 سنة)، ووزني (75 كغ)، وطولي (178 سم)، ولم أمارس الرياضة أبداً، والآن أريد تنمية عضلاتي قليلاً، فهل يمكن ذلك أم لا؟\n\nثانياً: ماذا يخسر الإنسان بعد الجماع لمرة واحدة مع الزوجة؟ وإذا أراد إعاد",
+      "attached_sources": [
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 7134,
+      "category": "الطب البديل",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nبارك الله فيكم على هذا الموقع، أنا فتاة أبلغ من العمر 23 سنة، أعاني من الشك في الآخرين، وقلة الثقة بالناس حتى صديقاتي، وهذا الشعور ملازماً لي منذ أن كنت طفلة وتأزمت حالتي النفسية بعد فقدان أخي الأصغر بحادث ",
+      "attached_sources": [
+        {
+          "title": "الصحة النفسية",
+          "publisher": "منظمة الصحة العالمية · الصحة النفسية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/mental-health-strengthening-our-response"
+        },
+        {
+          "title": "الصحة النفسية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الصحة النفسية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%B3%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 11696,
+      "category": "شئون طبية ومشاكل متفرقة",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأرجو مساعدتي، فأنا أعاني من ارتفاع درجة الحرارة أثناء النوم، وبدون تعرق، وازدياد في ضربات القلب، وقد أجريت تحاليل للدم والغدة الدرقية، ولم يكن هناك شيء، علما أني راجعت الكثير من الأطباء ولم أحصل على نتيجة، و",
+      "attached_sources": [
+        {
+          "title": "مشاكل الغدة الدرقية",
+          "publisher": "وزارة الصحة السعودية · السكري والغدد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/ThyroidDiseases.aspx"
+        },
+        {
+          "title": "ارتفاع ضغط الدم",
+          "publisher": "منظمة الصحة العالمية · القلب والشرايين",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/hypertension"
+        },
+        {
+          "title": "ارتفاع ضغط الدم: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · القلب والشرايين",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/high-blood-pressure/symptoms-causes/syc-20373410"
+        },
+        {
+          "title": "التوعية بارتفاع ضغط الدم",
+          "publisher": "وزارة الصحة السعودية · القلب والشرايين",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Hypertension.aspx"
+        },
+        {
+          "title": "أمراض القلب والأوعية والشرايين",
+          "publisher": "وزارة الصحة السعودية · القلب والشرايين",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/CardiovascularDiseases.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 5239,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "ولد ابن عمي عندما ولد عثروا على خصية واحدة له في كيس الصفن، وبعمل أشعة وجدوا الأخرى في المنطقة بين الفخذ والبطن.\n\nالآن هو عمره سنتان وأشهر، والطبيب قرر استعمال الهرمونات المحفزة للهرمونات الذكرية، فهل هذا مناسب، أم أنها الجراحة؟ وإلى متى تظ",
+      "attached_sources": [
+        {
+          "title": "مشاكل الغدة الدرقية",
+          "publisher": "وزارة الصحة السعودية · السكري والغدد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/ThyroidDiseases.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 8199,
+      "category": "أمراض الجلدية",
+      "question": "السلام عليكم.. دكتور محمد:\n\nأنا عمري 21 سنة، مشكلتي بدأت عندما كنت طالبًا في التوجيهي (آخر سنة دراسية في المدرسة) كان عمري حوالي 17 عامًا، ظهرت مجموعة من الحبوب على وجهي بشكل كبير، وقد اعتقدت بأنه حب شباب؛ فلم أعره أهمية، لكن بدأ يتطور مع ا",
+      "attached_sources": [
+        {
+          "title": "حب الشباب (البثور): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/acne/symptoms-causes/syc-20368047"
+        },
+        {
+          "title": "الاضطرابات الجلدية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الجلدية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AC%D9%84%D8%AF%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 57,
+      "category": "أمراض الدم والأورام",
+      "question": "السلام عليكم ورحمة الله تعالى وبركاته\n\nأولاً: أشكركم على هذا الموقع المهم والذي -بإذن الله- سيكون سبباً في حل كثير من المشاكل.\n\nأريد أن أطرح عليكم مشكلة تخص الوالدة، حيث أنها تعاني من برودة وثقل وتنميل في الرأس، وتقول إنها أحياناً عند الاست",
+      "attached_sources": [
+        {
+          "title": "اضطرابات القلق: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anxiety/symptoms-causes/syc-20350961"
+        },
+        {
+          "title": "اضطرابات الأذن والأنف والحنجرة",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأنف والأذن والحنجرة",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D8%B0%D9%86-%D9%88%D8%A7%D9%84%D8%A3%D9%86%D9%81-%D9%88%D8%A7%D9%84%D8%AD%D9%86%D8%AC%D8%B1%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2145,
+      "category": "أمراض العضلات",
+      "question": "السلام عليكم\n\nمشكلتي هي: أنني أعاني من ألم في صدري، ووخز، وألم مستمر في الغالب من الجهة اليمنى واليسرى، وألم في القلب عند التنفس، أو عند أخذ نفس عميق، مع دوخة ورعاف، ولكن ليس بشكل دائم، وعندما أضغط بإصبعي في منتصف صدري؛ أحس بألم، وأحيانا يك",
+      "attached_sources": [
+        {
+          "title": "التوعية بارتفاع ضغط الدم",
+          "publisher": "وزارة الصحة السعودية · القلب والشرايين",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Hypertension.aspx"
+        },
+        {
+          "title": "ارتفاع ضغط الدم",
+          "publisher": "منظمة الصحة العالمية · القلب والشرايين",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/hypertension"
+        },
+        {
+          "title": "ارتفاع ضغط الدم: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · القلب والشرايين",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/high-blood-pressure/symptoms-causes/syc-20373410"
+        },
+        {
+          "title": "أمراض القلب والأوعية والشرايين",
+          "publisher": "وزارة الصحة السعودية · القلب والشرايين",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/CardiovascularDiseases.aspx"
+        },
+        {
+          "title": "أمراض القلب والأوعية الدموية",
+          "publisher": "منظمة الصحة العالمية · القلب والشرايين",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2528,
+      "category": "أمراض العظام",
+      "question": "منذ حوالي أسبوع أثناء عودتي من العمل أصبت على الطريق الدائري بطلق ناري أسفل الركبة بالقدم اليمنى، وبعد عمل الأشعة تبين أن الجسم المعدني استقر على عظمة الساق، قام الطبيب الجراح بتنظيف الجرح، وأعطاني بعض الأدوية على أن أعيد تنظيف الجرح يوميًا",
+      "attached_sources": [
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 3833,
+      "category": "الأدوية والمستحضرات",
+      "question": "السلام عليكم.\n\n\nدكتور محمد عبدالعليم -حفظك الله-، الآن أتناول السبراليكس والديناكسيت بانتظام، والحمد لله نتيجته لا بأس بها.\n\nأود استشارتكم: هل يمكن تناول دواء موتيفال لعلاج شد البطن (أعراض نفسوجسدية)؟ علما أنها تلازمني حتى دون أي أعراض قلق ",
+      "attached_sources": [
+        {
+          "title": "اضطرابات القلق: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anxiety/symptoms-causes/syc-20350961"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6552,
+      "category": "الجراحة العامة والتجميل",
+      "question": "السلام عليكم.\n\nأجريت عملية جراحية منذ سنة ونصف لاستخراج حصى من الجانب الأيسر، إلا أنني ما زلت أحس بألم جرح العملية أحيانا كثيرة، خاصة عند بذل أي مجهود، وأحيانا دون مجهود.\n\nأرجو الرد، وفقكم الله لما فيه الخير.",
+      "attached_sources": [
+        {
+          "title": "حصوات في الكلى: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/kidney-stones/symptoms-causes/syc-20355755"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6749,
+      "category": "الصحة البدنية",
+      "question": "السلام عليكم.\n\nأحب ممارسة الرياضة، وأمارسها ثلات مرات أسبوعياً، هل هناك ضرر أن ألعب الرياضة وقت الدورة الشهرية، مثل: الهرولة والتمارين السويدية، ووضع حزام البطن الرجاج على البطن أثناء الدورة الشهرية؟",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        },
+        {
+          "title": "التوعية بمتلازمة تكيس المبايض",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/PCOS.aspx"
+        },
+        {
+          "title": "وفيات الأمهات",
+          "publisher": "منظمة الصحة العالمية · النساء والتوليد",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/maternal-mortality"
+        },
+        {
+          "title": "صحة المرأة",
+          "publisher": "دليل MSD الطبي (بالعربية) · النساء والتوليد",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%A3%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 5067,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nابني منذ خمسة أيام يعاني من ارتفاع في درجة الحرارة تصل إلى (39)، مع ألم في الركبة يمتد إلى القدم، ألم شديد لدرجة البكاء.\n\nذهبت به إلى الأطباء، فأخبروني أنه برد بالقدم بسبب التكييف، ما هو العلاج الأنسب له؟ وه",
+      "attached_sources": [
+        {
+          "title": "نزلات البرد: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/common-cold/symptoms-causes/syc-20351605"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 10083,
+      "category": "أمراض الجلدية",
+      "question": "السلام عليكم\n\nقبل 4 سنوات عندما كنت في الـ16 من عمري، كانت بشرتي بيضاء صافية فيها حبوب قليلة، قمت باستخدام بعض الكريمات ليلا وهي بوندز، والنهاري توب شيرلي، فير اند لوفلي، كنت أستخدمها ليلا وأغسل وجهي صباحا، في أحد الأيام قمت بخلط جميع هذه ا",
+      "attached_sources": [
+        {
+          "title": "التوعية بالصدفية",
+          "publisher": "وزارة الصحة السعودية · الجلدية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/Psoriasis.aspx"
+        },
+        {
+          "title": "التوعية بالبهاق",
+          "publisher": "وزارة الصحة السعودية · الجلدية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/Vitiligo.aspx"
+        },
+        {
+          "title": "الاضطرابات الجلدية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الجلدية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AC%D9%84%D8%AF%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 1,
+      "category": "أمراض الجهاز العصبي",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأنا شاب، أختي تعاني من التهاب بالنخاع الشوكي، وتشعر بكهرباء باليد اليسرى، وعدم اتزان وتعب عند المشي، بعد إجراء الرنين المغناطيسي اتضح أن النخاع متضرر.\n\nالأدوية التي استعملتها : كرتيزون، وليركا، ثم أوقفتهم، ف",
+      "attached_sources": [
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 1556,
+      "category": "أمراض الرأس",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأنا من أسبوع أعاني من ألم في الرأس في الجنب الأيسر، وهذا الألم يأتيني خلف الأذن اليسرى، وعدم اتزان وأنا أمشي، أحس أني سأسقط، مع العلم أن هذا أتاني مرة عندما كان أخي يعلمني قيادة السيارة، وجعلني أمشي أول مرة ",
+      "attached_sources": [
+        {
+          "title": "اضطرابات الأذن والأنف والحنجرة",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأنف والأذن والحنجرة",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D8%B0%D9%86-%D9%88%D8%A7%D9%84%D8%A3%D9%86%D9%81-%D9%88%D8%A7%D9%84%D8%AD%D9%86%D8%AC%D8%B1%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2368,
+      "category": "أمراض العضلات",
+      "question": "أنا فتاة عمري 23 عاماً، أعاني من حموضة وحرقان وفقدان للشهية، وأجريت منظاراً فتبين أن لدي فتقاً بالحجاب الحاجز وارتجاعاً بالمريء، والفتق من الدرجة الثالثة، وقد أجريت استئصالاً للمرارة قبل سنتين، فهل يضيق الفتق مع الحمية الغذائية وعدم النوم ب",
+      "attached_sources": [
+        {
+          "title": "داء الارتجاع المعدي المريئي: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/gerd/symptoms-causes/syc-20361940"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2566,
+      "category": "أمراض العظام",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأصبت بكسر عظمي في منطقة الفخذ، وتم تثبيت العظم بصفيحة معدنية، وتكونت تكلسات زائدة حول منطقة الكسر وتم إزالة الصفيحة المعدنية قبل ثلاثة سنوات، ويوجد الآن تكلسات زائدة حول منطقة الكسر مما جعل نومي على الجنب ال",
+      "attached_sources": [
+        {
+          "title": "الإسعافات الأولية للحروق",
+          "publisher": "وزارة الصحة السعودية · الطوارئ والإسعافات الأولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/FirstAid/Pages/Burns.aspx"
+        },
+        {
+          "title": "الإختناق (الغصة)",
+          "publisher": "وزارة الصحة السعودية · الطوارئ والإسعافات الأولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/FirstAid/Pages/Choking.aspx"
+        },
+        {
+          "title": "الطوارئ والإسعافات الأولية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الطوارئ والإسعافات الأولية",
+          "url": "https://www.msdmanuals.com/ar/home/first-aid"
+        },
+        {
+          "title": "الإصابات والتسمم",
+          "publisher": "دليل MSD الطبي (بالعربية) · الطوارئ والإسعافات الأولية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A5%D8%B5%D8%A7%D8%A8%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D8%AA%D9%91%D9%8E%D8%B3%D9%85%D9%91%D9%8F%D9%85"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2658,
+      "category": "أمراض الغدد والهرمونات",
+      "question": "السلام عليكم.\n\nكيف يُعالج اضطراب الهرمونات؟ أعرف شخصا يعاني من اضطراب فيها بين الحين والآخر، ويتغير شكل جسمه، ولا يلاحظ الكثيرون هذا التغير، ولكن من يراه كثيرا فقط يلاحظه، وعندما سألته عن سبب هذا التغير، قال لي: اضطراب في الهرمونات، وهو لا ",
+      "attached_sources": [
+        {
+          "title": "السكري",
+          "publisher": "وزارة الصحة السعودية · السكري والغدد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Diabetes.aspx"
+        },
+        {
+          "title": "مشاكل الغدة الدرقية",
+          "publisher": "وزارة الصحة السعودية · السكري والغدد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/ThyroidDiseases.aspx"
+        },
+        {
+          "title": "داء السكري",
+          "publisher": "منظمة الصحة العالمية · السكري والغدد",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/diabetes"
+        },
+        {
+          "title": "السكري من النوع الثاني: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · السكري والغدد",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/type-2-diabetes/symptoms-causes/syc-20351193"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 3869,
+      "category": "الأدوية والمستحضرات",
+      "question": "السلام عليكم.\n\nمتزوجة منذ 3 أشهر، وبسبب ضغط الدم صرفت لي حبوب منع الحمل (سيرازيت)، نزلت الدورة كالعادة، ومع ثاني يوم بدأت بأخذ الحبوب، استمرت الدورة لمدة 4 أيام، وانقطعت بالجفاف، في اليوم 14 من الدورة نزلت مرة أخرى لمدة 4 أيام، وبعدها بـ 6 ",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6548,
+      "category": "الجراحة العامة والتجميل",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nقبل 13 يومًا من كتابة هذا السؤال خضعت لعملية استئصال لكتلة في العنق، أسفل الفك السفلي، من الجهة اليسرى، وتبين لاحقًا بعد التشريح أنها بسبب مرض الدرن، أو سل الغدد الليمفاوية.\n\nومنذ اليوم الذي أجريت فيه العمل",
+      "attached_sources": [
+        {
+          "title": "التوعية بالسكتة الدماغية",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Stroke.aspx"
+        },
+        {
+          "title": "التصلب اللويحي",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/MultipleSclerosis.aspx"
+        },
+        {
+          "title": "اضطرابات الدماغ والحبل الشوكي والأعصاب",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأعصاب",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%BA-%D9%88%D8%A7%D9%84%D8%AD%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A-%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B5%D8%A7%D8%A8"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6680,
+      "category": "الصحة البدنية",
+      "question": "السلام عليكم\n\nهذه الرسالة منذ شهرين تقريبا، أحاول إرسالها وأتمنى أن أنجح هذه المرة، أعتقد أنني أعاني من متلازمة ما قبل الحيض، لم أعرف من حالتي النفسية أو من تغيير الجو، أو من اقتراب الدورة، كثيرا ما أعاني من أعراض نفسية وجسدية مختلفة في فتر",
+      "attached_sources": [
+        {
+          "title": "الصحة النفسية",
+          "publisher": "منظمة الصحة العالمية · الصحة النفسية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/mental-health-strengthening-our-response"
+        },
+        {
+          "title": "الصحة النفسية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الصحة النفسية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%B3%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 11964,
+      "category": "شئون طبية ومشاكل متفرقة",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأولاً: أنا فتاة عمري 18 سنة.\n\nثانياً: سوف أطرح الأحداث التي حصلت لي، لما كنت في التاسعة من عمري ذهبت إلى السوق مع والدتي، وأمضينا وقتا طويلا في السوق، وعلى ما أظن أني كنت متعبة فحدث لي إغماء، وبذات العمر ساف",
+      "attached_sources": [
+        {
+          "title": "الصحة النفسية",
+          "publisher": "منظمة الصحة العالمية · الصحة النفسية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/mental-health-strengthening-our-response"
+        },
+        {
+          "title": "الصحة النفسية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الصحة النفسية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%B3%D9%8A%D9%91%D9%8E%D8%A9"
+        },
+        {
+          "title": "التوعية بالتهاب القولون التقرحي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UlcerativeColitis.aspx"
+        },
+        {
+          "title": "مرض الإسهال",
+          "publisher": "منظمة الصحة العالمية · الجهاز الهضمي",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/diarrhoeal-disease"
+        },
+        {
+          "title": "الاضطرابات الهضمية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الجهاز الهضمي",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D9%87%D8%B6%D9%85%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6290,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأنا سيدة لدي طفل عمره 4 شهور، يعاني من الحساسية أو الطفح الجلدي، وحبوب حمراء صغيرة على الجلد، وأحياناً على الوجه، وفي المناطق التي لا تتعرض للتهوية، مثل: تحت الرقبة، وفي الحلق، والإبط، وعلى البطن، تكون خفيف",
+      "attached_sources": [
+        {
+          "title": "التهاب الحلق: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/sore-throat/symptoms-causes/syc-20351635"
+        },
+        {
+          "title": "الأنيميا (فقر الدم): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anemia/symptoms-causes/syc-20351360"
+        },
+        {
+          "title": "التهاب الجلد التأتبي (الإكزيما): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/atopic-dermatitis-eczema/symptoms-causes/syc-20353273"
+        },
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        },
+        {
+          "title": "صحة الأطفال",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأطفال",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 96,
+      "category": "أمراض الباطنية والصدر",
+      "question": "السلام عليكم.\n\nأنا عمري 17سنة، قبل 4 أشهر كنت أعاني من ألم طفيف في البنكرياس، أما الآن أصبحت أعاني من ألم حاد في الظهر في المنطقة العلوية ومنطقة البنكرياس، مع فقدان الشهية وانتفاخ في البطن، هل هي أعراض سرطان البنكرياس?",
+      "attached_sources": [
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        },
+        {
+          "title": "التوعية بالارتجاع المريئي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GERD.aspx"
+        },
+        {
+          "title": "التوعية بالتهاب القولون التقرحي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UlcerativeColitis.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 8978,
+      "category": "أمراض الجلدية",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأنا شاب أبلغ من العمر 35 عامًا، متزوجًولدي أطفال من سكان قطاع غزة، واكتشفت قبل أيام وعن طريق البحث عن المشاكل والمواقف التي أمرُّ بها وأتعرض لها في الحياة أنني أعاني من شيء اسمه الرهاب الاجتماعي، فعلى سبيل ا",
+      "attached_sources": [
+        {
+          "title": "اضطرابات القلق: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anxiety/symptoms-causes/syc-20350961"
+        },
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        },
+        {
+          "title": "صحة الأطفال",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأطفال",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 93,
+      "category": "أمراض الدم والأورام",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nزوجتي تعاني من برودة في الأطراف، وخصوصاً في فصل الشتاء، حيث تصل البرودة إلى حد التثلج كما تقول، وكما أنا أحس بذلك.\n\nهذه المشكلة تسببت في الكثير من المتاعب لزوجتي.\n\nقرأت في إحدى الاستشارات في موقعكم حالة مشا",
+      "attached_sources": [
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2327,
+      "category": "أمراض العضلات",
+      "question": "السلام عليكم\n\nأعاني منذ حوالي 4 أشهر من تنميل أسفل الرقبة، وتنميل كذلك في اليد اليسرى، وألم في اليد اليسرى خاصة عند حمل الأشياء، ولو كانت هذه الأشياء خفيفة أو بسيطة، في الأول كان الألم خفيفا، وبدأ الألم والتنميل يزداد يوما عن يوم، كنت أظن أ",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2520,
+      "category": "أمراض العظام",
+      "question": "السلام عليكم\n\nأنا عندي تقوس في ساقي اليسرى، ظهر قبل عامين تقريبا؛ مما أدى إلى خشونة في الركبة.\n\nالسؤال: هل عملية تبديل مفصل الركبة تزيل تقوس الساق، أو أن عملية تعديل تقوس الساق تشفى من خشونة الركبة؟ أم أنه يجب علي عمل العمليتين؟ وكم يستغرق ",
+      "attached_sources": [
+        {
+          "title": "الفصال العظمي: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/osteoarthritis/symptoms-causes/syc-20351925"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 4693,
+      "category": "الأدوية والمستحضرات",
+      "question": "السلام عليكم ورحمة الله وبركاته.\nسؤالي بخصوص حبوب زيت كبد الحوت، فما هي فوائدها؟ وهل يمكن لأي شخص تناولها؟ وهل ينبغي أن توصف من قبل الطبيب أم يمكن تناولها دون الاستشارة؟ خصوصاً أنها مكمل غذائي، وكم مرة تؤخذ في اليوم؟\nوشكراً.",
+      "attached_sources": [
+        {
+          "title": "التوعية بالصدفية",
+          "publisher": "وزارة الصحة السعودية · الجلدية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/Psoriasis.aspx"
+        },
+        {
+          "title": "التوعية بالبهاق",
+          "publisher": "وزارة الصحة السعودية · الجلدية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/Vitiligo.aspx"
+        },
+        {
+          "title": "الاضطرابات الجلدية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الجلدية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AC%D9%84%D8%AF%D9%8A%D9%91%D9%8E%D8%A9"
+        },
+        {
+          "title": "التوعية بالارتجاع المريئي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GERD.aspx"
+        },
+        {
+          "title": "التوعية بالتهاب القولون التقرحي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UlcerativeColitis.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6685,
+      "category": "الصحة البدنية",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nجزاكم الله كل خير، وأتمنى الجواب على سؤالي، عمري 34 سنة، تاجر، طبعي عصبي وسريع، قلق منذ صغري لأبسط الأسباب وأتفهها، حتى النقاش والاستهزاء أحتفظ به بخاطري ويضرني.\n\nالتحقت بصالة الرياضة بعد انقطاع لمدة 6 سنوا",
+      "attached_sources": [
+        {
+          "title": "اضطرابات القلق: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anxiety/symptoms-causes/syc-20350961"
+        },
+        {
+          "title": "اضطرابات الدماغ والحبل الشوكي والأعصاب",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأعصاب",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%BA-%D9%88%D8%A7%D9%84%D8%AD%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A-%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B5%D8%A7%D8%A8"
+        },
+        {
+          "title": "أمراض العيون",
+          "publisher": "وزارة الصحة السعودية · العيون",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/EyesDiseases.aspx"
+        },
+        {
+          "title": "اضطرابات العين",
+          "publisher": "دليل MSD الطبي (بالعربية) · العيون",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%8A%D9%86"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 4991,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "السلام عليكم.\n\nأخي رضيع في الشهر الأول من عمره، لاحظنا في كثير من المرات أنه يفزع ويثبت نظره في مكان ما، ويبكي بكاء شديدا، فما سبب ذلك؟\n\nأرجو التوضيح، وشكرا.",
+      "attached_sources": [
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 8984,
+      "category": "أمراض الجلدية",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nالاستشارة الأولى: أعاني منذ الصغر من فرط التعرق بشكل غير طبيعي في مناطق راحة اليدين, والقدمين, والإبطين, والوجه, دون وجود سبب يؤدي إلى التعرق الزائد, وحتى لو كان الجو ليس حارًا, أو أثناء الراحة وعدم بذل مجه",
+      "attached_sources": [
+        {
+          "title": "التوعية بالصدفية",
+          "publisher": "وزارة الصحة السعودية · الجلدية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/Psoriasis.aspx"
+        },
+        {
+          "title": "التوعية بالبهاق",
+          "publisher": "وزارة الصحة السعودية · الجلدية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/Vitiligo.aspx"
+        },
+        {
+          "title": "الاضطرابات الجلدية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الجلدية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AC%D9%84%D8%AF%D9%8A%D9%91%D9%8E%D8%A9"
+        },
+        {
+          "title": "الصحة النفسية",
+          "publisher": "منظمة الصحة العالمية · الصحة النفسية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/mental-health-strengthening-our-response"
+        },
+        {
+          "title": "الاكتئاب: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · الصحة النفسية",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/depression/symptoms-causes/syc-20356007"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 91,
+      "category": "أمراض الدم والأورام",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأعاني من برد شديد في أطرافي -الكفين والرجلين- لافت للنظر، فدائماً يداي باردتان حتى في وقت الحر، مما يسبب لي حرجاً كبيراً عند التسليم على الأشخاص، لا أدري هل ذلك يرجع إلى فقر الدم، أو إلى أشياء أخرى لا سمح ا",
+      "attached_sources": [
+        {
+          "title": "نزلات البرد: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/common-cold/symptoms-causes/syc-20351605"
+        },
+        {
+          "title": "الأنيميا (فقر الدم): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anemia/symptoms-causes/syc-20351360"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 184,
+      "category": "أمراض الرأس",
+      "question": "السلام عليكم\n\nكنت أصلي العشاء بجانب سريري، وعندما رفعت رأسي للسجود ضرب رأسي بحافة السرير بقوة، وتألمت بشدة، وبعدها توجهت للنوم، واليوم استيقظت وأنا أشعر بدوخة وغثيان، وقلبي يدق بسرعة.\n\nصرت خائفة من أن يكون حدث لي نزيف دماغي أو كسر، لا قدر ا",
+      "attached_sources": [
+        {
+          "title": "اضطرابات الدماغ والحبل الشوكي والأعصاب",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأعصاب",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%BA-%D9%88%D8%A7%D9%84%D8%AD%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A-%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B5%D8%A7%D8%A8"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2350,
+      "category": "أمراض العضلات",
+      "question": "السلام عليكم ورحمة الله وبركاته,,,\n\nأولا: جزاكم الله كل الخير, وأتمنى من الله أن يجعل عملكم هذا في ميزان حسناتكم, اللهم اغفر لهم, واجعلهم بكل صحة وسلامة.\n\nلدي مشكلة طيبة وهى كالآتي:\nلدي فتق في البطن أعلى الخصية اليمنى, بدأ عندي منذ 5 سنوات،",
+      "attached_sources": [
+        {
+          "title": "التوعية بالارتجاع المريئي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GERD.aspx"
+        },
+        {
+          "title": "التوعية بالتهاب القولون التقرحي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UlcerativeColitis.aspx"
+        },
+        {
+          "title": "مرض الإسهال",
+          "publisher": "منظمة الصحة العالمية · الجهاز الهضمي",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/diarrhoeal-disease"
+        },
+        {
+          "title": "الاضطرابات الهضمية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الجهاز الهضمي",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D9%87%D8%B6%D9%85%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2586,
+      "category": "أمراض العظام",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nجزيتم خيرا على جهودكم، وجعلها الله في ميزان حسناتكم.\n\nأمي تعاني من نقص كريات الدم البيضاء، وبالتالي نقص المناعة، وأصبحت سريعة العدوى، وغالبا مرهقة، وقد تم عمل خزعة من نخاع العظم، وكانت النتيجة ضعفا في النخا",
+      "attached_sources": [
+        {
+          "title": "حساسية الفول السوداني",
+          "publisher": "وزارة الصحة السعودية · الحساسية والمناعة",
+          "url": "https://www.moh.gov.sa/awarenessplateform/HealthyLifestyle/Pages/PeanutsAllergy.aspx"
+        },
+        {
+          "title": "اضطرابات الحساسية والجهاز المناعي",
+          "publisher": "دليل MSD الطبي (بالعربية) · الحساسية والمناعة",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B9%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2731,
+      "category": "أمراض الغدد والهرمونات",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأنا سيدة متزوجة منذ 15سنة، لدي ثلاثة أطفال، ومشكلتي أنني أشعر بأعراض بين فترة وأخرى، تصاحبها آلام تحت منطقة الإبط، وأيضا تصاحبني آلام بالصدر في الجانب الأيسر، وآلام مصاحبة فوق الكتف.\n\nلذلك أخاف أن يكون مرض ا",
+      "attached_sources": [
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        },
+        {
+          "title": "السرطان",
+          "publisher": "منظمة الصحة العالمية · الأورام",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/cancer"
+        },
+        {
+          "title": "التوعية بسرطان الثدي",
+          "publisher": "وزارة الصحة السعودية · الأورام",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/BreastCancer.aspx"
+        },
+        {
+          "title": "السرطان",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأورام",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%B3%D9%91%D9%8E%D8%B1%D8%B7%D8%A7%D9%86"
+        },
+        {
+          "title": "صحة الأطفال",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأطفال",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 4731,
+      "category": "الأدوية والمستحضرات",
+      "question": "السلام عليكم ورحمة الله وبركاته.\nهل تفيد الأعشاب الطبيعية في علاج مرض السكري؟",
+      "attached_sources": [
+        {
+          "title": "السكري",
+          "publisher": "وزارة الصحة السعودية · السكري والغدد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Diabetes.aspx"
+        },
+        {
+          "title": "داء السكري",
+          "publisher": "منظمة الصحة العالمية · السكري والغدد",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/diabetes"
+        },
+        {
+          "title": "السكري من النوع الثاني: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · السكري والغدد",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/type-2-diabetes/symptoms-causes/syc-20351193"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6619,
+      "category": "الجراحة العامة والتجميل",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nقمت منذ خمسة أشهر تقريباً بإجراء جراحة لفتح خراج عند منطقة العصعص، وبعدها استمر الجرح فترة طويلة (تقريباً شهر ونصف) حتى التأم لكنه ترك أثرا خفيفا من ورم داخلي صغير جداً، مع إفرازات قليلة أسفل منطقة الجرح بلا",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        },
+        {
+          "title": "التوعية بمتلازمة تكيس المبايض",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/PCOS.aspx"
+        },
+        {
+          "title": "وفيات الأمهات",
+          "publisher": "منظمة الصحة العالمية · النساء والتوليد",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/maternal-mortality"
+        },
+        {
+          "title": "صحة المرأة",
+          "publisher": "دليل MSD الطبي (بالعربية) · النساء والتوليد",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%A3%D8%A9"
+        },
+        {
+          "title": "الإسعافات الأولية للحروق",
+          "publisher": "وزارة الصحة السعودية · الطوارئ والإسعافات الأولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/FirstAid/Pages/Burns.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6658,
+      "category": "الصحة البدنية",
+      "question": "السلام عليكم.\n\nأنا أعاني منذ خمس سنوات من آلام شديدة في الصدر، ومنتشرة في الذراع الأيسر، وعملت أشعة بصبغة على شرايين القلب، وقسطرة، ورسم قلب ورسم بالمجهود -والحمد لله- كلها سليمة، ومنذ ذلك الحين وأنا دائم الذهاب إلى الدكاترة، ودائم القلق، و",
+      "attached_sources": [
+        {
+          "title": "أمراض القلب والأوعية والشرايين",
+          "publisher": "وزارة الصحة السعودية · القلب والشرايين",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/CardiovascularDiseases.aspx"
+        },
+        {
+          "title": "أمراض القلب والأوعية الدموية",
+          "publisher": "منظمة الصحة العالمية · القلب والشرايين",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/cardiovascular-diseases-(cvds)"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6832,
+      "category": "الطب البديل",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nجزاكم الله ألف خير على مساعدة آلاف من الحالات المرضية العضوية والنفسية.\n\nأعاني من الرهاب الاجتماعي والقلق، ونوبات الفزع التي تتمثل بالتسارع في دقات القلب، وضيق التنفس والخوف الشديد والرغبة في الهروب من المكا",
+      "attached_sources": [
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        },
+        {
+          "title": "حالات السحب والاستدعاء للأدوية",
+          "publisher": "الهيئة العامة للغذاء والدواء (السعودية) · الأدوية",
+          "url": "https://www.sfda.gov.sa/ar/drugs_circulars_withdrawal"
+        },
+        {
+          "title": "الصحة النفسية",
+          "publisher": "منظمة الصحة العالمية · الصحة النفسية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/mental-health-strengthening-our-response"
+        },
+        {
+          "title": "الصحة النفسية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الصحة النفسية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%B3%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 11133,
+      "category": "شئون طبية ومشاكل متفرقة",
+      "question": "لماذا يحذر من شرب الماء بعد الأكل مباشرة؟ وهل يفضل شرب الماء مباشرة بعد الانتهاء من ممارسة الرياضة؟\n\nوما هو معدل المدة التي يجب أن يمارسها الشخص يومياً من الرياضة؟ وما مدى صحة ممارسة الرياضة على الدراجة الثابتة؟ (أعضاء الجسم التي تستفيد وال",
+      "attached_sources": [
+        {
+          "title": "النظم الغذائية الصحية",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/healthy-diet"
+        },
+        {
+          "title": "السمنة وزيادة الوزن",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/obesity-and-overweight"
+        },
+        {
+          "title": "التوعية بالغذاء الصحي",
+          "publisher": "وزارة الصحة السعودية · التغذية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/HealthyLifestyle/Pages/HealthyEatingHabits.aspx"
+        },
+        {
+          "title": "التغذية",
+          "publisher": "دليل MSD الطبي (بالعربية) · التغذية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D8%BA%D8%B0%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 9331,
+      "category": "أمراض الجلدية",
+      "question": "السلام عليكم.\n\nبشرتي دهنية، ووجهي يلمع طوال اليوم، حتى بعد غسله، ولكن يكون نظيفًا، علمًا أن الغسول اسمه starville، وأستخدم بعده مرطبًا، وأغسل وجهي مرتين يوميًا، ولكن بلا جدوى، وبعد ساعة تقريبًا من غسله يفرز دهونًأ في منطقة الجبهة والأنف، وت",
+      "attached_sources": [
+        {
+          "title": "حب الشباب (البثور): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/acne/symptoms-causes/syc-20368047"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        },
+        {
+          "title": "اضطرابات الأذن والأنف والحنجرة",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأنف والأذن والحنجرة",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D8%B0%D9%86-%D9%88%D8%A7%D9%84%D8%A3%D9%86%D9%81-%D9%88%D8%A7%D9%84%D8%AD%D9%86%D8%AC%D8%B1%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 8,
+      "category": "أمراض الجهاز العصبي",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nسؤالي: أُجريت لي عملية جراحية لاستئصال كتلةً حول النخاع الشوكي، أسفل منتصف الظهر، العملية أجريت منذ 4 سنواتٍ.\n\nوأنا أعاني من ضعفٍ في قدمي اليسرى وخدرٍ، مصحوباً بألمٍ، خصوصاً في أوقات البرد، فهل من نصيحةٍ؟ وه",
+      "attached_sources": [
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 65,
+      "category": "أمراض الدم والأورام",
+      "question": "السلام عليكم..\n\nفي البداية أشكركم على ردكم الجميل..\n\nولكني أقصد بالفتحات هي وجود شقوق في لساني في وسط اللسان وفي جوانبه ولا أدري ما السبب؟\n\nمع العلم أني ذكرت لكم أني أعاني من التهاب في القولون، وأعصاب في المعدة، وإضافة لذلك فأنا أعاني من بر",
+      "attached_sources": [
+        {
+          "title": "التوعية بالتهاب القولون التقرحي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UlcerativeColitis.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 417,
+      "category": "أمراض الرأس",
+      "question": "السلام عليكم\n\nأنا طالب في الثانوية، عمري 18 سنة، قبل ثلاثة أيام وأنا في المدرسة أثناء الجلوس أحسست بدوار، ووجدت نفسي ملقى على الأرض وكان جسمي يرجف.\n\nذهبت للمستشفى وعملت كل التحليل للدم، وتخطيط القلب، وكانت كلها سليمة، والآن أحس بدوار وطنين ",
+      "attached_sources": [
+        {
+          "title": "اضطرابات العين",
+          "publisher": "دليل MSD الطبي (بالعربية) · العيون",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%8A%D9%86"
+        },
+        {
+          "title": "اضطرابات الأذن والأنف والحنجرة",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأنف والأذن والحنجرة",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%A3%D8%B0%D9%86-%D9%88%D8%A7%D9%84%D8%A3%D9%86%D9%81-%D9%88%D8%A7%D9%84%D8%AD%D9%86%D8%AC%D8%B1%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2291,
+      "category": "أمراض العضلات",
+      "question": "السلام عليكم ورحمة الله وبركاتة.\n\nبدايةً: أود شكركم على ما تقدمونه من خير، فلا أدري حقيقةً كيف كنت سأعيش بدون موقعكم، وكمية الإفادة التي تؤخذ منكم لا تعد ولا تحصى، فجزاكم الله عنا كل خير.\n\nبعد ولادتي بثلاث سنوات ونصف أو أربع، أجريت عملية ال",
+      "attached_sources": [
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 3757,
+      "category": "أمراض الغدد والهرمونات",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأنا شابٌ أبلغ من العمر 27 عاماً، متزوج، مشكلتي تكمن في أنه منذ حوالي سنتين أو ثلاث ظهر في إبطي الأيسر حبة صغيرة، وسرعان ما اختفت، وبعد فترةٍ تعاود الظهور مرةً أخرى بحجمٍ أكبر، واستمر هذا الحال إلى أن عادت ف",
+      "attached_sources": [
+        {
+          "title": "مرض الإسهال",
+          "publisher": "منظمة الصحة العالمية · الجهاز الهضمي",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/diarrhoeal-disease"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 3898,
+      "category": "الأدوية والمستحضرات",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nفتاة، عمري 23 سنة، متزوجة منذ 9 أشهر، وكنت قد تناولت علاج الروكتان قبل زواجي، وقد أنهيت الكورس قبل الزواج بشهر، أي أنه قد مضى على الروكتان 10 أشهر.\n\nسؤالي هو: هل يؤثر الروكتان على الجنين إذا حملت بعد كل هذه",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6691,
+      "category": "الصحة البدنية",
+      "question": "السلام عليكم.\n\nأنا لاعب كمال أجسام، وأعاني من النحافة، مما يجعل لدي صعوبة في تضخيم العضلات، فنصحني الكابتن بتناول مكملات بروتين، فبعض الناس جعلوني أخاف منها، فمنهم من قال: إنها تسبب العقم، ومنهم من قال: تسبب الفشل الكلوي، وأمراضا أخرى، فبما",
+      "attached_sources": [
+        {
+          "title": "النظم الغذائية الصحية",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/healthy-diet"
+        },
+        {
+          "title": "السمنة وزيادة الوزن",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/obesity-and-overweight"
+        },
+        {
+          "title": "التوعية بالغذاء الصحي",
+          "publisher": "وزارة الصحة السعودية · التغذية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/HealthyLifestyle/Pages/HealthyEatingHabits.aspx"
+        },
+        {
+          "title": "التغذية",
+          "publisher": "دليل MSD الطبي (بالعربية) · التغذية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AA%D8%BA%D8%B0%D9%8A%D8%A9"
+        },
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 7100,
+      "category": "الطب البديل",
+      "question": "السلام عليكم\n\nأنا فتاة لست متزوجة، أعاني من انتفاخ في البطن، وغازات ونبض في البطن، ويزداد النبض بعد الأكل، أو في الصباح!\n\nأرى بطني ينبض وكأن قلبي بداخل بطني، ونغزات في جميع أنحاء البطن، وأشعر وكأنني حامل، وعند الاستيقاظ من النوم أجد بطني من",
+      "attached_sources": [
+        {
+          "title": "التوعية بمتلازمة تكيس المبايض",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/PCOS.aspx"
+        },
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6298,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "السلام عليكم.\n\nلدي طفل رضيع بعمر 9 أشهر، تعرض أثناء الولادة لهبوط بالنبض، وبعد الولادة ب3 أيام أصيب بارتفاع بالحرارة، وتشنجات في الأطراف والوجه، القسم الأيسر من الجسم.\n\nبعد أخذه للمستشفى وإجراء (ctscan) تبين أنه يوجد نزف في الدماغ، وتم إبقا",
+      "attached_sources": [
+        {
+          "title": "اضطرابات العين",
+          "publisher": "دليل MSD الطبي (بالعربية) · العيون",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%8A%D9%86"
+        },
+        {
+          "title": "السمنة وزيادة الوزن",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/obesity-and-overweight"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 9326,
+      "category": "أمراض الجلدية",
+      "question": "السلام عليكم.\n\nهل ممارسة العادة السرية تسبب ظهور حبوب في الوجه؟ وعند مراجعة طبيب الجلدية هل سيعرف أن السبب هو العادة السرية؟\n\nوشكراً جزيلاً على جهودكم.",
+      "attached_sources": [
+        {
+          "title": "حب الشباب (البثور): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/acne/symptoms-causes/syc-20368047"
+        },
+        {
+          "title": "الاضطرابات الجلدية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الجلدية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AC%D9%84%D8%AF%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 7,
+      "category": "أمراض الجهاز العصبي",
+      "question": "السلام عليكم\n\nأجرت والدتي عملية الانزلاق الغضروفي القطني في الظهر في مصر، والآن بعد مرور أربعة أشهر حدث لها نزول لمياه النخاع الشوكي من موقع العملية، ما هو سبب نزول الماء؟ وما هو العلاج؟ علماً بأن الدكتور نصحها بالنوم على البطن وعدم الحركة،",
+      "attached_sources": [
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 71,
+      "category": "أمراض الدم والأورام",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأنا فتاة، أشعر ببرودة في الأطراف، مصاحبة لتعرق اليدين بصورة مستمرة، وذلك في فصل الصيف، وتزداد برودة في الشتاء، وحينما أكون متوترة، وفي أول يومين من الحيض.\n\nأفيدوني أرجوكم.",
+      "attached_sources": [
+        {
+          "title": "الصحة النفسية",
+          "publisher": "منظمة الصحة العالمية · الصحة النفسية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/mental-health-strengthening-our-response"
+        },
+        {
+          "title": "الاكتئاب: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · الصحة النفسية",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/depression/symptoms-causes/syc-20356007"
+        },
+        {
+          "title": "الصحة النفسية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الصحة النفسية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%B3%D9%8A%D9%91%D9%8E%D8%A9"
+        },
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        },
+        {
+          "title": "التوعية بمتلازمة تكيس المبايض",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/PCOS.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 763,
+      "category": "أمراض الرأس",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأعيش في بلد أوروبي، وأشعر بألم في رأسي مع تنميل بالشفاه وأطراف الأصابع منذ بداية الصوم، وإذا سألت الطبيب فسيقول إن هذا من الصيام فأفطري، فماذا أفعل؟!\n\nأفيدوني وجزاكم الله خيراً.",
+      "attached_sources": [
+        {
+          "title": "التوعية بالسكتة الدماغية",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Stroke.aspx"
+        },
+        {
+          "title": "التصلب اللويحي",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/MultipleSclerosis.aspx"
+        },
+        {
+          "title": "اضطرابات الدماغ والحبل الشوكي والأعصاب",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأعصاب",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%BA-%D9%88%D8%A7%D9%84%D8%AD%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A-%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B5%D8%A7%D8%A8"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2279,
+      "category": "أمراض العضلات",
+      "question": "بسم الله الرحمن الرحيم\nجزاكم الله كل خير على الموقع، أما بعد:\n\nفأنا سيدة في 34 من العمر، متزوجة من سنتين، ولي طفلة عمرها سنة، وأنا امرأة عاملة، ولي استفسار هو: يوجد شد عضلي برجلي اليسرى، يأتي كل مساء، ودائما أستيقظ عليه من النوم.\n\nعلما بأن ",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        },
+        {
+          "title": "صحة المرأة",
+          "publisher": "دليل MSD الطبي (بالعربية) · النساء والتوليد",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%A3%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2485,
+      "category": "أمراض العظام",
+      "question": "ابني كريم عمره 5 سنوات، لديه في الفخذ الأيمن مسمار نخاعي بعد الكسر، مدة المسمار في رجله الآن 13 شهراً.\n\nهل يجوز عدم إزالة المسمار وبقاؤه في قدمه؟ وهل له تأثيرات جانبية في المستقبل في حال بقائه في الرجل؟\n\nوملاحظة مهمة: أنه ما زالت هناك عرجة ",
+      "attached_sources": [
+        {
+          "title": "الإسعافات الأولية للحروق",
+          "publisher": "وزارة الصحة السعودية · الطوارئ والإسعافات الأولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/FirstAid/Pages/Burns.aspx"
+        },
+        {
+          "title": "الإختناق (الغصة)",
+          "publisher": "وزارة الصحة السعودية · الطوارئ والإسعافات الأولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/FirstAid/Pages/Choking.aspx"
+        },
+        {
+          "title": "الطوارئ والإسعافات الأولية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الطوارئ والإسعافات الأولية",
+          "url": "https://www.msdmanuals.com/ar/home/first-aid"
+        },
+        {
+          "title": "الإصابات والتسمم",
+          "publisher": "دليل MSD الطبي (بالعربية) · الطوارئ والإسعافات الأولية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A5%D8%B5%D8%A7%D8%A8%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D8%AA%D9%91%D9%8E%D8%B3%D9%85%D9%91%D9%8F%D9%85"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 3100,
+      "category": "أمراض الغدد والهرمونات",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأنا فتاة غير متزوجة، وبعمر 26 سنة، أجريت تحاليل للغدة، وطلبت مني الدكتورة إعادتها، لأنه ظهر فيها نشاط، وعندما أعدتها بعد شهرين لاحظنا أنه ما زال هناك نشاط، وطلبت مني الدكتورة أن أجري صورة للرأس، وكانت نتائج ",
+      "attached_sources": [
+        {
+          "title": "السمنة وزيادة الوزن",
+          "publisher": "منظمة الصحة العالمية · التغذية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/obesity-and-overweight"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6525,
+      "category": "الجراحة العامة والتجميل",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nلقد قرأت عن فوائد فيتامين e للبشرة لإزالة التجاعيد، لأنني أعاني من التجاعيد في منطقة الجبهة, ولكنني قرأت أيضا أنها تسبب ظهور الحبوب لأنها مادة زيتية كبسولات فيتامين (e), فهل هذا صحيح؟ وما الطريقة الصحيحة لا",
+      "attached_sources": [
+        {
+          "title": "التوعية بالغذاء الصحي",
+          "publisher": "وزارة الصحة السعودية · التغذية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/HealthyLifestyle/Pages/HealthyEatingHabits.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 11355,
+      "category": "شئون طبية ومشاكل متفرقة",
+      "question": "ابنتي عمرها 7 سنوات، تقول بأنها سقطت بقوة وأصبح عندها بروز بالثدي منتفخ، وأحيانا تقول بأنها لم تسقط!\n\nكيف لي أن أعرف أنه بروز ثدي للبلوغ؟ وإذا كان كذلك متى تنزل الدورة؟ وهل هو طبيعي؟\n\nعلما أن الثدي الأيمن طبيعي، وأسنانها لم تسقط بعد، ولكن ف",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        },
+        {
+          "title": "التوعية بمتلازمة تكيس المبايض",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/PCOS.aspx"
+        },
+        {
+          "title": "وفيات الأمهات",
+          "publisher": "منظمة الصحة العالمية · النساء والتوليد",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/maternal-mortality"
+        },
+        {
+          "title": "صحة المرأة",
+          "publisher": "دليل MSD الطبي (بالعربية) · النساء والتوليد",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%A3%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 9682,
+      "category": "أمراض الجلدية",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأنا فتاه أبلغ من العمر (23) عاماً، أعاني من بثور ورؤوس سوداء وآثار وبداية تحفر في وجهي، وخاصة في منطقة الوجنتين، وتكون أكثر في الجهة اليمنى من وجهي، وأعاني من اسمرار في الرقبة ومنطقة الإبطين والركبتين، وكلم",
+      "attached_sources": [
+        {
+          "title": "التوعية بالصدفية",
+          "publisher": "وزارة الصحة السعودية · الجلدية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/Psoriasis.aspx"
+        },
+        {
+          "title": "التوعية بالبهاق",
+          "publisher": "وزارة الصحة السعودية · الجلدية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/Vitiligo.aspx"
+        },
+        {
+          "title": "الاضطرابات الجلدية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الجلدية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AC%D9%84%D8%AF%D9%8A%D9%91%D9%8E%D8%A9"
+        },
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6,
+      "category": "أمراض الجهاز العصبي",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nلقد قمت بإجراء صورة رنين مغناطيسي للرأس والظهر، وتبين من الصور وجود عدة بقع بيضاء على الدماغ، وعلى الحبل الشوكي.\n\nتم عرض الصور على عدة أطباء، وكانت الفاجعة أنني مصابة بمرض التصلب اللويحي، ولكن الأطباء طلبوا ",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        },
+        {
+          "title": "مرض الإسهال",
+          "publisher": "منظمة الصحة العالمية · الجهاز الهضمي",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/diarrhoeal-disease"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 85,
+      "category": "أمراض الدم والأورام",
+      "question": "أُعاني في فصل الشتاء من برودةٍ شديدة في أطراف أصابع اليد والرجلين، وفي فصل الصيف أُعاني من حرارة شديدة في نفس الأعضاء بالمقارنة مع أفراد أُسرتي، الأمر ليس طبيعياً، فما هو تفسير ذلك؟\n\nعلماً بأنني أشعر في بعض الأحيان بأوجاع على مستوى الرجلين ",
+      "attached_sources": [
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 1325,
+      "category": "أمراض الرأس",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأنا فتاة عمري 23 سنة، غير متزوجة، مشكلتي هي أنني أشعر بألم في أذني اليسرى عند الوقوف والجلوس، وأشعر بدوخة عند الوقوف فجأة، وخصوصًا إذا كنت قبلها مستلقية على ظهري،\nما السبب؟\n\nعلمًا أني أجريت فحصًا دوريًا، وجم",
+      "attached_sources": [
+        {
+          "title": "التوعية بالسكتة الدماغية",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Stroke.aspx"
+        },
+        {
+          "title": "التصلب اللويحي",
+          "publisher": "وزارة الصحة السعودية · الأعصاب",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/MultipleSclerosis.aspx"
+        },
+        {
+          "title": "اضطرابات الدماغ والحبل الشوكي والأعصاب",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأعصاب",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D9%85%D8%A7%D8%BA-%D9%88%D8%A7%D9%84%D8%AD%D8%A8%D9%84-%D8%A7%D9%84%D8%B4%D9%88%D9%83%D9%8A-%D9%88%D8%A7%D9%84%D8%A3%D8%B9%D8%B5%D8%A7%D8%A8"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2398,
+      "category": "أمراض العضلات",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nأشعر بألم شديد، وضعف العضلات التي بجانب الأكتاف، لدرجة لا تحتمل، ولا أقدر على حمل أشياء تتعدى 20 كيلو.\n\nذهبت لدكتور مخ وأعصاب، وقال لي: عندك التهابات وضعف في العضلات، وانحناء بسيط في الظهر، وأعطاني عقاقير ك",
+      "attached_sources": [
+        {
+          "title": "اضطرابات القلق: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anxiety/symptoms-causes/syc-20350961"
+        },
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2492,
+      "category": "أمراض العظام",
+      "question": "السلام عليكم\n\nحصل لي حادث منذ 3 سنوات، وحدث كسر في عظمة الفخد اليمنى، وتم تركيب مسمار نخاع، وبعد عمل آخر أشعة قال لي الدكتور: يمكن إزالة مسمار النخاع لأنه أدى دوره، ولا بد من إزالته، فهل فعلا يجب إزالته أم لا، وهل يوجد ضرر بعد إزالته كأن يح",
+      "attached_sources": [
+        {
+          "title": "الإسعافات الأولية للحروق",
+          "publisher": "وزارة الصحة السعودية · الطوارئ والإسعافات الأولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/FirstAid/Pages/Burns.aspx"
+        },
+        {
+          "title": "الإختناق (الغصة)",
+          "publisher": "وزارة الصحة السعودية · الطوارئ والإسعافات الأولية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/FirstAid/Pages/Choking.aspx"
+        },
+        {
+          "title": "الطوارئ والإسعافات الأولية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الطوارئ والإسعافات الأولية",
+          "url": "https://www.msdmanuals.com/ar/home/first-aid"
+        },
+        {
+          "title": "الإصابات والتسمم",
+          "publisher": "دليل MSD الطبي (بالعربية) · الطوارئ والإسعافات الأولية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A5%D8%B5%D8%A7%D8%A8%D8%A7%D8%AA-%D9%88%D8%A7%D9%84%D8%AA%D9%91%D9%8E%D8%B3%D9%85%D9%91%D9%8F%D9%85"
+        },
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 3500,
+      "category": "أمراض الغدد والهرمونات",
+      "question": "السلام عليكم\n\nأنا شاب عندي مشكلة تؤرقني جدا، فمنذ حوالي خمسة أشهر انتفخت الغدة اللمفاوية في الفك السفلي الأيمن من الخلف، وعندما أفقت من النوم كانت الغدة مؤلمة، وعندما أحاول جذب فكي إلى اليمين مثلا أحس بألم، لكن بعد يوم تقريبا اختفى الألم، و",
+      "attached_sources": [
+        {
+          "title": "صحة الفم",
+          "publisher": "منظمة الصحة العالمية · الأسنان",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/oral-health"
+        },
+        {
+          "title": "تسوس الأسنان",
+          "publisher": "وزارة الصحة السعودية · الأسنان",
+          "url": "https://www.moh.gov.sa/awarenessplateform/OralHealth/Pages/DentalCaries.aspx"
+        },
+        {
+          "title": "اضطرابات الفم والأسنان",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأسنان",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D9%81%D9%85-%D9%88%D8%A7%D9%84%D8%A3%D8%B3%D9%86%D8%A7%D9%86"
+        },
+        {
+          "title": "مشاكل الغدة الدرقية",
+          "publisher": "وزارة الصحة السعودية · السكري والغدد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/ThyroidDiseases.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6540,
+      "category": "الجراحة العامة والتجميل",
+      "question": "السلام عليكم\n\nأنا شاب أبلغ 20عاما, تعرضت قبل 5 سنوات لحادث ترك العديد من الندبات المختلفة في الوجه, الآن أعاني من بقاء آثارها، -تقريبًا- لونها أغمق من الجلد، وأعمق أيضًا, فهل يوجد علاج متوفر في الصيدليات لإزالة هذه الآثار الواضحة والقديمة؟\n",
+      "attached_sources": [
+        {
+          "title": "التوعية بالصدفية",
+          "publisher": "وزارة الصحة السعودية · الجلدية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/Psoriasis.aspx"
+        },
+        {
+          "title": "التوعية بالبهاق",
+          "publisher": "وزارة الصحة السعودية · الجلدية",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/Vitiligo.aspx"
+        },
+        {
+          "title": "الاضطرابات الجلدية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الجلدية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%AC%D9%84%D8%AF%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6721,
+      "category": "الصحة البدنية",
+      "question": "عمري 33 سنة، وأمارس رياضة كمال أجسام منذ 3 أشهر، وكنت متحفزا جدا للصالة الرياضية واللعب، وفجأة أتاني شعور بأنني كبرت جدا، وأن شبابي قد فني، ولن أسطيع بناء عضلات في جسمي، وكرهت التمرين والصالة الرياضية.\n\nأفيدوني، جزاكم الله خيرا.",
+      "attached_sources": [
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6941,
+      "category": "الطب البديل",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأنا متزوجة ومرضع لطفلة عمرها سنة وعشرة أشهر، ويوجد نمش في وجهي وآثار حفر لحب الشباب.\n\nأود معرفة تأثير البقدونس على البشرة المختلطة؟ وما هي المقادير الصحيحة لصنع مغلي البقدونس؟ وما الطريقة؟ وكيف الاستعمال؟\n\nو",
+      "attached_sources": [
+        {
+          "title": "حب الشباب (البثور): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/acne/symptoms-causes/syc-20368047"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 11485,
+      "category": "شئون طبية ومشاكل متفرقة",
+      "question": "شعرت أني أسيرة داخل جسدي، قد يستخف الكثير بمشكلتي، ولكنها تمزقني يوما بعد يوم، يريد الجميع أن أبدو صغيرة، وأنا أريد أن أبدو كبيرة، ليس كبيرة جدا، ولكن على الأقل بما يناسب عمري، فأنا في الـ20 عمري، ولكني أبدو في الـ15 أو أقل، يعاملني الجميع ",
+      "attached_sources": [
+        {
+          "title": "الصحة النفسية",
+          "publisher": "منظمة الصحة العالمية · الصحة النفسية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/mental-health-strengthening-our-response"
+        },
+        {
+          "title": "الاكتئاب: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · الصحة النفسية",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/depression/symptoms-causes/syc-20356007"
+        },
+        {
+          "title": "الصحة النفسية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الصحة النفسية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%B3%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 4960,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأم لتوأم يبلغان من العمر ثمانية أشهر، تعود أطفالي على استخدام اللهاية أو المصاصة، وقد منعتهم من استخدامها في عمر ستة أشهر.\n\nالمشكلة أن أحد التوأم بدأ بمص إصبعه الإبهام، في البداية كنت أقوم بلف الإصبع حتى ترك",
+      "attached_sources": [
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        },
+        {
+          "title": "نمو الطفل",
+          "publisher": "وزارة الصحة السعودية · الأطفال",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChildsHealth/Pages/ChildGrowth.aspx"
+        },
+        {
+          "title": "تغذية الطفل",
+          "publisher": "وزارة الصحة السعودية · الأطفال",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChildsHealth/Pages/ChildNutrition.aspx"
+        },
+        {
+          "title": "صحة الأطفال",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأطفال",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84"
+        },
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 7835,
+      "category": "أمراض الجلدية",
+      "question": "السلام عليكم ورحمة الله تعالى وبركاته،،\n\nأعاني من أكزيما على شكل حبوب ممتلئة بسائل، والحبة بحجم حبة العدس، وعندما تنشف وتزول يبقى أثرها بشكل دائرة بيضاء محاطة بهالة سوداء.\n\nولدي في الأظافر خطوط وكأنها قشرت بموس، ولكن الأطباء لم يعرفوا مرضي،",
+      "attached_sources": [
+        {
+          "title": "التهاب الجلد التأتبي (الإكزيما): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/atopic-dermatitis-eczema/symptoms-causes/syc-20353273"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 17,
+      "category": "أمراض الجهاز العصبي",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nلقد أُصبت بانزلاقين في العمود الفقري مما أقعدني في الفراش لمدة أربعة أشهرٍ تقريباً، وبعد ذلك سافرت إلى القاهرة وعملت عملية نزع الضغط على النخاع الشوكي وتثبيت الفقرات بمسامير تيتانيوم وترقيع عظمي حيث تم أخذ ع",
+      "attached_sources": [
+        {
+          "title": "التوعية بارتفاع ضغط الدم",
+          "publisher": "وزارة الصحة السعودية · القلب والشرايين",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Hypertension.aspx"
+        },
+        {
+          "title": "ارتفاع ضغط الدم",
+          "publisher": "منظمة الصحة العالمية · القلب والشرايين",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/hypertension"
+        },
+        {
+          "title": "ارتفاع ضغط الدم: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية) · القلب والشرايين",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/high-blood-pressure/symptoms-causes/syc-20373410"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 207,
+      "category": "أمراض الرأس",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nلدي آلام شديدة في الأماكن التالية: الرأس، والقلب، والكتف الأيسر، وأسفل الظهر، وتحدث لدي حالات أكون فيها على وشك الإغماء، وأشعر بالدوار، واضطراب في الرؤية، مع تنميل وحكة في مقدمة الرأس، والشعور بأن رأسي ثقيل",
+      "attached_sources": [
+        {
+          "title": "ألم في الظهر: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/back-pain/symptoms-causes/syc-20369906"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2463,
+      "category": "أمراض العضلات",
+      "question": "بسم الله الرحمن الرحيم.\nالسلام عليكم ورحمة الله وبركاته.\n\nأنا فتاة عمري 26 سنة، أعاني من آلام في العضلات وأعاني من نبضات شديدة في بعض مناطق جسمي، وبعد التحليل وجد لدي نقص في الكالسيوم، مع زيادة نشاط الغدة الجار درقية، وآلام في الصدر، وكانت ",
+      "attached_sources": [
+        {
+          "title": "اضطرابات القلق: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anxiety/symptoms-causes/syc-20350961"
+        },
+        {
+          "title": "مشاكل الغدة الدرقية",
+          "publisher": "وزارة الصحة السعودية · السكري والغدد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/ThyroidDiseases.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2548,
+      "category": "أمراض العظام",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nلدي ابني عمره سنة وسبعة شهور، وهو في صحة جيدة إلا أنه منذ ولادته يعاني من قصور في رجله اليسرى، بنحو 4 سم، وقد أخذته إلى عدة دكاترة في اليمن، إلا أنهم قالوا إنهم لا يستطيعون أن يعملوا له شيئاً في هذا السن!\n\n",
+      "attached_sources": [
+        {
+          "title": "صحة الفم",
+          "publisher": "منظمة الصحة العالمية · الأسنان",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/oral-health"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2625,
+      "category": "أمراض الغدد والهرمونات",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nمنذ مدة طويلة، وكما أذكر منذ رمضان الماضي، أصبت بضيق شديد لا أعلم أسبابه، وكنت لا آكل كثيرا، لا أعلم إن كان ذلك الضيق هو السبب في معاناتي الحالية، فقد أصبحت لدي مشاكل في الدورة الشهرية، وهي:\n- طول مدة الحيض،",
+      "attached_sources": [
+        {
+          "title": "الأنيميا (فقر الدم): الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anemia/symptoms-causes/syc-20351360"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 4118,
+      "category": "الأدوية والمستحضرات",
+      "question": "السلام عليكم ورحمة الله وبركاته.\n\nالحمدلله لله رب العالمين على كل شيء، من خلال بحثي وقراءتي الكثيرة عن الأدوية النفسية، وثقتي الكبيرة في هذا الموقع الرائع، أريد الاستفسار منكم، هل أخذ دواء مثل سبرالكس لمدة 6 أشهر آمن وليس له مضاعفات خطيرة ع",
+      "attached_sources": [
+        {
+          "title": "اضطرابات القلق: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/anxiety/symptoms-causes/syc-20350961"
+        },
+        {
+          "title": "الأدوية: الاستخدام والآثار الجانبية والتحذيرات",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأدوية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A3%D8%AF%D9%88%D9%8A%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6595,
+      "category": "الجراحة العامة والتجميل",
+      "question": "السلام عليكم\n\nأنا أعاني من مشكلة نادرة الحدوث، وهي استطالة في هيئة الرأس، وبالانجليزية اسمها: Scaphocephaly Sagital، ولقد سألت الأطباء عن هذه الحالة، وهل توجد جراحة تجميل لهذه المشكلة أم لا؟ فكان الرد أن البعض قالوا: بأنه يمكن إجراء عملية ل",
+      "attached_sources": [
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        },
+        {
+          "title": "صحة الأطفال",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأطفال",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 6703,
+      "category": "الصحة البدنية",
+      "question": "السلام عليكم.\n\nمشكلتي أن لدي نحافة وسمنة، فطولي 168 سم، ووزني 83 كلغ، ولكن لدي سمنة شديدة على مستوى البطن والظهر فقط، أما ساعداي ويداي وساقاي فهي شديدة النحافة، وليس لدي تناسق في هذه الأماكن مع كامل جسمي، أنا هكذا منذ صغري على ما أعتقد، وهذ",
+      "attached_sources": [
+        {
+          "title": "الصحة النفسية",
+          "publisher": "منظمة الصحة العالمية · الصحة النفسية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/mental-health-strengthening-our-response"
+        },
+        {
+          "title": "الصحة النفسية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الصحة النفسية",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%86%D9%81%D8%B3%D9%8A%D9%91%D9%8E%D8%A9"
+        },
+        {
+          "title": "حساسية الفول السوداني",
+          "publisher": "وزارة الصحة السعودية · الحساسية والمناعة",
+          "url": "https://www.moh.gov.sa/awarenessplateform/HealthyLifestyle/Pages/PeanutsAllergy.aspx"
+        },
+        {
+          "title": "اضطرابات الحساسية والجهاز المناعي",
+          "publisher": "دليل MSD الطبي (بالعربية) · الحساسية والمناعة",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B9%D9%8A%D9%91%D9%8E%D8%A9"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 7153,
+      "category": "الطب البديل",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nأوجه شكري لكم علي مجهوداتكم في خدمة الإسلام والمسلمين، فالله أسأل أن يجزيكم خيرا.\n\nأنا أختكم في الله في ربيعي الثاني والعشرين، عقد قران زواجي بشاب، أحمد الله على ما ألهمني من صبر حتى اقتنعت في اختياري له، ول",
+      "attached_sources": [
+        {
+          "title": "صحة المرأة خلال الحمل",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/DuringPregnancy.aspx"
+        },
+        {
+          "title": "التوعية بمتلازمة تكيس المبايض",
+          "publisher": "وزارة الصحة السعودية · النساء والتوليد",
+          "url": "https://www.moh.gov.sa/awarenessplateform/WomensHealth/Pages/PCOS.aspx"
+        },
+        {
+          "title": "وفيات الأمهات",
+          "publisher": "منظمة الصحة العالمية · النساء والتوليد",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/maternal-mortality"
+        },
+        {
+          "title": "صحة المرأة",
+          "publisher": "دليل MSD الطبي (بالعربية) · النساء والتوليد",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D9%85%D8%B1%D8%A3%D8%A9"
+        },
+        {
+          "title": "الصحة النفسية",
+          "publisher": "منظمة الصحة العالمية · الصحة النفسية",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/mental-health-strengthening-our-response"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 5991,
+      "category": "أمراض الأطفال ومشاكلهم",
+      "question": "السلام عليكم ورحمة الله وبركاته\nأتمنى من الله -عز و جل- أن يرزقكم الجنة، ويجازيكم خيراعلى مساعداتكم، وسعة صدركم.\n\nدكتور: أنا سيدة أعيش في أستراليا، وولدت بنتا عمرها الآن شهر، وطلبوا مني بالمستشفى عمل تلقيح BCG لبنتي، لأننا قبل الولادة كنا ن",
+      "attached_sources": [
+        {
+          "title": "تحسين فرص بقاء الأطفال على قيد الحياة وعافيتهم",
+          "publisher": "منظمة الصحة العالمية · الأطفال",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/children-reducing-mortality"
+        },
+        {
+          "title": "صحة الأطفال",
+          "publisher": "دليل MSD الطبي (بالعربية) · الأطفال",
+          "url": "https://www.msdmanuals.com/ar/home/%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B5%D8%AD%D9%91%D9%8E%D8%A9-%D8%A7%D9%84%D8%A3%D8%B7%D9%81%D8%A7%D9%84"
+        },
+        {
+          "title": "مرض الإسهال",
+          "publisher": "منظمة الصحة العالمية · الجهاز الهضمي",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/diarrhoeal-disease"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 15,
+      "category": "أمراض الجهاز العصبي",
+      "question": "السلام عليكم\n\nزوج أختي عمره (43 عاماً)، ووزنه (73 كيلو غراماً)، أصيب بالتهاب النخاع الشوكي في 4 فقرات أسفل ظهره منذ 9 أشهر، وهو الآن عاجز عن تحريك نصفه الأيسر، أي يده وقدمه اليسرى، وقال له الأطباء إن حالته نادرة وغريبة، ثم بعد فترة أصبح عاج",
+      "attached_sources": [
+        {
+          "title": "ألم في الظهر: الأعراض والأسباب",
+          "publisher": "مايو كلينك (بالعربية)",
+          "url": "https://www.mayoclinic.org/ar/diseases-conditions/back-pain/symptoms-causes/syc-20369906"
+        },
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 69,
+      "category": "أمراض الدم والأورام",
+      "question": "السلام عليكم.\n\nأنا سيدة أربعينية أعاني من ألم في الأطراف السفلية من الأعلى وحتى الساق، حتى أني أحس أحيانا بأن رجلي قد تجمدت، مع العلم أن معي مرض السكر، أرجو أن تطلعوني عن سبب هذه الآلام.",
+      "attached_sources": [
+        {
+          "title": "اضطرابات العين",
+          "publisher": "دليل MSD الطبي (بالعربية) · العيون",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D8%B9%D9%8A%D9%86"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 1687,
+      "category": "أمراض الرأس",
+      "question": "أشعر بدوخة أحياناً، ويحدث معي ضيق نفس، وأحس أني لا أستطيع التنفس، ورأسي يوجعني، ولا أقدر أركز في أي شيء، وأي طعام آكله يصبح عندي وجع في معدتي ونفخة، والإمساك مستمر، أفيدوني أفادكم الله من فضله.",
+      "attached_sources": [
+        {
+          "title": "التوعية بالارتجاع المريئي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GERD.aspx"
+        },
+        {
+          "title": "التوعية بالتهاب القولون التقرحي",
+          "publisher": "وزارة الصحة السعودية · الجهاز الهضمي",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/UlcerativeColitis.aspx"
+        },
+        {
+          "title": "مرض الإسهال",
+          "publisher": "منظمة الصحة العالمية · الجهاز الهضمي",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/diarrhoeal-disease"
+        },
+        {
+          "title": "الاضطرابات الهضمية",
+          "publisher": "دليل MSD الطبي (بالعربية) · الجهاز الهضمي",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D9%84%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA-%D8%A7%D9%84%D9%87%D8%B6%D9%85%D9%8A%D9%91%D9%8E%D8%A9"
+        },
+        {
+          "title": "التوعية بالربو",
+          "publisher": "وزارة الصحة السعودية · الصدر والتنفس",
+          "url": "https://www.moh.gov.sa/awarenessplateform/ChronicDisease/Pages/Asthma.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 1781,
+      "category": "أمراض العضلات",
+      "question": "السلام عليكم.\n\nأعاني من ألم في الأكتاف من الأمام والخلف، يصل إلى الترقوة وجانبي العمود الفقري، وأشعر أن ظهري متقوس، هل يفيد استخدام مشد الظهر لتقويس الظهر؟ أو ما يسمى بحزام الظهر.",
+      "attached_sources": [
+        {
+          "title": "التهاب المفاصل الروماتيدي",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/RheumatiodArthritis.aspx"
+        },
+        {
+          "title": "التوعية بالنقرس",
+          "publisher": "وزارة الصحة السعودية · العظام والمفاصل",
+          "url": "https://www.moh.gov.sa/awarenessplateform/VariousTopics/Pages/GoutDisease.aspx"
+        },
+        {
+          "title": "اضطرابات العظام والمفاصل والعضلات",
+          "publisher": "دليل MSD الطبي (بالعربية) · العظام والمفاصل",
+          "url": "https://www.msdmanuals.com/ar/home/%D8%A7%D8%B6%D8%B7%D8%B1%D8%A7%D8%A8%D8%A7%D8%AA%D9%8F-%D8%A7%D9%84%D8%B9%D8%B8%D8%A7%D9%85-%D9%88%D8%A7%D9%84%D9%85%D9%8E%D9%81%D8%A7%D8%B5%D9%90%D9%84-%D9%88%D8%A7%D9%84%D8%B9%D8%B6%D9%84%D8%A7%D8%AA"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 2561,
+      "category": "أمراض العظام",
+      "question": "قبل 3 أسابيع تعرضت لكسر بالعظمة الصغيرة الموازية للساق قرب الأنكل، وقد أجريت لي عملية جراحية، وتم تثبيت لوح معدني في تلك المنطقة المكسورة.\n\nعانيت في تلك الفترة من انتفاخ في القدم عند الأنكل وعند الكعب، وكذلك اسوداد في تلك المنطقة، كما أن رج",
+      "attached_sources": [
+        {
+          "title": "مرض الإسهال",
+          "publisher": "منظمة الصحة العالمية · الجهاز الهضمي",
+          "url": "https://www.who.int/ar/news-room/fact-sheets/detail/diarrhoeal-disease"
+        }
+      ],
+      "had_corpus_chunk": true
+    },
+    {
+      "row_idx": 3606,
+      "category": "أمراض الغدد والهرمونات",
+      "question": "السلام عليكم ورحمة الله وبركاته\n\nظهرت عندي أسفل الفك الأيسر قبل سنة حبة بحجم حبة الحمص، ثم ظهرت أخرى جهة اليمين، والحبة بجهة اليمين صغُر حجمها، وقبل فترة ظهرت أيضا حبة صغيرة أخرى جهة اليسار، جميعها متحركة، وغير مؤلمة، وغير واضحة إلا عند الل",
+      "attached_sources": [
+        {
+          "title": "تسوس الأسنان",
+          "publisher": "وزارة الصحة السعودية · الأسنان",
+          "url": "https://www.moh.gov.sa/awarenessplateform/OralHealth/Pages/DentalCaries.aspx"
+        }
+      ],
+      "had_corpus_chunk": true
+    }
+  ]
+}

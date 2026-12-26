@@ -14,8 +14,12 @@ tests
 scripts
 data/pdfs
 data/raw
+data/corpora
 data/processed/*.pdf
+data/processed/medical_corpus
+data/processed/medical_corpus/corpus.sqlite
 data/processed/my_rag/index.pkl
+eval
 __pycache__
 *.pyc
 *.md

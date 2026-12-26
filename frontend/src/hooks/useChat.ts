@@ -68,9 +68,10 @@ interface UseChatParams {
    * recognition, without useChat needing to know Web Speech exists.
    */
   onSessionChange?: () => void;
+  onRequireTerms?: () => void;
 }
 
-export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
+export function useChat({ initialPrompt, onSessionChange, onRequireTerms }: UseChatParams) {
   const [lang, setLang] = useState(document.documentElement.lang || "en");
 
   const [feedbacks, setFeedbacks] = useState<Record<string, "up" | "down">>(
@@ -266,6 +267,11 @@ export function useChat({ initialPrompt, onSessionChange }: UseChatParams) {
 
     if (!question && !fileBase64) return;
     if (loading) return;
+
+    if (typeof window !== "undefined" && !localStorage.getItem("nuvira_terms_accepted_at")) {
+      onRequireTerms?.();
+      return;
+    }
 
     if (abortControllerRef.current) {
       abortControllerRef.current.abort();

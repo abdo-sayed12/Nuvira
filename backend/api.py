@@ -16,9 +16,10 @@ import httpx
 import uvicorn
 import io
 
-from backend.retriever import metadata_aware_retrieve, rerank_evidence
+from backend.retriever import metadata_aware_retrieve, rerank_evidence, retrieve_with_corpora
 from backend.external_sources import search_verified_medical_web
 from backend.generator import (
+    append_fixed_disclaimer,
     generate_clinical_answer,
     greeting_response,
     no_verified_source_notice,
@@ -32,6 +33,7 @@ from backend.sources_catalog import (
     is_arabic_text,
     resolve_source_metadata,
     select_language_matched_sources,
+    select_sources_with_grounding,
     verify_sources,
 )
 from backend.arabic_sources import catalog_sources
@@ -48,7 +50,7 @@ def required_env(key: str) -> str:
         raise RuntimeError(f"CRITICAL ERROR: Mandatory environment secret {key} is missing. Application cannot start safely.")
     return val
 
-app = FastAPI(title="Nuvira Clinical RAG API")
+app = FastAPI(title="Nuvira Health Information API")
 
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
@@ -90,7 +92,7 @@ app.add_middleware(
 
 @app.get("/")
 async def root():
-    return {"service": "Nuvira Clinical RAG API", "status": "ok"}
+    return {"service": "Nuvira Health Information API", "status": "ok"}
 
 
 @app.get("/health")
@@ -624,6 +626,43 @@ async def chat_endpoint(
         await require_conversation_owner(str(query_request.conversation_id), user)
 
     http_request.state.user = user
+
+    # 1. Deterministic Emergency Check FIRST, ALWAYS — never delayed by quotas,
+    #    file parsing, retrieval, or any model call, and never suppressed.
+    safety_result = detect_risk_level(query_request.message)
+    if safety_result["risk_level"] == "urgent":
+        req_lang = detect_language(query_request.message)
+        try:
+            geo = await asyncio.wait_for(get_emergency_info(http_request), timeout=1.2)
+        except Exception:
+            geo = {"country_ar": "موقعك", "country_en": "your location", "number": "112"}
+        if req_lang == "ar":
+            urgent_text = (
+                f"{safety_result['guidance']}\n\n"
+                f"رقم الطوارئ المحلي ({geo.get('country_ar') or geo.get('country_code') or 'موقعك'}): {geo['number']}."
+            )
+        else:
+            urgent_text = (
+                f"{safety_result['guidance']}\n\n"
+                f"Local emergency number ({geo.get('country_en') or geo.get('country_code') or 'your location'}): {geo['number']}."
+            )
+        urgent_answer = append_fixed_disclaimer(urgent_text, req_lang)
+        conv_id = await _persist_chat_turn(
+            http_request,
+            user,
+            query_request.conversation_id,
+            query_request.message,
+            urgent_answer,
+            {"sources": [], "risk_level": "urgent", "response_type": "urgent"},
+        )
+        return QueryResponse(
+            answer=urgent_answer,
+            sources=[],
+            risk_level="urgent",
+            conversation_id=conv_id,
+            response_type="urgent",
+        )
+
     await enforce("ai_chat", (account_dimension(http_request), client_ip(http_request), http_request.url.path))
     await enforce_daily_quota(user.user_id)
     await enforce("rag_retrieval", (user.user_id, http_request.url.path))
@@ -638,7 +677,7 @@ async def chat_endpoint(
             await asyncio.wait_for(ai_slots.acquire(), timeout=AI_QUEUE_TIMEOUT_SECONDS)
             acquired = True
         except asyncio.TimeoutError:
-            raise HTTPException(status_code=429, detail="The clinical assistant is busy. Please try again shortly.")
+            raise HTTPException(status_code=429, detail="The health information service is busy. Please try again shortly.")
 
         try:
             # Handle file attachments (PDFs or Images)
@@ -671,7 +710,7 @@ async def chat_endpoint(
             # Merge PDF text into the message
             final_message = query_request.message
             if pdf_text:
-                final_message += f"\n\n[ATTACHED MEDICAL DOCUMENT (PDF)]:\n{pdf_text}"
+                final_message += f"\n\n[ATTACHED DOCUMENT (PDF)]:\n{pdf_text}"
 
             clean_history = []
             if query_request.history and isinstance(query_request.history, list):
@@ -700,31 +739,13 @@ async def chat_endpoint(
             if len(clean_history) >= 2:
                 last_user = clean_history[-2]["content"]
                 last_asst = clean_history[-1]["content"]
-                search_query_context = f"Previous Context: {last_user} -> {last_asst}\n\nCurrent Complaint: {final_message}"
+                search_query_context = f"Previous Context: {last_user} -> {last_asst}\n\nCurrent Topic: {final_message}"
 
-            # 1. Deterministic Safety Check
-            safety_result = detect_risk_level(query_request.message)
-            if safety_result["risk_level"] == "urgent":
-                conv_id = await _persist_chat_turn(
-                    http_request,
-                    user,
-                    query_request.conversation_id,
-                    query_request.message,
-                    safety_result["guidance"],
-                    {"sources": [], "risk_level": "urgent", "response_type": "urgent"},
-                )
-                return QueryResponse(
-                    answer=safety_result["guidance"],
-                    sources=[],
-                    risk_level="urgent",
-                    conversation_id=conv_id,
-                    response_type="urgent",
-                )
-
-            # 2. Scope gate: Nuvira answers health questions only.
+            # 2. Scope gate: Nuvira answers health-information questions only.
             scope = classify_scope(query_request.message)
             if scope == "off_topic" and not query_request.file_base64:
-                refusal = refusal_text(detect_language(query_request.message))
+                req_lang = detect_language(query_request.message)
+                refusal = append_fixed_disclaimer(refusal_text(req_lang), req_lang)
                 conv_id = await _persist_chat_turn(
                     http_request,
                     user,
@@ -744,16 +765,18 @@ async def chat_endpoint(
             # 3. Greeting Check
             greeting = greeting_response(final_message) if not query_request.file_base64 else None
             if greeting is not None:
+                req_lang = detect_language(final_message)
+                greeting_with_disclaimer = append_fixed_disclaimer(greeting, req_lang)
                 conv_id = await _persist_chat_turn(
                     http_request,
                     user,
                     query_request.conversation_id,
                     query_request.message,
-                    greeting,
+                    greeting_with_disclaimer,
                     {"sources": [], "risk_level": "normal", "response_type": "greeting"},
                 )
                 return QueryResponse(
-                    answer=greeting,
+                    answer=greeting_with_disclaimer,
                     sources=[],
                     risk_level="normal",
                     conversation_id=conv_id,
@@ -764,10 +787,18 @@ async def chat_endpoint(
                 from backend.generator import translate_to_english_medical_query
                 english_query = await asyncio.to_thread(translate_to_english_medical_query, search_query_context)
 
-                retrieved_chunks = await asyncio.wait_for(
-                    asyncio.to_thread(metadata_aware_retrieve, english_query, 5, user.user_id),
+                corpus_bundle = await asyncio.wait_for(
+                    asyncio.to_thread(
+                        retrieve_with_corpora,
+                        final_message,
+                        5,
+                        user.user_id,
+                        english_query,
+                    ),
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
                 )
+                retrieved_chunks = corpus_bundle.get("publisher_chunks", [])
+                corpus_chunks = corpus_bundle.get("corpus_chunks", [])
                 top_chunks = await asyncio.wait_for(
                     asyncio.to_thread(rerank_evidence, english_query, retrieved_chunks, 5),
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
@@ -778,6 +809,8 @@ async def chat_endpoint(
                     candidates: list[dict] = []
                     for chunk in chunks_list:
                         meta = chunk.get("metadata", {}) or {}
+                        if meta.get("citable") is False:
+                            continue
                         resolved = resolve_source_metadata(meta)
                         if resolved:
                             allowed_urls.add(resolved["url"])
@@ -806,7 +839,8 @@ async def chat_endpoint(
                         top_chunks = external_chunks
                         verified_source_dicts = _extract_verified_sources(top_chunks)
 
-                active_chunks = top_chunks if verified_source_dicts else []
+                publisher_active = top_chunks if verified_source_dicts else []
+                active_chunks = publisher_active + list(corpus_chunks)
                 raw_answer = await asyncio.wait_for(
                     asyncio.to_thread(generate_clinical_answer, final_message, active_chunks, final_file_base64, clean_history),
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
@@ -838,7 +872,7 @@ async def chat_endpoint(
 
                     return pick
 
-                verified_source_dicts = select_language_matched_sources(
+                citation_bundle = select_sources_with_grounding(
                     answer_is_arabic=answer_is_arabic,
                     topic_text=f"{query_request.message}\n{cleaned_answer}",
                     retrieved_sources=verified_source_dicts,
@@ -847,12 +881,15 @@ async def chat_endpoint(
                     max_items=5,
                     retrieved_at=retrieved_at,
                 )
+                verified_source_dicts = citation_bundle["sources"]
 
                 if not verified_source_dicts:
                     notice = no_verified_source_notice(final_message)
-                    answer = f"{notice}\n\n{cleaned_answer}".strip() if cleaned_answer else no_verified_source_response(final_message)
+                    base_answer = f"{notice}\n\n{cleaned_answer}".strip() if cleaned_answer else no_verified_source_response(final_message)
                 else:
-                    answer = cleaned_answer
+                    base_answer = cleaned_answer
+                response_lang = "ar" if answer_is_arabic else detect_language(cleaned_answer or query_request.message)
+                answer = append_fixed_disclaimer(base_answer, response_lang)
         finally:
             if acquired:
                 ai_slots.release()
@@ -886,11 +923,11 @@ async def chat_endpoint(
             )
         
     except asyncio.TimeoutError:
-        raise HTTPException(status_code=504, detail="The clinical assistant timed out. Please try again.")
+        raise HTTPException(status_code=504, detail="The health information service timed out. Please try again.")
     except ValueError:
-        raise HTTPException(status_code=422, detail="Invalid clinical request")
+        raise HTTPException(status_code=422, detail="Invalid request")
     except Exception:
-        raise HTTPException(status_code=503, detail="The clinical assistant is temporarily unavailable")
+        raise HTTPException(status_code=503, detail="The health information service is temporarily unavailable")
     finally:
         async with inflight_lock:
             inflight_requests.discard(request_key)

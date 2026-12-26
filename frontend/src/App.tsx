@@ -5,6 +5,7 @@ import { HomePage } from "./pages/HomePage";
 import { SafetyPage } from "./pages/SafetyPage";
 import { SourcesPage } from "./pages/SourcesPage";
 import { MedicalServices } from "./pages/MedicalServices";
+import { TERMS_STORAGE_KEY, TERMS_VERSION, TermsPage } from "./pages/TermsPage";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { AlertTriangle, Activity, PhoneCall, ShieldAlert, X } from "lucide-react";
 import { AuroraBackground } from "./components/AuroraBackground";
@@ -24,6 +25,7 @@ function routeFromPath(pathname: string): { page: Page; authMode: AuthMode | nul
   if (normalized === "/sources") return { page: "sources", authMode: null };
   if (normalized === "/safety") return { page: "safety", authMode: null };
   if (normalized === "/services") return { page: "services", authMode: null };
+  if (normalized === "/terms") return { page: "terms", authMode: null };
   return { page: "home", authMode: null };
 }
 
@@ -34,11 +36,12 @@ function pageToPath(page: Page): string {
 const chromeCopy: Record<string, Record<string, string>> = {
   ar: {
     skip: "تخطَّ إلى المحتوى",
-    disclaimerTitle: "تنبيه طبي",
+    disclaimerTitle: "إشعار الخدمة والشروط والخصوصية",
     disclaimerBody:
-      "يقدّم Nuvira معلومات صحية تعليمية مبنية على أدلة علمية. وهو ليس بديلاً عن الطبيب. في حالات الطوارئ، اتصل بخدمات الإسعاف المحلية فوراً.",
-    dontShow: "لا تعرض هذه الرسالة مرة أخرى",
-    agree: "فهمت وأوافق",
+      "يقدّم Nuvira معلومات صحية عامة فقط — وهو ليس خدمة طبية، وليس طبيباً ولا عيادة، ولا يقدم تشخيصاً ولا خطة علاج، ولا يغني عن الطبيب. يتم حفظ محادثاتك في حسابك لتتمكن من إدارتها أو حذفها، كما يُحفظ تاريخ موافقتك محلياً في المتصفح. مصادر المعلومات المذكورة مستقلة ولا تتبع Nuvira لها.",
+    dontShow: "أوافق على الشروط وإشعار الخصوصية قبل البدء",
+    readTerms: "قراءة الشروط وإشعار الخصوصية كاملة",
+    agree: "أوافق وأتابع",
     emergencyTitle: "طوارئ",
     detecting: "جارٍ تحديد موقعك للعثور على رقم الإسعاف المحلي…",
     locationDetected: "الموقع المكتشف",
@@ -47,18 +50,20 @@ const chromeCopy: Record<string, Record<string, string>> = {
     cancel: "إلغاء",
     emergency: "طوارئ",
     loadingSession: "جارٍ تجهيز جلسة آمنة…",
-    footerTagline: "ذكاء صحي مبني على الأدلة العلمية",
-    footerNote: "ليس خدمة تشخيص. في الطوارئ الطبية اتصل بالخدمات المحلية فوراً.",
+    footerTagline: "معلومات صحية عامة مبنية على مصادر منشورة",
+    footerNote: "خدمة معلومات صحية عامة فقط — ليست تشخيصاً ولا علاجاً. في الطوارئ اتصل بالخدمات المحلية فوراً.",
     footerSafety: "الأمان",
     footerSources: "المصادر",
+    footerTerms: "الشروط والخصوصية",
   },
   en: {
     skip: "Skip to content",
-    disclaimerTitle: "Medical Disclaimer",
+    disclaimerTitle: "Health Information, Terms & Privacy Notice",
     disclaimerBody:
-      "Nuvira provides AI-generated health information based on clinical evidence. It is NOT a substitute for a doctor. In case of an emergency, call your local medical services immediately.",
-    dontShow: "Don't show this message again",
-    agree: "I Understand & Agree",
+      "Nuvira provides general health information only — it is not a medical service, not a doctor, not a clinic, not a diagnosis, and not a treatment. Your conversations are stored in your account so you can view or delete them, and your acceptance timestamp is stored in your browser. Linked publishers are independent sources only.",
+    dontShow: "I accept the Terms and Privacy Notice before asking",
+    readTerms: "Read full Terms & Privacy Notice",
+    agree: "Accept & Continue",
     emergencyTitle: "Emergency",
     detecting: "Detecting your location to find the local ambulance number…",
     locationDetected: "Location detected",
@@ -67,10 +72,11 @@ const chromeCopy: Record<string, Record<string, string>> = {
     cancel: "Cancel",
     emergency: "Emergency",
     loadingSession: "Preparing a secure session…",
-    footerTagline: "Evidence-grounded health intelligence",
-    footerNote: "Not a diagnostic service. For medical emergencies, contact local services immediately.",
+    footerTagline: "General health information from published sources",
+    footerNote: "General health information only — not a diagnosis or treatment. For emergencies, contact local services immediately.",
     footerSafety: "Safety",
     footerSources: "Sources",
+    footerTerms: "Terms & Privacy",
   },
 };
 
@@ -119,11 +125,12 @@ function AppContent() {
 
   useEffect(() => {
     const titles: Record<Page, string> = {
-      home: "Nuvira AI — Evidence-Grounded Medical AI Assistant | المساعد الطبي الذكي",
-      chat: "Nuvira AI — Clinical Chat Assistant",
-      sources: "Nuvira AI — Trusted Medical Sources",
-      safety: "Nuvira AI — Clinical Safety & Boundaries",
-      services: "Nuvira AI — Certified Medical Services",
+      home: "Nuvira AI — Evidence-Grounded Health Information | معلومات صحية موثقة",
+      chat: "Nuvira AI — Health Information Chat",
+      sources: "Nuvira AI — Published Health Sources",
+      safety: "Nuvira AI — Safety & Boundaries",
+      services: "Nuvira AI — Services Status",
+      terms: "Nuvira AI — Terms & Privacy Notice",
     };
     document.title = titles[page] || titles.home;
   }, [page]);
@@ -132,20 +139,25 @@ function AppContent() {
   const isRtl = lang === "ar";
 
   /* ---------------------------------------------------------------- */
-  /* Disclaimer                                                        */
+  /* Terms & First-Visit / Pre-Question Notice                        */
   /* ---------------------------------------------------------------- */
   const [showDisclaimer, setShowDisclaimer] = useState(false);
-  const [dontShowAgain, setDontShowAgain] = useState(false);
+  const [dontShowAgain, setDontShowAgain] = useState(true);
 
   useEffect(() => {
-    if (!localStorage.getItem("nuvira_hide_disclaimer")) {
-      const timer = setTimeout(() => setShowDisclaimer(true), 500);
+    const acceptedAt = localStorage.getItem(TERMS_STORAGE_KEY);
+    if (!acceptedAt) {
+      const timer = setTimeout(() => setShowDisclaimer(true), 350);
       return () => clearTimeout(timer);
     }
   }, []);
 
   const handleAcceptDisclaimer = () => {
-    if (dontShowAgain) localStorage.setItem("nuvira_hide_disclaimer", "true");
+    if (!dontShowAgain) return;
+    const acceptedAt = new Date().toISOString();
+    localStorage.setItem(TERMS_STORAGE_KEY, acceptedAt);
+    localStorage.setItem("nuvira_terms_version", TERMS_VERSION);
+    localStorage.setItem("nuvira_hide_disclaimer", "true");
     setShowDisclaimer(false);
   };
 
@@ -202,12 +214,11 @@ function AppContent() {
     setEmergencyInfo({ number: "123", country: isRtl ? "مصر (تلقائي)" : "Egypt (fallback)", loading: false });
   };
 
-  /* Close modals on Escape and lock background scrolling while open. */
+  /* Close emergency modal on Escape; terms notice requires explicit acceptance before first question. */
   useEffect(() => {
     if (!showDisclaimer && !showEmergency) return;
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
-      setShowDisclaimer(false);
       setShowEmergency(false);
     };
     const previous = document.body.style.overflow;
@@ -255,9 +266,6 @@ function AppContent() {
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18 }}
             className="fixed inset-0 z-[2000] flex items-center justify-center bg-black/65 px-4 backdrop-blur-md"
-            onClick={(event) => {
-              if (event.target === event.currentTarget) setShowDisclaimer(false);
-            }}
           >
             <motion.div
               role="dialog"
@@ -277,7 +285,18 @@ function AppContent() {
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-400">{copy.disclaimerBody}</p>
 
-              <div className="mt-6 flex items-center justify-center gap-2 text-sm text-slate-400">
+              <button
+                type="button"
+                onClick={() => {
+                  setShowDisclaimer(false);
+                  setPage("terms");
+                }}
+                className="mt-3 inline-block text-xs font-semibold text-teal-300 underline hover:text-teal-200"
+              >
+                {copy.readTerms}
+              </button>
+
+              <div className="mt-5 flex items-center justify-center gap-2 text-sm text-slate-300">
                 <input
                   type="checkbox"
                   id="dontShow"
@@ -293,8 +312,9 @@ function AppContent() {
               <LiquidButton
                 variant="primary"
                 size="lg"
+                disabled={!dontShowAgain}
                 onClick={handleAcceptDisclaimer}
-                className="mt-6 w-full rounded-2xl px-4 py-3.5 font-bold"
+                className="mt-6 w-full rounded-2xl px-4 py-3.5 font-bold disabled:opacity-50"
               >
                 {copy.agree}
               </LiquidButton>
@@ -407,7 +427,11 @@ function AppContent() {
                 ) : authMode === "reset" || authMode === "verify" ? (
                   <AuthPage mode={authMode} embedded lang={lang} />
                 ) : user && !mfaRequired ? (
-                  <ChatPage initialPrompt={initialPrompt} onPromptConsumed={() => setInitialPrompt(undefined)} />
+                  <ChatPage
+                    initialPrompt={initialPrompt}
+                    onPromptConsumed={() => setInitialPrompt(undefined)}
+                    onRequireTerms={() => setShowDisclaimer(true)}
+                  />
                 ) : (
                   <AuthPage mode={authMode ?? "login"} embedded lang={lang} />
                 ))}
@@ -415,6 +439,7 @@ function AppContent() {
               {page === "sources" && <SourcesPage />}
               {page === "safety" && <SafetyPage />}
               {page === "services" && <MedicalServices />}
+              {page === "terms" && <TermsPage />}
             </motion.main>
           </AnimatePresence>
         </div>
@@ -436,6 +461,9 @@ function AppContent() {
                 </button>
                 <button onClick={() => setPage("sources")} className="text-slate-400 transition hover:text-teal-300">
                   {copy.footerSources}
+                </button>
+                <button onClick={() => setPage("terms")} className="text-slate-400 transition hover:text-teal-300">
+                  {copy.footerTerms}
                 </button>
                 <span className="hidden h-3 w-px bg-white/10 sm:block" />
                 <p className="max-w-sm text-slate-500">{copy.footerNote}</p>

@@ -1,0 +1,24 @@
+{
+  "shifaa_medical_qa": {
+    "raw_rows": 12506,
+    "cleaned_rows": 10800,
+    "ingested_rows_excluding_holdout": 10622,
+    "holdout_excluded": 200
+  },
+  "arabic_medical_questions": {
+    "raw_rows": 47705,
+    "cleaned_rows": 45290,
+    "note": "Cleaned and verified; answerless patient questions excluded from RAG answer context."
+  },
+  "clinical_en_ar_pairs": {
+    "raw_rows": 48297,
+    "cleaned_rows": 36618,
+    "ingested_rows": 36618
+  },
+  "arabic_dialect_to_msa": {
+    "raw_rows": 459,
+    "cleaned_rows": 459
+  },
+  "total_fts_docs": 47240,
+  "sqlite_bytes": 94404608
+}

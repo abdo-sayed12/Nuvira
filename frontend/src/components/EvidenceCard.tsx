@@ -11,7 +11,7 @@ export function EvidenceCard({ source }: { source: Source }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-1.5 text-xs font-bold text-ocean-700">
-            <ShieldCheck size={14} /> Evidence source
+            <ShieldCheck size={14} /> Published source
           </div>
           <h4 className="mt-1 font-semibold text-ink">{source.title}</h4>
           <p className="mt-0.5 text-xs text-slate-600">{source.publisher}</p>
@@ -23,7 +23,7 @@ export function EvidenceCard({ source }: { source: Source }) {
         rel="noopener noreferrer"
         className="mt-3 inline-flex items-center gap-1 font-semibold text-ocean-700 hover:text-ocean-600"
       >
-        Open official source <ExternalLink size={14} />
+        Open source link <ExternalLink size={14} />
       </a>
     </article>
   );

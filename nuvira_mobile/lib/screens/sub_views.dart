@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../theme/app_localization.dart';
 import '../theme/app_theme.dart';
@@ -53,8 +53,8 @@ class WebEmergencyFooter extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             isAr
-                ? 'ليست خدمة تشخيص طبي. في حالات الطوارئ الطبية، اتصل بخدمات الإسعاف المحلية فوراً.'
-                : 'Not a diagnostic service. For medical emergencies, contact local services immediately.',
+                ? 'خدمة معلومات صحية عامة فقط — ليست تشخيصاً ولا علاجاً. في الطوارئ اتصل بالخدمات المحلية فوراً.'
+                : 'General health information only — not a diagnosis or treatment. For emergencies, contact local services immediately.',
             style: const TextStyle(
               color: AppTheme.turquoise,
               fontSize: 12,
@@ -274,16 +274,13 @@ class SourcesView extends StatelessWidget {
   const SourcesView({super.key, required this.lang});
 
   static const List<Map<String, String>> _sources = [
-    {'rank': '#1', 'name': 'World Health Organization (WHO)', 'arName': 'منظمة الصحة العالمية (WHO)', 'desc': 'The directing and coordinating authority for health within the United Nations system.', 'arDesc': 'السلطة التوجيهية والتنسيقية للصحة العامة والمبادئ السريرية ضمن منظومة الأمم المتحدة.', 'url': 'https://www.who.int'},
-    {'rank': '#2', 'name': 'Mayo Clinic', 'arName': 'مايو كلينك (Mayo Clinic)', 'desc': 'Top-ranked hospital and medical research center for clinical excellence and patient care.', 'arDesc': 'أعلى مستشفى ومركز أبحاث طبية عالمي للتميز السريري ورعاية المرضى.', 'url': 'https://www.mayoclinic.org'},
-    {'rank': '#3', 'name': 'National Institutes of Health (NIH)', 'arName': 'المعاهد الوطنية للصحة (NIH)', 'desc': 'The primary agency of the U.S. government responsible for biomedical and public health research.', 'arDesc': 'الوكالة الحكومية الرئيسية المسؤولة عن الأبحاث الطبية الحيوية وأبحاث الصحة العامة.', 'url': 'https://www.nih.gov'},
-    {'rank': '#4', 'name': 'Centers for Disease Control (CDC)', 'arName': 'مراكز مكافحة الأمراض والوقاية منها (CDC)', 'desc': 'Leading national public health institute dedicated to protecting public health and safety.', 'arDesc': 'المعهد الوطني الرائد المكرس لحماية الصحة العامة والسلامة الطبية والوقاية من الأمراض.', 'url': 'https://www.cdc.gov'},
-    {'rank': '#5', 'name': 'Cleveland Clinic', 'arName': 'كليفلاند كلينك (Cleveland Clinic)', 'desc': 'Renowned academic medical center providing expert clinical care and peer-reviewed guidelines.', 'arDesc': 'مركز طبي أكاديمي مرموق يقدم رعاية سريرية متخصصة وإرشادات طبية محكمة.', 'url': 'https://my.clevelandclinic.org'},
-    {'rank': '#6', 'name': 'Cochrane Library', 'arName': 'مكتبة كوكرين الطبية (Cochrane)', 'desc': 'Global independent network of researchers producing high-quality systematic health reviews.', 'arDesc': 'شبكة عالمية مستقلة من الباحثين والأطباء لإنتاج مراجعات منهجية عالية الجودة للأدلة الطبية.', 'url': 'https://www.cochranelibrary.com'},
-    {'rank': '#7', 'name': 'Johns Hopkins Medicine', 'arName': 'جونز هوبكنز الطبية (Johns Hopkins)', 'desc': 'World-class biomedical research institution and trusted clinical authority.', 'arDesc': 'مؤسسة أبحاث طبية حيوية عالمية ومرجعية سريرية موثوقة في كافة التخصصات.', 'url': 'https://www.hopkinsmedicine.org'},
-    {'rank': '#8', 'name': 'NHS (UK)', 'arName': 'هيئة الخدمات الصحية الوطنية البريطانية (NHS)', 'desc': 'Comprehensive publicly funded healthcare system providing trusted clinical guidance.', 'arDesc': 'نظام الرعاية الصحية البريطاني المعتمد لتقديم الأدلة السريرية الموثوقة.', 'url': 'https://www.nhs.uk'},
-    {'rank': '#9', 'name': 'MedlinePlus', 'arName': 'ميدلاين بلس (MedlinePlus)', 'desc': 'The world’s largest medical library service provided by the National Library of Medicine.', 'arDesc': 'أكبر خدمة مكتبة طبية في العالم مقدمة من المكتبة الوطنية للطب.', 'url': 'https://medlineplus.gov'},
-    {'rank': '#10', 'name': 'WebMD', 'arName': 'ويب إم دي (WebMD)', 'desc': 'Leading provider of health information services, clinical reference, and medical news.', 'arDesc': 'المزود الرائد لخدمات المعلومات الصحية والمراجع السريرية والدوائية الموثقة.', 'url': 'https://www.webmd.com'},
+    {'rank': '#1', 'name': 'World Health Organization (WHO)', 'arName': 'منظمة الصحة العالمية (WHO)', 'desc': 'Public health fact sheets and reference publications. Independent external source only — Nuvira is not affiliated with or endorsed by WHO.', 'arDesc': 'صحائف الوقائع والمنشورات الصحية العامة. مصدر خارجي مستقل فقط دون أي تبعية أو اعتماد.', 'url': 'https://www.who.int/health-topics'},
+    {'rank': '#2', 'name': 'MedlinePlus (U.S. NLM)', 'arName': 'ميدلاين بلس (MedlinePlus)', 'desc': 'Plain-language public health information from the U.S. National Library of Medicine. Independent external source.', 'arDesc': 'معلومات صحية عامة بلغة مبسطة من المكتبة الوطنية الأمريكية للطب. مصدر خارجي مستقل.', 'url': 'https://medlineplus.gov/healthtopics.html'},
+    {'rank': '#3', 'name': 'Mayo Clinic', 'arName': 'مايو كلينك (Mayo Clinic)', 'desc': 'General health overview pages on symptoms and conditions from Mayo Clinic. Independent external source only.', 'arDesc': 'صفحات معلومات صحية عامة حول الأعراض والحالات من مايو كلينك. مصدر خارجي مستقل.', 'url': 'https://www.mayoclinic.org/diseases-conditions'},
+    {'rank': '#4', 'name': 'NHS (UK)', 'arName': 'هيئة الصحة البريطانية (NHS)', 'desc': 'Public health condition overviews and guidance on when to seek medical advice. Independent external source.', 'arDesc': 'نظرة عامة على الحالات الصحية ومتى تطلب المشورة الطبية. مصدر خارجي مستقل.', 'url': 'https://www.nhs.uk/conditions/'},
+    {'rank': '#5', 'name': 'Saudi Ministry of Health', 'arName': 'وزارة الصحة السعودية', 'desc': 'Arabic public awareness pages on chronic and common health topics. Independent external source.', 'arDesc': 'صفحات توعية صحية عامة بالعربية عن الحالات المزمنة والشائعة. مصدر خارجي مستقل.', 'url': 'https://www.moh.gov.sa/awarenessplateform/Pages/default.aspx'},
+    {'rank': '#6', 'name': 'MSD Manual (Arabic)', 'arName': 'دليل MSD الطبي (بالعربية)', 'desc': 'Arabic reference overviews of common symptoms and health conditions. Independent external source.', 'arDesc': 'النسخة العربية لنظرات عامة مرجعية حول الأعراض والحالات الصحية. مصدر خارجي مستقل.', 'url': 'https://www.msdmanuals.com/ar/home'},
+    {'rank': '#7', 'name': 'Saudi Food & Drug Authority (SFDA)', 'arName': 'الهيئة العامة للغذاء والدواء', 'desc': 'Published medication safety notices and recalls. Independent external source.', 'arDesc': 'تنبيهات سلامة الأدوية والاستدعاءات المنشورة. مصدر خارجي مستقل.', 'url': 'https://www.sfda.gov.sa/ar'},
   ];
 
   @override
@@ -588,292 +585,166 @@ class SafetyView extends StatelessWidget {
   }
 }
 
-class MedicalServicesView extends StatefulWidget {
+/*
+ * Partner Health Services is intentionally locked behind servicesLive = false
+ * until official contracts, licensing, and legal review are completed.
+ */
+class MedicalServicesView extends StatelessWidget {
   final String lang;
   const MedicalServicesView({super.key, required this.lang});
-
-  @override
-  State<MedicalServicesView> createState() => _MedicalServicesViewState();
-}
-
-class _MedicalServicesViewState extends State<MedicalServicesView> {
-  int _cat = 0;
-
-  static const List<List<Map<String, dynamic>>> _items = [
-    [
-      {'name': 'Al Borg Labs', 'arName': 'معامل البرج (Al Borg)', 'rating': '4.8', 'desc': 'Comprehensive Checkup (CBC, Blood Sugar, Liver, Kidney).', 'arDesc': 'باقة الفحص الشامل (صورة دم كاملة، سكر، وظائف كبد وكلى).', 'old': '500 EGP', 'price': '250', 'phone': null},
-      {'name': 'Al Mokhtabar Labs', 'arName': 'معامل المختبر (Al Mokhtabar)', 'rating': '4.9', 'desc': 'Thyroid, Hormones, and Vitamins comprehensive tests.', 'arDesc': 'تحاليل الغدة الدرقية والهرمونات والفيتامينات الشاملة.', 'old': '800 EGP', 'price': '400', 'phone': null},
-      {'name': 'Alfa Lab', 'arName': 'ألفا لاب (Alfa Lab)', 'rating': '4.7', 'desc': 'Tumor markers and advanced immunity profiles.', 'arDesc': 'دلالات الأورام وفحوصات المناعة المتقدمة والدقيقة.', 'old': '1000 EGP', 'price': '500', 'phone': null},
-      {'name': 'Cairo Lab', 'arName': 'كايرو لاب (Cairo Lab)', 'rating': '4.6', 'desc': 'Allergy testing and prenatal comprehensive checkups.', 'arDesc': 'اختبارات الحساسية والفحوصات الدورية الشاملة.', 'old': null, 'price': null, 'phone': '19989'},
-      {'name': 'Royal Lab', 'arName': 'رويال لاب (Royal Lab)', 'rating': '4.5', 'desc': 'HbA1c, fast liver and kidney functions tests.', 'arDesc': 'السكر التراكمي ووظائف الكبد والكلى السريعة.', 'old': '660 EGP', 'price': '330', 'phone': null},
-    ],
-    [
-      {'name': 'Cairo Scan', 'arName': 'كايرو سكان (Cairo Scan)', 'rating': '4.8', 'desc': 'CT Scans and Ultrasound with the latest technology.', 'arDesc': 'أشعة مقطعية وسونار بأحدث الأجهزة الرقمية.', 'old': '1100 EGP', 'price': '550', 'phone': null},
-      {'name': 'Alfa Scan', 'arName': 'ألفا سكان (Alfa Scan)', 'rating': '4.9', 'desc': 'High-resolution Open MRI scans.', 'arDesc': 'أشعة الرنين المغناطيسي المفتوح عالي الدقة.', 'old': '1900 EGP', 'price': '950', 'phone': null},
-      {'name': 'Techno Scan', 'arName': 'تكنو سكان (Techno Scan)', 'rating': '4.7', 'desc': 'Dental Panorama and Digital Mammograms.', 'arDesc': 'بانوراما الأسنان والماموجرام الرقمي المتقدم.', 'old': null, 'price': null, 'phone': '19234'},
-      {'name': 'Nile Scan', 'arName': 'نايل سكان (Nile Scan)', 'rating': '4.8', 'desc': 'PET-CT and Interventional Radiology scans.', 'arDesc': 'المسح الذري والأشعة التداخلية المتخصصة.', 'old': '3100 EGP', 'price': '1550', 'phone': null},
-      {'name': 'Misr Radiology Center', 'arName': 'مركز مصر للأشعة', 'rating': '4.6', 'desc': 'Ultrasound and Color Doppler on blood vessels.', 'arDesc': 'موجات فوق صوتية ودوبلر ملون على الأوعية الدموية.', 'old': '1400 EGP', 'price': '700', 'phone': null},
-    ],
-    [
-      {'name': 'Dr. Magdi Yacoub Clinic', 'arName': 'مؤسسة د. مجدي يعقوب للقلب', 'rating': '5.0', 'desc': 'Consultant of Cardiovascular Surgery.', 'arDesc': 'استشارات وجراحات القلب والأوعية الدموية.', 'old': null, 'price': null, 'phone': '19731'},
-      {'name': 'Cleopatra Hospital', 'arName': 'مستشفى كليوباترا', 'rating': '4.8', 'desc': 'Internal Medicine and Gastroenterology consultants.', 'arDesc': 'عيادات الباطنة والجهاز الهضمي والكبد.', 'old': '900 EGP', 'price': '450', 'phone': null},
-      {'name': 'Dar Al Fouad Hospital', 'arName': 'مستشفى دار الفؤاد', 'rating': '4.9', 'desc': 'Neurology and Spine Surgery consultants.', 'arDesc': 'استشاريو المخ والأعصاب وجراحات العمود الفقري.', 'old': '1200 EGP', 'price': '600', 'phone': null},
-      {'name': 'Saudi German Hospital', 'arName': 'المستشفى السعودي الألماني', 'rating': '4.7', 'desc': 'Orthopedic Surgery and Sports Injuries.', 'arDesc': 'جراحات العظام والمفاصل وإصابات الملاعب.', 'old': '1300 EGP', 'price': '650', 'phone': null},
-      {'name': 'Andalusia Clinics', 'arName': 'عيادات أندلسية التخصصية', 'rating': '4.6', 'desc': 'Pediatrics, Neonatology, and Premature Care.', 'arDesc': 'طب الأطفال وحديثي الولادة والرعاية المتكاملة.', 'old': null, 'price': null, 'phone': '16781'},
-      {'name': 'As-Salam International Hospital', 'arName': 'مستشفى السلام الدولي', 'rating': '4.8', 'desc': 'Pulmonology and Respiratory System consultants.', 'arDesc': 'استشاريو الصدر والجهاز التنفسي والحساسية.', 'old': '1500 EGP', 'price': '750', 'phone': null},
-    ],
-  ];
 
   static const bool servicesLive = false;
 
   @override
   Widget build(BuildContext context) {
-    final isAr = widget.lang.toLowerCase() == 'ar';
-    if (!servicesLive) {
-      return ListView(
-        padding: const EdgeInsets.fromLTRB(18, 32, 18, 32),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              gradient: AppTheme.webCardGradient,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: Colors.white.withOpacity(0.1)),
-            ),
-            child: Column(
-              children: [
-                Container(
-                  width: 60,
-                  height: 60,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF092626),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: AppTheme.turquoise.withOpacity(0.3)),
-                  ),
-                  child: const Icon(Icons.medical_services_outlined, color: AppTheme.turquoise, size: 30),
-                ),
-                const SizedBox(height: 16),
-                Text(
-                  isAr ? 'الخدمات الطبية' : 'Medical Services',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w900),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  isAr
-                      ? 'نعمل على اتفاقيات رسمية مع معامل التحاليل ومراكز الأشعة، وسنعلن عنها هنا عند اكتمال الترخيص والتعاقد'
-                      : 'We are working on official agreements with diagnostic laboratories and scan centers, and we will announce them here once licensing and contracts are finalized.',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppTheme.mutedText, fontSize: 14, height: 1.6),
-                ),
-                const SizedBox(height: 20),
-                OutlinedButton.icon(
-                  onPressed: null,
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                    side: BorderSide(color: Colors.white.withOpacity(0.15)),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                  ),
-                  icon: const Icon(Icons.schedule_rounded, size: 17, color: Colors.white54),
-                  label: Text(
-                    isAr ? 'قريبًا' : 'Coming soon',
-                    style: const TextStyle(color: Colors.white54, fontWeight: FontWeight.bold),
-                  ),
-                ),
-              ],
-            ),
+    final isAr = lang.toLowerCase() == 'ar';
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(18, 32, 18, 32),
+      children: [
+        Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            gradient: AppTheme.webCardGradient,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: Colors.white.withOpacity(0.1)),
           ),
-          WebEmergencyFooter(lang: widget.lang),
-        ],
-      );
-    }
+          child: Column(
+            children: [
+              Container(
+                width: 60,
+                height: 60,
+                decoration: BoxDecoration(
+                  color: const Color(0xFF092626),
+                  borderRadius: BorderRadius.circular(18),
+                  border: Border.all(color: AppTheme.turquoise.withOpacity(0.3)),
+                ),
+                child: const Icon(Icons.medical_services_outlined, color: AppTheme.turquoise, size: 30),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                isAr ? 'الخدمات الصحية الشريكة (قريباً)' : 'Partner Health Services (Coming Soon)',
+                textAlign: TextAlign.center,
+                style: const TextStyle(fontSize: 23, fontWeight: FontWeight.w900),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                isAr
+                    ? 'نعمل على اتفاقيات رسمية مع معامل التحاليل ومراكز الأشعة، وسنعلن عنها هنا عند اكتمال الترخيص والتعاقد.'
+                    : 'We are working on official agreements with medical analysis laboratories and scan centers, and we will announce them here once licensing and contracts are finalized.',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: AppTheme.mutedText, fontSize: 14, height: 1.6),
+              ),
+              const SizedBox(height: 20),
+              OutlinedButton.icon(
+                onPressed: null,
+                style: OutlinedButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  side: BorderSide(color: Colors.white.withOpacity(0.15)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                ),
+                icon: const Icon(Icons.schedule_rounded, size: 17, color: Colors.white54),
+                label: Text(
+                  isAr ? 'قريبًا' : 'Coming soon',
+                  style: const TextStyle(color: Colors.white54, fontWeight: FontWeight.bold),
+                ),
+              ),
+            ],
+          ),
+        ),
+        WebEmergencyFooter(lang: lang),
+      ],
+    );
+  }
+}
 
-    final t = (String k) => AppLocalization.tr(widget.lang, k);
-    final currentList = _items[_cat];
+class TermsView extends StatelessWidget {
+  final String lang;
+  final String? acceptedAt;
+  const TermsView({super.key, required this.lang, this.acceptedAt});
+
+  @override
+  Widget build(BuildContext context) {
+    final isAr = lang.toLowerCase() == 'ar';
+    final sections = isAr
+        ? [
+            {
+              'title': '١. ما هي الخدمة، وما ليست عليه',
+              'body':
+                  'Nuvira هي خدمة معلومات صحية عامة تساعدك على فهم الموضوعات الصحية اليومية وعرض روابط لمصادر منشورة. Nuvira ليست خدمة طبية، وليست طبيباً، وليست عيادة، ولا تقدم تشخيصاً لحالتك، ولا توصي بخطة علاج أو دواء أو جرعة شخصية، ولا تغني أبداً عن مراجعة الطبيب. في أي حالة طارئة اتصل بخدمات الطوارئ المحلية فوراً.',
+            },
+            {
+              'title': '٢. استقلالية المصادر وعدم وجود تبعية',
+              'body':
+                  'تُعرض أسماء الجهات الصحية المنشورة (مثل منظمة الصحة العالمية، مايو كلينك، وزارة الصحة السعودية، NHS، أو MedlinePlus) بصفتها مصادر للمعلومات مع روابط صفحاتها فقط. خدمة Nuvira غير تابعة لأي من هذه الجهات ولا تُدار من قِبلها ولا تحمل اعتماداً منها.',
+            },
+            {
+              'title': '٣. البيانات التي يتم تخزينها ومدة الاحتفاظ بها',
+              'body':
+                  'عند استخدام المحادثة، يُحفظ بريدك الإلكتروني ومحادثاتك في حسابك لتتمكن من الرجوع إليها أو حذفها في أي وقت. كما يُحفظ في جهازك اختيار اللغة وتاريخ ووقت موافقتك على هذه الشروط.',
+            },
+          ]
+        : [
+            {
+              'title': '1. What this service is, and what it is not',
+              'body':
+                  'Nuvira is a general health information service that helps you read about everyday health topics and opens links to published reference pages. Nuvira is NOT a medical service, NOT a doctor, and NOT a clinic. It does not diagnose any condition, does not recommend personal treatment plans, medications, or doses, and is not a substitute for consulting a doctor. In an emergency, contact local emergency services immediately.',
+            },
+            {
+              'title': '2. Independent sources and no affiliation',
+              'body':
+                  'Publisher names (WHO, Mayo Clinic, Saudi Ministry of Health, NHS, MedlinePlus) appear solely as attributed links to external information pages. Nuvira is not operated by, endorsed by, sponsored by, or affiliated with any of these organizations.',
+            },
+            {
+              'title': '3. Data stored and retention',
+              'body':
+                  'When you sign in and chat, your email and account conversations are saved so you can view or delete them anytime. Your device also stores your language choice and Terms acceptance timestamp.',
+            },
+          ];
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(18, 20, 18, 32),
       children: [
-        Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+        Text(
+          isAr ? 'الشروط وإشعار الخصوصية' : 'Terms & Privacy Notice',
+          style: const TextStyle(fontSize: 25, fontWeight: FontWeight.w900),
+        ),
+        if (acceptedAt != null && acceptedAt!.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          Container(
+            padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
               color: const Color(0xFF092626),
-              borderRadius: BorderRadius.circular(20),
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(color: AppTheme.turquoise.withOpacity(0.35)),
             ),
             child: Text(
-              t('services_badge'),
-              style: const TextStyle(color: AppTheme.turquoise, fontSize: 11.5, fontWeight: FontWeight.w800),
+              isAr ? 'تمت الموافقة بتاريخ: $acceptedAt' : 'Accepted on: $acceptedAt',
+              style: const TextStyle(color: AppTheme.turquoise, fontSize: 12.5, fontWeight: FontWeight.w600),
             ),
           ),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          t('services_title'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w900, height: 1.2),
-        ),
-        const SizedBox(height: 8),
-        Text(
-          t('services_desc'),
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: AppTheme.mutedText, fontSize: 13.5, height: 1.5),
-        ),
-        const SizedBox(height: 18),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(
-            children: [
-              _catChip(0, t('tab_labs')),
-              const SizedBox(width: 10),
-              _catChip(1, t('tab_scans')),
-              const SizedBox(width: 10),
-              _catChip(2, t('tab_clinics')),
-            ],
-          ),
-        ),
-        const SizedBox(height: 18),
-        ...currentList.map((item) {
-          final title = isAr ? item['arName'] : item['name'];
-          final desc = isAr ? item['arDesc'] : item['desc'];
-          return Container(
-            margin: const EdgeInsets.only(bottom: 15),
+        ],
+        const SizedBox(height: 16),
+        ...sections.map(
+          (s) => Container(
+            margin: const EdgeInsets.only(bottom: 14),
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               gradient: AppTheme.webCardGradient,
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(color: Colors.white.withOpacity(0.08)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: Colors.amber.withOpacity(0.14),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: Colors.amber.withOpacity(0.3)),
-                      ),
-                      child: Text(
-                        '⭐ ${item['rating']}',
-                        style: const TextStyle(color: Colors.amber, fontSize: 12.5, fontWeight: FontWeight.bold),
-                      ),
-                    ),
-                  ],
-                ),
+                Text(s['title']!, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                 const SizedBox(height: 8),
-                Text(desc, style: const TextStyle(color: AppTheme.mutedText, fontSize: 13.5, height: 1.5)),
-                const SizedBox(height: 16),
-                if (item['price'] != null) ...[
-                  Row(
-                    children: [
-                      Text(
-                        item['old'],
-                        style: const TextStyle(
-                          color: Colors.white38,
-                          fontSize: 13,
-                          decoration: TextDecoration.lineThrough,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Text(
-                        'EGP ${item['price']}',
-                        style: const TextStyle(
-                          color: AppTheme.turquoise,
-                          fontSize: 20,
-                          fontWeight: FontWeight.w900,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      gradient: AppTheme.emeraldButtonGradient,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: ElevatedButton.icon(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.transparent,
-                        shadowColor: Colors.transparent,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      ),
-                      onPressed: () async {
-                        final msg = Uri.encodeComponent(
-                            'مرحباً Nuvira، أرغب في حجز ($title) بسعر الخصم ${item['price']} ج.م. برجاء إرسال تفاصيل الدفع.');
-                        final uri = Uri.parse('https://wa.me/201000000000?text=$msg');
-                        await launchUrl(uri, mode: LaunchMode.externalApplication);
-                      },
-                      icon: const Icon(Icons.check_circle_outline, size: 18),
-                      label: Text(t('book_whatsapp'), style: const TextStyle(fontWeight: FontWeight.w800)),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Center(
-                    child: Text(
-                      t('payment_note'),
-                      style: const TextStyle(color: Colors.white54, fontSize: 11.5),
-                    ),
-                  ),
-                ] else ...[
-                  SizedBox(
-                    width: double.infinity,
-                    child: OutlinedButton.icon(
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: Colors.white,
-                        side: const BorderSide(color: AppTheme.turquoise),
-                        padding: const EdgeInsets.symmetric(vertical: 13),
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-                      ),
-                      onPressed: () async {
-                        final uri = Uri.parse('tel:${item['phone']}');
-                        await launchUrl(uri);
-                      },
-                      icon: const Icon(Icons.phone, size: 17, color: AppTheme.turquoise),
-                      label: Text('${t('call_now')} ${item['phone']}', style: const TextStyle(fontWeight: FontWeight.bold)),
-                    ),
-                  ),
-                ],
+                Text(s['body']!, style: const TextStyle(color: AppTheme.mutedText, fontSize: 13.5, height: 1.55)),
               ],
             ),
-          );
-        }),
-        WebEmergencyFooter(lang: widget.lang),
-      ],
-    );
-  }
-
-  Widget _catChip(int idx, String label) {
-    final active = _cat == idx;
-    return GestureDetector(
-      onTap: () => setState(() => _cat = idx),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-        decoration: BoxDecoration(
-          gradient: active ? AppTheme.emeraldButtonGradient : null,
-          color: active ? null : AppTheme.cardBg,
-          borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: active ? AppTheme.turquoise : Colors.white12),
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            color: Colors.white,
-            fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-            fontSize: 13.5,
           ),
         ),
-      ),
+        WebEmergencyFooter(lang: lang),
+      ],
     );
   }
 }

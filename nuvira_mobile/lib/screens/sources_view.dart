@@ -14,16 +14,13 @@ class SourcesView extends StatelessWidget {
     final topPad = isMobile ? 72.0 : 100.0;
 
     final sources = [
-      {'title': 'World Health Organization (WHO)', 'desc': 'The directing and coordinating authority for health within the United Nations system.', 'url': 'https://www.who.int'},
-      {'title': 'Mayo Clinic', 'desc': 'Top-ranked hospital and medical research center for clinical excellence and patient care.', 'url': 'https://www.mayoclinic.org'},
-      {'title': 'National Institutes of Health (NIH)', 'desc': 'The primary agency of the U.S. government responsible for biomedical and public health research.', 'url': 'https://www.nih.gov'},
-      {'title': 'Centers for Disease Control (CDC)', 'desc': 'Leading national public health institute of the United States protecting public health safety.', 'url': 'https://www.cdc.gov'},
-      {'title': 'Cleveland Clinic', 'desc': 'Renowned academic medical center providing expert clinical care and health research.', 'url': 'https://my.clevelandclinic.org'},
-      {'title': 'Harvard Health', 'desc': 'The authoritative consumer health education division of Harvard Medical School.', 'url': 'https://www.health.harvard.edu'},
-      {'title': 'Johns Hopkins', 'desc': 'World-class biomedical research institution and premier medical school.', 'url': 'https://www.hopkinsmedicine.org'},
-      {'title': 'NHS (UK)', 'desc': 'Comprehensive publicly funded healthcare system providing trusted clinical guidelines.', 'url': 'https://www.nhs.uk'},
-      {'title': 'MedlinePlus', 'desc': 'The world\'s largest medical library, providing trusted health information from the U.S. NLM.', 'url': 'https://medlineplus.gov'},
-      {'title': 'WebMD', 'desc': 'Leading provider of health information services, consumer health news, and clinical insights.', 'url': 'https://www.webmd.com'},
+      {'title': 'World Health Organization (WHO)', 'desc': 'Public health fact sheets and information pages. Independent external source only.', 'url': 'https://www.who.int/health-topics'},
+      {'title': 'MedlinePlus (U.S. NLM)', 'desc': 'Plain-language public health information from the U.S. National Library of Medicine.', 'url': 'https://medlineplus.gov/healthtopics.html'},
+      {'title': 'Mayo Clinic', 'desc': 'General health overview pages on symptoms and conditions. Independent external source.', 'url': 'https://www.mayoclinic.org/diseases-conditions'},
+      {'title': 'NHS (UK)', 'desc': 'Public health condition overviews and guidance on when to seek medical advice.', 'url': 'https://www.nhs.uk/conditions/'},
+      {'title': 'Saudi Ministry of Health', 'desc': 'Arabic public health awareness pages on chronic and common topics.', 'url': 'https://www.moh.gov.sa/awarenessplateform/Pages/default.aspx'},
+      {'title': 'MSD Manual (Arabic)', 'desc': 'Arabic reference overviews of common symptoms and health topics.', 'url': 'https://www.msdmanuals.com/ar/home'},
+      {'title': 'Saudi Food & Drug Authority', 'desc': 'Published medication safety notices and recalls.', 'url': 'https://www.sfda.gov.sa/ar'},
     ];
 
     // For desktop, keep the marquee rows. For mobile, use a simple grid.

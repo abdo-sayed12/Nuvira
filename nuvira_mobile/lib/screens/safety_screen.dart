@@ -7,7 +7,7 @@ class SafetyScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Clinical Safety')),
+      appBar: AppBar(title: const Text('Safety & Boundaries')),
       body: Stack(
         children: [
           CustomPaint(painter: GlassPainter(), child: Container()),
@@ -18,7 +18,7 @@ class SafetyScreen extends StatelessWidget {
                 const Icon(Icons.warning_amber_rounded, color: Colors.amber, size: 64),
                 const SizedBox(height: 16),
                 const Text(
-                  'Emergency & Safety Boundaries',
+                  'Health Information Safety & Boundaries',
                   style: TextStyle(color: Colors.white, fontSize: 18),
                 ),
                 const SizedBox(height: 32),
