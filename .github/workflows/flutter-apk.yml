@@ -37,7 +37,14 @@ jobs:
         run: flutter analyze --no-fatal-infos
 
       - name: Build APK
-        run: flutter build apk --release --dart-define=API_BASE_URL=${{ vars.NUVIRA_API_BASE_URL || 'https://nuvira-api-codex-team2.vercel.app' }}
+        # The Supabase URL and publishable key are the project's public client
+        # configuration: they ship inside the web bundle already. Override them
+        # with repository variables if they ever change.
+        run: |
+          flutter build apk --release \
+            --dart-define=API_BASE_URL=${{ vars.NUVIRA_API_BASE_URL || 'https://nuvira-api-codex-team2.vercel.app' }} \
+            --dart-define=SUPABASE_URL=${{ vars.NUVIRA_SUPABASE_URL || 'https://zqyppizlirmlyorfdijl.supabase.co' }} \
+            --dart-define=SUPABASE_ANON_KEY=${{ vars.NUVIRA_SUPABASE_ANON_KEY || 'sb_publishable_bsJ3_6caI7nSWgK9zMic4w_2obLXHwt' }}
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
