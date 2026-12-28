@@ -201,4 +201,35 @@ export const api = {
     }
     return response.json() as Promise<{ text: string }>;
   },
+
+  async ttsAudio(text: string, lang?: string, signal?: AbortSignal): Promise<Blob | null> {
+    const doPost = async () => {
+      const headers = new Headers(await authHeaders());
+      headers.set("Content-Type", "application/json");
+      return fetch(`${API_BASE}/tts`, {
+        method: "POST",
+        credentials: "include",
+        headers,
+        signal,
+        body: JSON.stringify({ text, lang }),
+      });
+    };
+
+    let response = await doPost();
+    if (response.status === 401) {
+      const { data: current } = await supabase.auth.getSession();
+      if (current.session) {
+        const { data: refreshed, error } = await supabase.auth.refreshSession();
+        if (!error && refreshed.session) {
+          await syncSessionToBackend(refreshed.session);
+          response = await doPost();
+        }
+      }
+    }
+
+    if (response.status === 204) return null;
+    if (!response.ok) throw new Error(`Backend TTS failed (${response.status})`);
+    const blob = await response.blob();
+    return blob.size ? blob : null;
+  },
 };

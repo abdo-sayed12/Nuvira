@@ -435,7 +435,7 @@ async def transcribe_audio(
     file: UploadFile = File(...),
     user: UserIdentity = Depends(get_verified_user),
 ):
-    """Transcribe uploaded user audio via the configured Hugging Face Whisper Space."""
+    """Transcribe uploaded user audio via fast Whisper STT (Groq LPU + HF Space fallback)."""
     await enforce("ai_chat", (account_dimension(http_request), client_ip(http_request), http_request.url.path))
     raw = await file.read(stt_engine.MAX_AUDIO_BYTES + 1)
     if not raw:
@@ -444,7 +444,7 @@ async def transcribe_audio(
         raise HTTPException(status_code=413, detail="Audio file exceeds maximum size (15 MB)")
 
     try:
-        text = await stt_engine.transcribe_with_hf_whisper(
+        text = await stt_engine.transcribe_audio_fast(
             raw,
             filename=file.filename or "recording.webm",
             content_type=file.content_type or "audio/webm",

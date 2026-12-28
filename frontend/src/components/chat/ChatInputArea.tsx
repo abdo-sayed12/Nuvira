@@ -158,9 +158,18 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
       shouldTranscribeRef.current = false;
 
       const mimeType = preferredAudioMimeType();
-      const recorder = mimeType
-        ? new MediaRecorder(stream, { mimeType })
-        : new MediaRecorder(stream);
+      let recorder: MediaRecorder;
+      try {
+        // 32 kbps Opus/AAC keeps voice payloads compact (<50 KB) for near-instant uploads.
+        const options: MediaRecorderOptions = mimeType
+          ? { mimeType, audioBitsPerSecond: 32000 }
+          : { audioBitsPerSecond: 32000 };
+        recorder = new MediaRecorder(stream, options);
+      } catch {
+        recorder = mimeType
+          ? new MediaRecorder(stream, { mimeType })
+          : new MediaRecorder(stream);
+      }
       mediaRecorderRef.current = recorder;
 
       recorder.ondataavailable = (event: BlobEvent) => {

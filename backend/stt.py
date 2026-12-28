@@ -1,7 +1,9 @@
-"""Hugging Face Gradio Whisper speech-to-text client for Nuvira.
+"""Speech-to-text clients for Nuvira (Groq Whisper LPU primary + HF Space fallback).
 
-Connects to the public Hugging Face Space `CODEXTeam/Ai-models` running
-`openai/whisper-large-v3-turbo` via Gradio's v6 HTTP upload + SSE call API.
+Uses Groq `whisper-large-v3-turbo` for sub-second transcription when
+`GROQ_API_KEY` is configured, and falls back transparently to the connected
+Hugging Face Space `CODEXTeam/Ai-models` (`openai/whisper-large-v3-turbo`)
+via Gradio's v6 HTTP upload + SSE call API.
 """
 
 from __future__ import annotations
@@ -12,12 +14,31 @@ from typing import Optional
 
 import httpx
 
+GROQ_TRANSCRIBE_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
+GROQ_STT_MODEL = (os.getenv("GROQ_STT_MODEL") or "whisper-large-v3-turbo").strip()
+GROQ_STT_TIMEOUT_SECONDS = float(os.getenv("GROQ_STT_TIMEOUT_SECONDS", "15"))
+
 WHISPER_SPACE_URL = (
     os.getenv("WHISPER_SPACE_URL") or "https://codexteam-ai-models.hf.space"
 ).strip().rstrip("/")
 
 MAX_AUDIO_BYTES = 15 * 1024 * 1024  # 15 MB
 WHISPER_TIMEOUT_SECONDS = float(os.getenv("WHISPER_TIMEOUT_SECONDS", "60"))
+
+
+def _validate_audio_payload(
+    audio_bytes: bytes,
+    filename: str = "recording.webm",
+    content_type: str = "audio/webm",
+) -> tuple[str, str]:
+    if not audio_bytes:
+        raise ValueError("Audio payload is empty")
+    if len(audio_bytes) > MAX_AUDIO_BYTES:
+        raise ValueError("Audio file exceeds maximum size of 15 MB")
+
+    safe_name = os.path.basename(filename or "recording.webm") or "recording.webm"
+    safe_mime = (content_type or "audio/webm").split(";")[0].strip() or "audio/webm"
+    return safe_name, safe_mime
 
 
 def _hf_headers() -> dict[str, str]:
@@ -69,6 +90,31 @@ def _parse_gradio_sse(sse_text: str) -> str:
     raise RuntimeError("Whisper Space returned no completion event")
 
 
+async def transcribe_with_groq_whisper(
+    audio_bytes: bytes,
+    *,
+    filename: str = "recording.webm",
+    content_type: str = "audio/webm",
+) -> str:
+    """Transcribe audio rapidly via Groq Whisper LPU (`whisper-large-v3-turbo`)."""
+    safe_name, safe_mime = _validate_audio_payload(audio_bytes, filename, content_type)
+    api_key = (os.getenv("GROQ_API_KEY") or "").strip()
+    if not api_key:
+        raise RuntimeError("GROQ_API_KEY is not configured")
+
+    timeout = httpx.Timeout(GROQ_STT_TIMEOUT_SECONDS, connect=8.0)
+    async with httpx.AsyncClient(timeout=timeout) as client:
+        resp = await client.post(
+            GROQ_TRANSCRIBE_URL,
+            headers={"Authorization": f"Bearer {api_key}"},
+            files={"file": (safe_name, audio_bytes, safe_mime)},
+            data={"model": GROQ_STT_MODEL, "response_format": "json"},
+        )
+        resp.raise_for_status()
+        payload = resp.json() or {}
+        return str(payload.get("text") or "").strip()
+
+
 async def transcribe_with_hf_whisper(
     audio_bytes: bytes,
     *,
@@ -76,13 +122,7 @@ async def transcribe_with_hf_whisper(
     content_type: str = "audio/webm",
 ) -> str:
     """Upload audio to the Hugging Face Whisper Space and return transcribed text."""
-    if not audio_bytes:
-        raise ValueError("Audio payload is empty")
-    if len(audio_bytes) > MAX_AUDIO_BYTES:
-        raise ValueError("Audio file exceeds maximum size of 15 MB")
-
-    safe_name = os.path.basename(filename or "recording.webm") or "recording.webm"
-    safe_mime = (content_type or "audio/webm").split(";")[0].strip() or "audio/webm"
+    safe_name, safe_mime = _validate_audio_payload(audio_bytes, filename, content_type)
     headers = _hf_headers()
     timeout = httpx.Timeout(WHISPER_TIMEOUT_SECONDS, connect=10.0)
 
@@ -124,3 +164,29 @@ async def transcribe_with_hf_whisper(
         )
         sse_resp.raise_for_status()
         return _parse_gradio_sse(sse_resp.text)
+
+
+async def transcribe_audio_fast(
+    audio_bytes: bytes,
+    *,
+    filename: str = "recording.webm",
+    content_type: str = "audio/webm",
+) -> str:
+    """Transcribe via Groq Whisper LPU first, falling back to the HF Whisper Space."""
+    _validate_audio_payload(audio_bytes, filename, content_type)
+
+    if (os.getenv("GROQ_API_KEY") or "").strip():
+        try:
+            return await transcribe_with_groq_whisper(
+                audio_bytes,
+                filename=filename,
+                content_type=content_type,
+            )
+        except Exception as err:
+            print(f"Groq Whisper fast STT failed ({err}); falling back to HF Space")
+
+    return await transcribe_with_hf_whisper(
+        audio_bytes,
+        filename=filename,
+        content_type=content_type,
+    )
