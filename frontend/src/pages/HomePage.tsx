@@ -32,8 +32,8 @@ const translations: Record<string, any> = {
     desc: "Get clear general health information from published health sources. Nuvira surfaces supporting source links when retrieved—never a diagnosis, never a treatment.",
     start: "Start a conversation",
     explore: "Explore topics",
-    downloadApp: "Download App Now",
-    downloadAppSub: "Android APK · Synced with your account",
+    downloadApp: "Install Nuvira App",
+    downloadAppSub: "Live Web App (PWA) · Instant Updates",
     disclaimer:
       "Nuvira provides general health information only. It is not a diagnosis, not a treatment, not a clinic, and not a substitute for a doctor or emergency services.",
     signal: "Care signal",
@@ -68,8 +68,8 @@ const translations: Record<string, any> = {
     desc: "احصل على معلومات صحية عامة واضحة من مصادر منشورة. يعرض Nuvira الروابط المطابقة عند توفرها — وليس خدمة تشخيص أو علاج.",
     start: "ابدأ محادثة",
     explore: "استكشف المواضيع",
-    downloadApp: "نزّل التطبيق حالاً",
-    downloadAppSub: "تطبيق أندرويد مباشر · متزامن مع حسابك",
+    downloadApp: "ثبّت تطبيق Nuvira",
+    downloadAppSub: "تطبيق ويب مباشر (PWA) · يتحدث تلقائياً",
     disclaimer:
       "Nuvira يقدم معلومات صحية عامة فقط، وليس تشخيصاً ولا علاجاً ولا عيادة ولا بديلاً عن الطبيب أو خدمات الطوارئ.",
     signal: "إشارة العناية",
@@ -455,13 +455,52 @@ export function HomePage({ startChat }: { startChat: (prompt?: string) => void }
     tiltY.set(0);
   };
 
-  const handleDownloadApk = () => {
-    const link = document.createElement("a");
-    link.href = "/Nuvira.apk";
-    link.download = "Nuvira.apk";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+  const [pwaHint, setPwaHint] = useState<string | null>(null);
+  const isAr = lang === "ar";
+
+  const handleDownloadApk = async () => {
+    const isStandalone =
+      typeof window !== "undefined" &&
+      (window.matchMedia?.("(display-mode: standalone)").matches ||
+        (window.navigator as { standalone?: boolean }).standalone === true);
+    if (isStandalone) {
+      setPwaHint(
+        isAr
+          ? "أنت تستخدم تطبيق Nuvira المثبت بالفعل؛ جميع التحديثات تصلك تلقائياً."
+          : "You are already running the installed Nuvira app with automatic live updates."
+      );
+      return;
+    }
+
+    const promptEvent = typeof window !== "undefined" ? window.__nuviraInstallPrompt : undefined;
+    if (promptEvent) {
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice.outcome === "accepted") {
+          window.__nuviraInstallPrompt = undefined;
+          setPwaHint(null);
+          return;
+        }
+      } catch {
+        // Fall through to manual browser instructions below.
+      }
+    }
+
+    const isIos = typeof navigator !== "undefined" && /iphone|ipad|ipod/i.test(navigator.userAgent);
+    if (isAr) {
+      setPwaHint(
+        isIos
+          ? "على آيفون: اضغط زر المشاركة (Share) بالأسفل ثم اختر «إضافة إلى الشاشة الرئيسية»."
+          : "اضغط قائمة المتصفح (⋮) بالأعلى ثم اختر «تثبيت التطبيق / Install app» ليظهر كأيقونة على جهازك."
+      );
+    } else {
+      setPwaHint(
+        isIos
+          ? "On iPhone/iPad: tap Share at the bottom, then choose 'Add to Home Screen'."
+          : "Open your browser menu (⋮) and choose 'Install app' or 'Add to Home screen'."
+      );
+    }
   };
 
   const topics = [
@@ -626,12 +665,12 @@ export function HomePage({ startChat }: { startChat: (prompt?: string) => void }
                 </div>
               </motion.div>
 
-              {/* Direct Mobile App Download LiquidButton inside CARE SIGNAL card */}
-              <div className="pt-2">
+              {/* Install Live PWA LiquidButton inside CARE SIGNAL card */}
+              <div className="pt-2 space-y-2">
                 <LiquidButton
                   variant="primary"
                   size="lg"
-                  onClick={handleDownloadApk}
+                  onClick={() => void handleDownloadApk()}
                   className="w-full justify-between rounded-2xl px-5 py-3.5 text-sm font-bold shadow-[0_10px_28px_-10px_rgba(20,184,166,0.65)]"
                 >
                   <span className="flex items-center gap-2.5">
@@ -643,6 +682,11 @@ export function HomePage({ startChat }: { startChat: (prompt?: string) => void }
                     <Download size={16} className="shrink-0" />
                   </span>
                 </LiquidButton>
+                {pwaHint && (
+                  <p className="rounded-xl border border-teal-500/30 bg-teal-950/50 px-3 py-2 text-xs leading-relaxed text-teal-100">
+                    {pwaHint}
+                  </p>
+                )}
               </div>
             </div>
           </motion.div>
