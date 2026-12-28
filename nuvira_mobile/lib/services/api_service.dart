@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/chat_models.dart';
@@ -289,9 +290,11 @@ class ApiService {
 
     String combinedMessage = message;
     if (extractedFileText != null && extractedFileText.trim().isNotEmpty) {
-      combinedMessage = '$message\n\n[محتوى الملف المرفق ($fileName):\n$extractedFileText]';
+      final safeExtract = extractedFileText.trim();
+      final clipped = safeExtract.length > 3000 ? safeExtract.substring(0, 3000) : safeExtract;
+      combinedMessage = '$message\n\n[محتوى الملف المرفق ($fileName):\n$clipped]';
     } else if (fileName != null && fileName.isNotEmpty) {
-      combinedMessage = '$message\n\n[تم إرفاق ملف للتحليل الطبي: $fileName]';
+      combinedMessage = '$message\n\n[تم إرفاق ملف للتحليل: $fileName]';
     }
 
     final bool hasUuid = conversationId != null &&
@@ -362,6 +365,70 @@ class ApiService {
       if (err['detail'] != null) detail = err['detail'].toString();
     } catch (_) {}
     throw Exception(detail);
+  }
+
+  static Future<String> transcribeAudio(Uint8List audioBytes, {String filename = 'recording.m4a'}) async {
+    final baseUrl = await getBaseUrl();
+    final uri = Uri.parse('$baseUrl/api/transcribe');
+    String? token = await getAccessToken();
+
+    Future<http.StreamedResponse> postMultipart(String? bearer) async {
+      final req = http.MultipartRequest('POST', uri);
+      if (bearer != null && bearer.isNotEmpty) {
+        req.headers['Authorization'] = 'Bearer $bearer';
+      }
+      req.files.add(http.MultipartFile.fromBytes('file', audioBytes, filename: filename));
+      return req.send().timeout(const Duration(seconds: 30));
+    }
+
+    var streamed = await postMultipart(token);
+    if (streamed.statusCode == 401) {
+      final refreshed = await refreshSessionToken();
+      if (refreshed != null) {
+        streamed = await postMultipart(refreshed);
+      }
+    }
+
+    final bodyBytes = await streamed.stream.toBytes();
+    final bodyText = utf8.decode(bodyBytes);
+    if (streamed.statusCode == 200) {
+      final decoded = jsonDecode(bodyText);
+      return (decoded['text'] ?? '').toString().trim();
+    }
+    throw Exception('Transcription failed (${streamed.statusCode})');
+  }
+
+  static Future<Uint8List?> fetchTtsAudio(String text, {String? lang}) async {
+    final baseUrl = await getBaseUrl();
+    final uri = Uri.parse('$baseUrl/api/tts');
+    String? token = await getAccessToken();
+
+    Future<http.Response> postTts(String? bearer) {
+      return http
+          .post(
+            uri,
+            headers: {
+              'Content-Type': 'application/json',
+              if (bearer != null && bearer.isNotEmpty) 'Authorization': 'Bearer $bearer',
+            },
+            body: jsonEncode({'text': text, if (lang != null) 'lang': lang}),
+          )
+          .timeout(const Duration(seconds: 20));
+    }
+
+    var response = await postTts(token);
+    if (response.statusCode == 401) {
+      final refreshed = await refreshSessionToken();
+      if (refreshed != null) {
+        response = await postTts(refreshed);
+      }
+    }
+
+    if (response.statusCode == 204) return null;
+    if (response.statusCode == 200 && response.bodyBytes.isNotEmpty) {
+      return response.bodyBytes;
+    }
+    throw Exception('TTS failed (${response.statusCode})');
   }
 
   static Future<Map<String, String>> detectEmergencyInfo({bool isRtl = false}) async {
