@@ -252,7 +252,7 @@ def generate_clinical_answer(query: str, chunks: list, image_base64: str = None,
         })
     
     try:
-        vision_model = "qwen/qwen3.6-27b" if image_base64 else LLM_MODEL_NAME
+        vision_model = LLM_MODEL_NAME
 
         messages_arr = [{"role": "system", "content": system_prompt}]
         

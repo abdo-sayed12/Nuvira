@@ -94,20 +94,78 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
     };
   }, []);
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  const isSupportedDocument = (file: File): boolean => {
+    const lower = (file.name || "").toLowerCase();
+    return (
+      file.type.startsWith("image/") ||
+      file.type === "application/pdf" ||
+      file.type === "application/vnd.openxmlformats-officedocument.presentationml.presentation" ||
+      lower.endsWith(".pdf") ||
+      lower.endsWith(".pptx")
+    );
+  };
+
+  const compressImageIfNeeded = async (file: File): Promise<string> => {
+    const rawDataUrl = await new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+
+    if (!file.type.startsWith("image/") || file.size <= 900 * 1024) {
+      return rawDataUrl;
+    }
+
+    return new Promise<string>((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1600;
+        const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(rawDataUrl);
+          return;
+        }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", 0.85));
+      };
+      img.onerror = () => resolve(rawDataUrl);
+      img.src = rawDataUrl;
+    });
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
-      setError(isRtl ? "يرجى إرفاق ملف PDF أو صورة فقط." : "Please upload a PDF or an Image.");
+    if (!isSupportedDocument(file)) {
+      setError(
+        isRtl
+          ? "يرجى إرفاق صورة أو ملف PDF أو PPTX فقط."
+          : "Please attach an Image, PDF, or PPTX file."
+      );
+      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
-    if (file.size > 5 * 1024 * 1024) {
-      setError(isRtl ? "يجب ألا يتجاوز حجم الملف 5 ميجابايت." : "File size must be under 5MB.");
+    const maxBytes = file.type.startsWith("image/") ? 10 * 1024 * 1024 : 3.2 * 1024 * 1024;
+    if (file.size > maxBytes) {
+      setError(
+        isRtl
+          ? "حجم الملف أكبر من الحد المسموح (3.2 ميجابايت للمستندات و10 ميجابايت للصور)."
+          : "File exceeds size limit (3.2 MB for PDF/PPTX, 10 MB for images)."
+      );
+      if (fileInputRef.current) fileInputRef.current.value = "";
       return;
     }
 
+    setError(undefined);
     setAttachedFile(file);
     if (file.type.startsWith("image/")) {
       setFilePreview(URL.createObjectURL(file));
@@ -122,24 +180,36 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
       URL.revokeObjectURL(filePreview);
     }
     setFilePreview(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
-  const handleCustomSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const submitCurrentMessage = async () => {
     if (loading || isTranscribing || (!draft.trim() && !attachedFile)) return;
 
     let base64File: string | undefined = undefined;
     if (attachedFile) {
-      base64File = await new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result as string);
-        reader.onerror = reject;
-        reader.readAsDataURL(attachedFile);
-      });
+      base64File = await compressImageIfNeeded(attachedFile);
     }
 
+    const fileLabel = attachedFile?.name;
     clearAttachment();
-    await send(draft, undefined, base64File);
+    await send(draft, undefined, base64File, fileLabel);
+  };
+
+  const handleCustomSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitCurrentMessage();
+  };
+
+  const handleTextareaKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      void submitCurrentMessage();
+      return;
+    }
+    handleKeyDown(e);
   };
 
   const startRecording = async () => {
@@ -403,10 +473,16 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
             <label
               className="relative flex shrink-0 items-center justify-center transition-all duration-300 rounded-full bg-transparent text-slate-400 hover:bg-slate-700/50 hover:text-teal-400 cursor-pointer"
               style={{ width: "36px", height: "36px", marginBottom: "1px" }}
-              title="Attach PDF or Image"
+              title={isRtl ? "إرفاق صورة أو PDF أو PPTX" : "Attach Image, PDF, or PPTX"}
             >
               <Paperclip size={18} className="relative z-10" />
-              <input type="file" accept="image/*,application/pdf" className="hidden" onChange={handleFileChange} />
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/*,application/pdf,.pdf,.pptx,application/vnd.openxmlformats-officedocument.presentationml.presentation"
+                className="hidden"
+                onChange={handleFileChange}
+              />
             </label>
 
             {/* TEXTAREA */}
@@ -414,7 +490,7 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
               rows={1}
               value={draft}
               onChange={handleInput}
-              onKeyDown={handleKeyDown}
+              onKeyDown={handleTextareaKeyDown}
               placeholder={t.placeholder}
               className="flex-1 resize-none border-0 bg-transparent px-2 py-1.5 text-sm text-slate-100 outline-none placeholder:text-slate-400/70 font-sans custom-scrollbar self-center"
               style={{ minHeight: "36px", maxHeight: "150px" }}
