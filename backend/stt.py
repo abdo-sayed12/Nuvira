@@ -10,13 +10,47 @@ from __future__ import annotations
 
 import json
 import os
+import re
 from typing import Optional
 
 import httpx
 
 GROQ_TRANSCRIBE_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
-GROQ_STT_MODEL = (os.getenv("GROQ_STT_MODEL") or "whisper-large-v3-turbo").strip()
-GROQ_STT_TIMEOUT_SECONDS = float(os.getenv("GROQ_STT_TIMEOUT_SECONDS", "15"))
+GROQ_STT_MODEL = (os.getenv("GROQ_STT_MODEL") or "whisper-large-v3").strip()
+GROQ_STT_TIMEOUT_SECONDS = float(os.getenv("GROQ_STT_TIMEOUT_SECONDS", "20"))
+WHISPER_MEDICAL_PROMPT = (
+    "استشارة طبية بالعامية المصرية والفصحى: عندي صداع في دماغي، وجع في عيني، "
+    "ألم في بطني، ألم في صدري، دوخة، زغللة، كحة، سخونية، ضغط الدم، السكر، "
+    "حساسية، ضيق تنفس، غثيان، قيء، إمساك، إسهال، التهاب، دواء، أعراض. "
+    "Medical question: headache, eye pain, stomach pain, chest pain, fever, cough, dizziness."
+)
+
+_AR_PHONETIC_FIXES: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"(?:^|(?<=[\sو]))[أإا]صدقاء(?=\s+(?:في\s+|ب)(?:دماغ|راس|رأس))"), "صداع"),
+    (re.compile(r"(?:^|(?<=[\sو]))قلم(?=\s+في\s+(?:بطن|صدر|راس|رأس|دماغ|عين|ظهر|ضهر|معد|حلق|رقب|مفاصل|ركب|رجل|يد|ايد|إيد))"), "ألم"),
+    (re.compile(r"(?:^|(?<=[\sو]))واجع(?=\s+في\b)"), "وجع"),
+)
+
+
+def _clean_asr_transcript(text: str) -> str:
+    cleaned = (text or "").strip()
+    if not cleaned:
+        return ""
+    for pattern, repl in _AR_PHONETIC_FIXES:
+        cleaned = pattern.sub(repl, cleaned)
+    return cleaned
+
+
+def _is_silence_hallucination(payload: dict) -> bool:
+    segments = payload.get("segments")
+    if not isinstance(segments, list) or not segments:
+        return False
+    return all(
+        float(seg.get("no_speech_prob") or 0.0) > 0.70
+        and float(seg.get("avg_logprob") or 0.0) < -0.65
+        for seg in segments
+        if isinstance(seg, dict)
+    )
 
 WHISPER_SPACE_URL = (
     os.getenv("WHISPER_SPACE_URL") or "https://codexteam-ai-models.hf.space"
@@ -96,7 +130,7 @@ async def transcribe_with_groq_whisper(
     filename: str = "recording.webm",
     content_type: str = "audio/webm",
 ) -> str:
-    """Transcribe audio rapidly via Groq Whisper LPU (`whisper-large-v3-turbo`)."""
+    """Transcribe audio via Groq full `whisper-large-v3` with medical domain conditioning."""
     safe_name, safe_mime = _validate_audio_payload(audio_bytes, filename, content_type)
     api_key = (os.getenv("GROQ_API_KEY") or "").strip()
     if not api_key:
@@ -108,11 +142,18 @@ async def transcribe_with_groq_whisper(
             GROQ_TRANSCRIBE_URL,
             headers={"Authorization": f"Bearer {api_key}"},
             files={"file": (safe_name, audio_bytes, safe_mime)},
-            data={"model": GROQ_STT_MODEL, "response_format": "json"},
+            data={
+                "model": GROQ_STT_MODEL,
+                "temperature": "0",
+                "prompt": WHISPER_MEDICAL_PROMPT,
+                "response_format": "verbose_json",
+            },
         )
         resp.raise_for_status()
         payload = resp.json() or {}
-        return str(payload.get("text") or "").strip()
+        if _is_silence_hallucination(payload):
+            return ""
+        return _clean_asr_transcript(str(payload.get("text") or ""))
 
 
 async def transcribe_with_hf_whisper(
