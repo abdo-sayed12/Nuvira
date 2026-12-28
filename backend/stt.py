@@ -18,12 +18,6 @@ import httpx
 GROQ_TRANSCRIBE_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 GROQ_STT_MODEL = (os.getenv("GROQ_STT_MODEL") or "whisper-large-v3").strip()
 GROQ_STT_TIMEOUT_SECONDS = float(os.getenv("GROQ_STT_TIMEOUT_SECONDS", "20"))
-WHISPER_MEDICAL_PROMPT = (
-    "استشارة طبية بالعامية المصرية والفصحى: عندي صداع في دماغي، وجع في عيني، "
-    "ألم في بطني، ألم في صدري، دوخة، زغللة، كحة، سخونية، ضغط الدم، السكر، "
-    "حساسية، ضيق تنفس، غثيان، قيء، إمساك، إسهال، التهاب، دواء، أعراض. "
-    "Medical question: headache, eye pain, stomach pain, chest pain, fever, cough, dizziness."
-)
 
 _AR_PHONETIC_FIXES: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(?:^|(?<=[\sو]))[أإا]صدقاء(?=\s+(?:في\s+|ب)(?:دماغ|راس|رأس))"), "صداع"),
@@ -130,7 +124,7 @@ async def transcribe_with_groq_whisper(
     filename: str = "recording.webm",
     content_type: str = "audio/webm",
 ) -> str:
-    """Transcribe audio via Groq full `whisper-large-v3` with medical domain conditioning."""
+    """Transcribe audio in any spoken language via Groq full `whisper-large-v3`."""
     safe_name, safe_mime = _validate_audio_payload(audio_bytes, filename, content_type)
     api_key = (os.getenv("GROQ_API_KEY") or "").strip()
     if not api_key:
@@ -138,6 +132,7 @@ async def transcribe_with_groq_whisper(
 
     timeout = httpx.Timeout(GROQ_STT_TIMEOUT_SECONDS, connect=8.0)
     async with httpx.AsyncClient(timeout=timeout) as client:
+        # Leave `language` and `prompt` unset so Whisper auto-detects every spoken language without script bias.
         resp = await client.post(
             GROQ_TRANSCRIBE_URL,
             headers={"Authorization": f"Bearer {api_key}"},
@@ -145,7 +140,6 @@ async def transcribe_with_groq_whisper(
             data={
                 "model": GROQ_STT_MODEL,
                 "temperature": "0",
-                "prompt": WHISPER_MEDICAL_PROMPT,
                 "response_format": "verbose_json",
             },
         )
