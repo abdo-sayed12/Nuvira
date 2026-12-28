@@ -1,7 +1,12 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:url_launcher/url_launcher.dart';
@@ -51,9 +56,14 @@ class _ChatScreenState extends State<ChatScreen> {
   int? _attachedFileSizeKb;
 
   final FlutterTts _tts = FlutterTts();
+  final AudioPlayer _audioPlayer = AudioPlayer();
   String? _speakingMsgId;
+  int _ttsGeneration = 0;
   final stt.SpeechToText _stt = stt.SpeechToText();
+  final AudioRecorder _audioRecorder = AudioRecorder();
+  bool _isRecordingWhisper = false;
   bool _isListening = false;
+  bool _isTranscribing = false;
 
   @override
   void initState() {
@@ -317,13 +327,48 @@ class _ChatScreenState extends State<ChatScreen> {
         if (bytes == null) return;
 
         final ext = (file.extension ?? '').toLowerCase();
+        if (audioOnly) {
+          setState(() => _isTranscribing = true);
+          try {
+            final transcript = await ApiService.transcribeAudio(bytes, filename: file.name);
+            if (mounted && transcript.isNotEmpty) {
+              setState(() {
+                final existing = _inputCtrl.text.trim();
+                _inputCtrl.text = existing.isEmpty ? transcript : '$existing $transcript';
+                _inputCtrl.selection = TextSelection.fromPosition(
+                  TextPosition(offset: _inputCtrl.text.length),
+                );
+              });
+            }
+          } finally {
+            if (mounted) setState(() => _isTranscribing = false);
+          }
+          return;
+        }
+
+        if (bytes.length > (3.2 * 1024 * 1024).round()) {
+          if (mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                backgroundColor: AppTheme.dangerRed,
+                content: Text(
+                  widget.lang == 'ar'
+                      ? 'الحد الأقصى لحجم الملف المرفق هو 3.2 ميجابايت.'
+                      : 'Maximum attachment size is 3.2 MB.',
+                ),
+              ),
+            );
+          }
+          return;
+        }
+
         String mime = 'application/octet-stream';
         if (['png', 'jpg', 'jpeg', 'webp'].contains(ext)) {
           mime = 'image/${ext == "jpg" ? "jpeg" : ext}';
         } else if (ext == 'pdf') {
           mime = 'application/pdf';
-        } else if (['mp3', 'wav', 'm4a', 'ogg'].contains(ext)) {
-          mime = 'audio/$ext';
+        } else if (ext == 'pptx') {
+          mime = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
         } else if (['txt', 'md', 'csv', 'json'].contains(ext)) {
           mime = 'text/plain';
         }
@@ -487,37 +532,195 @@ class _ChatScreenState extends State<ChatScreen> {
     });
   }
 
-  Future<void> _toggleSpeak(ChatMessage msg) async {
-    if (_speakingMsgId == msg.id) {
-      await _tts.stop();
-      setState(() => _speakingMsgId = null);
-    } else {
-      await _tts.stop();
-      final isArMsg = RegExp(r'[\u0600-\u06FF]').hasMatch(msg.content);
-      final locale = isArMsg
-          ? 'ar-EG'
-          : AppLocalization.supportedLanguages
-              .firstWhere(
-                (l) => l.code == widget.lang,
-                orElse: () => AppLocalization.supportedLanguages[1],
-              )
-              .ttsLocale;
-      await _tts.setLanguage(locale);
-      setState(() => _speakingMsgId = msg.id);
-      await _tts.speak(msg.content);
+  List<String> _splitTextForStreamingTts(String raw) {
+    final cleaned = raw
+        .replaceAll(RegExp(r'https?://\S+'), ' ')
+        .replaceAll(RegExp(r'(\*\*|__|\*|_|#|`|~)'), '')
+        .replaceAll(RegExp(r'\s{2,}'), ' ')
+        .trim();
+    if (cleaned.isEmpty) return [];
+    if (cleaned.length <= 200) return [cleaned];
+
+    final parts = cleaned.split(RegExp(r'(?<=[.!?؟\n])\s+'));
+    final chunks = <String>[];
+    var current = '';
+    var firstDone = false;
+
+    for (final seg in parts) {
+      final s = seg.trim();
+      if (s.isEmpty) continue;
+      final limit = firstDone ? 450 : 180;
+      if (current.isEmpty) {
+        current = s;
+      } else if (('$current $s').length <= limit) {
+        current = '$current $s';
+      } else {
+        chunks.add(current);
+        firstDone = true;
+        current = s;
+      }
     }
+    if (current.isNotEmpty) chunks.add(current);
+    return chunks;
   }
 
-  // تفعيل الإدخال الصوتي الحقيقي مع التعرّف على اللغة والتحديث الحي
+  Future<void> _stopAllSpeech() async {
+    _ttsGeneration++;
+    await _tts.stop();
+    await _audioPlayer.stop();
+  }
+
+  Future<void> _toggleSpeak(ChatMessage msg) async {
+    if (_speakingMsgId == msg.id) {
+      await _stopAllSpeech();
+      if (mounted) setState(() => _speakingMsgId = null);
+      return;
+    }
+
+    await _stopAllSpeech();
+    final gen = ++_ttsGeneration;
+    if (mounted) setState(() => _speakingMsgId = msg.id);
+
+    final isArMsg = RegExp(r'[\u0600-\u06FF]').hasMatch(msg.content);
+    final chunks = _splitTextForStreamingTts(msg.content);
+    if (chunks.isEmpty) {
+      if (mounted) setState(() => _speakingMsgId = null);
+      return;
+    }
+
+    try {
+      Future<Uint8List?>? nextFetch =
+          ApiService.fetchTtsAudio(chunks.first, lang: isArMsg ? 'ar' : widget.lang);
+
+      for (var i = 0; i < chunks.length; i++) {
+        if (!mounted || gen != _ttsGeneration || _speakingMsgId != msg.id) return;
+        final audioBytes = await nextFetch!;
+        if (!mounted || gen != _ttsGeneration || _speakingMsgId != msg.id) return;
+        if (audioBytes == null || audioBytes.isEmpty) {
+          throw Exception('Empty TTS bytes');
+        }
+
+        if (i + 1 < chunks.length) {
+          nextFetch = ApiService.fetchTtsAudio(
+            chunks[i + 1],
+            lang: isArMsg ? 'ar' : widget.lang,
+          ).catchError((_) => null);
+        } else {
+          nextFetch = null;
+        }
+
+        final completer = Completer<void>();
+        late final StreamSubscription sub;
+        sub = _audioPlayer.onPlayerComplete.listen((_) {
+          sub.cancel();
+          if (!completer.isCompleted) completer.complete();
+        });
+        await _audioPlayer.play(BytesSource(audioBytes));
+        await completer.future;
+      }
+
+      if (mounted && gen == _ttsGeneration && _speakingMsgId == msg.id) {
+        setState(() => _speakingMsgId = null);
+      }
+      return;
+    } catch (_) {
+      if (!mounted || gen != _ttsGeneration || _speakingMsgId != msg.id) return;
+    }
+
+    final locale = isArMsg
+        ? 'ar-EG'
+        : AppLocalization.supportedLanguages
+            .firstWhere(
+              (l) => l.code == widget.lang,
+              orElse: () => AppLocalization.supportedLanguages[1],
+            )
+            .ttsLocale;
+    await _tts.setLanguage(locale);
+    await _tts.speak(msg.content);
+  }
+
+  // تسجيل الصوت وإرساله إلى Whisper V3 (/api/transcribe) مع بديل التعرف المحلي
   Future<void> _toggleMic() async {
     if (!_isAuthenticated) {
       _openChatProtected();
       return;
     }
+    if (_isTranscribing) return;
+
+    if (_isRecordingWhisper) {
+      setState(() {
+        _isListening = false;
+        _isRecordingWhisper = false;
+        _isTranscribing = true;
+      });
+      try {
+        final path = await _audioRecorder.stop();
+        if (path != null && path.isNotEmpty) {
+          final file = File(path);
+          if (await file.exists()) {
+            final bytes = await file.readAsBytes();
+            await file.delete().catchError((_) => file);
+            if (bytes.isNotEmpty) {
+              final transcript = await ApiService.transcribeAudio(bytes, filename: 'recording.m4a');
+              if (mounted && transcript.isNotEmpty) {
+                setState(() {
+                  final existing = _inputCtrl.text.trim();
+                  _inputCtrl.text = existing.isEmpty ? transcript : '$existing $transcript';
+                  _inputCtrl.selection = TextSelection.fromPosition(
+                    TextPosition(offset: _inputCtrl.text.length),
+                  );
+                });
+              }
+            }
+          }
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              backgroundColor: AppTheme.dangerRed,
+              content: Text(
+                widget.lang == 'ar'
+                    ? 'تعذر تفريغ الصوت الآن، حاول مرة أخرى.'
+                    : 'Could not transcribe voice right now.',
+              ),
+            ),
+          );
+        }
+      } finally {
+        if (mounted) setState(() => _isTranscribing = false);
+      }
+      return;
+    }
+
     if (_isListening) {
       await _stt.stop();
       setState(() => _isListening = false);
       return;
+    }
+
+    try {
+      if (await _audioRecorder.hasPermission()) {
+        final outPath = '${Directory.systemTemp.path}/nuvira_voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+        await _audioRecorder.start(
+          const RecordConfig(
+            encoder: AudioEncoder.aacLc,
+            bitRate: 96000,
+            sampleRate: 16000,
+            numChannels: 1,
+          ),
+          path: outPath,
+        );
+        if (mounted) {
+          setState(() {
+            _isRecordingWhisper = true;
+            _isListening = true;
+          });
+        }
+        return;
+      }
+    } catch (_) {
+      // Fallback to native SpeechToText if hardware AudioRecorder is unavailable
     }
 
     try {
