@@ -262,7 +262,12 @@ export function useChat({ initialPrompt, onSessionChange, onRequireTerms }: UseC
      SEND MESSAGE
      ============================================================== */
 
-  async function send(value = draft, historyOverride?: typeof messages, fileBase64?: string) {
+  async function send(
+    value = draft,
+    historyOverride?: typeof messages,
+    fileBase64?: string,
+    fileName?: string
+  ) {
     const question = value.trim();
 
     if (!question && !fileBase64) return;
@@ -278,7 +283,12 @@ export function useChat({ initialPrompt, onSessionChange, onRequireTerms }: UseC
     }
     abortControllerRef.current = new AbortController();
 
-    const queryText = question || "Attached document";
+    const defaultFilePrompt =
+      lang === "ar"
+        ? "اقرأ وحلل الملف المرفق بدقة في نقاط واضحة."
+        : "Read and analyze the attached document accurately.";
+    const queryText = question || defaultFilePrompt;
+    const displayBody = fileName ? `${queryText}\n📎 ${fileName}` : queryText;
 
     setDraft("");
     setError(undefined);
@@ -289,7 +299,7 @@ export function useChat({ initialPrompt, onSessionChange, onRequireTerms }: UseC
     const newUserMsg = {
       id: crypto.randomUUID(),
       role: "user" as const,
-      body: queryText,
+      body: displayBody,
       timestamp: new Date().toISOString()
     };
 

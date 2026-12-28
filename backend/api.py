@@ -709,37 +709,29 @@ async def chat_endpoint(
             raise HTTPException(status_code=429, detail="The health information service is busy. Please try again shortly.")
 
         try:
-            # Handle file attachments (PDFs or Images)
-            pdf_text = ""
-            final_file_base64 = query_request.file_base64
-            
-            if final_file_base64:
-                if final_file_base64.startswith("data:application/pdf;base64,"):
-                    import base64
-                    import pypdf
-                    import io
-                    
-                    b64_data = final_file_base64.split(",", 1)[-1]
-                    pdf_bytes = base64.b64decode(b64_data)
-                    
-                    try:
-                        reader = pypdf.PdfReader(io.BytesIO(pdf_bytes))
-                        extracted_text = []
-                        for page in reader.pages:
-                            text = page.extract_text()
-                            if text:
-                                extracted_text.append(text)
-                        pdf_text = "\n".join(extracted_text)
-                    except Exception as e:
-                        print("Error extracting PDF:", e)
-                    
-                    # We extracted text, so we don't send the PDF as an image to Groq
-                    final_file_base64 = None
+            # Handle file attachments (PDFs, PPTX, or Images via local extract + HF Qwen2.5-VL)
+            from backend.document_vision import extract_document_context
 
-            # Merge PDF text into the message
+            extracted_doc_text = ""
+            if query_request.file_base64:
+                try:
+                    extracted_doc_text = await extract_document_context(
+                        query_request.file_base64,
+                        query_request.message,
+                    )
+                except ValueError as file_err:
+                    raise HTTPException(status_code=400, detail=str(file_err))
+                except Exception as file_err:
+                    print("Error processing attached document:", file_err)
+
+            final_file_base64 = None
+
+            # Merge extracted document/report content into the message
             final_message = query_request.message
-            if pdf_text:
-                final_message += f"\n\n[ATTACHED DOCUMENT (PDF)]:\n{pdf_text}"
+            if extracted_doc_text:
+                final_message += f"\n\n[ATTACHED DOCUMENT / REPORT CONTENT]:\n{extracted_doc_text}"
+            elif query_request.file_base64:
+                final_message += "\n\n[ATTACHED DOCUMENT]: A file was attached, but no readable text or visual values could be extracted from it."
 
             clean_history = []
             if query_request.history and isinstance(query_request.history, list):
