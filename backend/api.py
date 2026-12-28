@@ -29,6 +29,7 @@ from backend.generator import (
 from backend.safety import detect_risk_level
 from backend.dosing import contains_personal_dose, is_personal_dose_request, safe_dose_answer
 from backend import tts as tts_engine
+from backend import stt as stt_engine
 from backend.sources_catalog import (
     is_arabic_text,
     resolve_source_metadata,
@@ -426,6 +427,34 @@ async def generate_tts(request: TTSRequest, user: UserIdentity = Depends(get_ver
                 tts_engine.cache_put(key, buffer)
 
     return StreamingResponse(relay(), media_type="audio/mpeg", headers=headers)
+
+
+@app.post("/api/transcribe")
+async def transcribe_audio(
+    http_request: Request,
+    file: UploadFile = File(...),
+    user: UserIdentity = Depends(get_verified_user),
+):
+    """Transcribe uploaded user audio via the configured Hugging Face Whisper Space."""
+    await enforce("ai_chat", (account_dimension(http_request), client_ip(http_request), http_request.url.path))
+    raw = await file.read(stt_engine.MAX_AUDIO_BYTES + 1)
+    if not raw:
+        raise HTTPException(status_code=400, detail="Audio file is empty")
+    if len(raw) > stt_engine.MAX_AUDIO_BYTES:
+        raise HTTPException(status_code=413, detail="Audio file exceeds maximum size (15 MB)")
+
+    try:
+        text = await stt_engine.transcribe_with_hf_whisper(
+            raw,
+            filename=file.filename or "recording.webm",
+            content_type=file.content_type or "audio/webm",
+        )
+        return {"text": text}
+    except ValueError as err:
+        raise HTTPException(status_code=400, detail=str(err))
+    except Exception as err:
+        print("Whisper STT error:", err)
+        raise HTTPException(status_code=503, detail="Speech transcription is temporarily unavailable")
 
 
 def _supabase_db_headers(http_request: Request) -> Optional[dict[str, str]]:

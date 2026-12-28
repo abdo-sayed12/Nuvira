@@ -168,4 +168,37 @@ export const api = {
       method: "POST",
       body: JSON.stringify({ message_id, feedback }),
     }),
+
+  async transcribe(audioBlob: Blob, filename = "recording.webm"): Promise<{ text: string }> {
+    const data = new FormData();
+    data.append("file", audioBlob, filename);
+
+    const doPost = async () => {
+      const headers = new Headers(await authHeaders());
+      return fetch(`${API_BASE}/transcribe`, {
+        method: "POST",
+        credentials: "include",
+        headers,
+        body: data,
+      });
+    };
+
+    let response = await doPost();
+    if (response.status === 401) {
+      const { data: current } = await supabase.auth.getSession();
+      if (current.session) {
+        const { data: refreshed, error } = await supabase.auth.refreshSession();
+        if (!error && refreshed.session) {
+          await syncSessionToBackend(refreshed.session);
+          response = await doPost();
+        }
+      }
+    }
+
+    if (!response.ok) {
+      const body = await response.json().catch(() => ({} as { detail?: string }));
+      throw new Error(body.detail || `Transcription failed (${response.status})`);
+    }
+    return response.json() as Promise<{ text: string }>;
+  },
 };
