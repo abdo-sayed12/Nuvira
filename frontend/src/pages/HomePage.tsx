@@ -32,8 +32,10 @@ const translations: Record<string, any> = {
     desc: "Get clear general health information from published health sources. Nuvira surfaces supporting source links when retrieved—never a diagnosis, never a treatment.",
     start: "Start a conversation",
     explore: "Explore topics",
-    downloadApp: "Install Nuvira App",
-    downloadAppSub: "Live Web App (PWA) · Instant Updates",
+    downloadApp: "Install Live Web App (PWA)",
+    downloadAppSub: "Auto-updates with site",
+    downloadApk: "Download Android APK",
+    downloadApkSub: "Full native app · v1.0.3",
     disclaimer:
       "Nuvira provides general health information only. It is not a diagnosis, not a treatment, not a clinic, and not a substitute for a doctor or emergency services.",
     signal: "Care signal",
@@ -68,8 +70,10 @@ const translations: Record<string, any> = {
     desc: "احصل على معلومات صحية عامة واضحة من مصادر منشورة. يعرض Nuvira الروابط المطابقة عند توفرها — وليس خدمة تشخيص أو علاج.",
     start: "ابدأ محادثة",
     explore: "استكشف المواضيع",
-    downloadApp: "ثبّت تطبيق Nuvira",
-    downloadAppSub: "تطبيق ويب مباشر (PWA) · يتحدث تلقائياً",
+    downloadApp: "تثبيت تطبيق الويب (PWA)",
+    downloadAppSub: "يتحدث تلقائياً مع الموقع",
+    downloadApk: "تحميل ملف Android APK",
+    downloadApkSub: "التطبيق الكامل · v1.0.3",
     disclaimer:
       "Nuvira يقدم معلومات صحية عامة فقط، وليس تشخيصاً ولا علاجاً ولا عيادة ولا بديلاً عن الطبيب أو خدمات الطوارئ.",
     signal: "إشارة العناية",
@@ -458,7 +462,7 @@ export function HomePage({ startChat }: { startChat: (prompt?: string) => void }
   const [pwaHint, setPwaHint] = useState<string | null>(null);
   const isAr = lang === "ar";
 
-  const handleDownloadApk = async () => {
+  const handleInstallPwa = async () => {
     const isStandalone =
       typeof window !== "undefined" &&
       (window.matchMedia?.("(display-mode: standalone)").matches ||
@@ -501,6 +505,15 @@ export function HomePage({ startChat }: { startChat: (prompt?: string) => void }
           : "Open your browser menu (⋮) and choose 'Install app' or 'Add to Home screen'."
       );
     }
+  };
+
+  const handleDownloadApk = () => {
+    const link = document.createElement("a");
+    link.href = "/Nuvira.apk";
+    link.download = "Nuvira.apk";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
   };
 
   const topics = [
@@ -665,23 +678,40 @@ export function HomePage({ startChat }: { startChat: (prompt?: string) => void }
                 </div>
               </motion.div>
 
-              {/* Install Live PWA LiquidButton inside CARE SIGNAL card */}
-              <div className="pt-2 space-y-2">
+              {/* Dual App Options: Live PWA Install + Direct Android APK Download */}
+              <div className="pt-2 space-y-2.5">
                 <LiquidButton
                   variant="primary"
                   size="lg"
-                  onClick={() => void handleDownloadApk()}
-                  className="w-full justify-between rounded-2xl px-5 py-3.5 text-sm font-bold shadow-[0_10px_28px_-10px_rgba(20,184,166,0.65)]"
+                  onClick={() => void handleInstallPwa()}
+                  className="w-full justify-between rounded-2xl px-5 py-3 text-sm font-bold shadow-[0_10px_28px_-10px_rgba(20,184,166,0.65)]"
                 >
                   <span className="flex items-center gap-2.5">
-                    <Smartphone size={18} className="shrink-0" />
+                    <Sparkles size={17} className="shrink-0" />
                     <span>{t.downloadApp}</span>
                   </span>
                   <span className="flex items-center gap-1.5 text-[11px] font-semibold opacity-90">
                     <span className="hidden sm:inline">{t.downloadAppSub}</span>
-                    <Download size={16} className="shrink-0" />
+                    <Download size={15} className="shrink-0" />
                   </span>
                 </LiquidButton>
+
+                <LiquidButton
+                  variant="nav"
+                  size="default"
+                  onClick={handleDownloadApk}
+                  className="w-full justify-between rounded-2xl border border-teal-400/35 bg-slate-900/70 px-5 py-2.5 text-sm font-semibold text-teal-100 hover:border-teal-300/60"
+                >
+                  <span className="flex items-center gap-2.5">
+                    <Smartphone size={17} className="shrink-0 text-teal-300" />
+                    <span>{(t as Record<string, string>).downloadApk || (isAr ? "تحميل ملف Android APK" : "Download Android APK")}</span>
+                  </span>
+                  <span className="flex items-center gap-1.5 text-[11px] text-teal-300/90">
+                    <span className="hidden sm:inline">{(t as Record<string, string>).downloadApkSub || "v1.0.3"}</span>
+                    <Download size={15} className="shrink-0" />
+                  </span>
+                </LiquidButton>
+
                 {pwaHint && (
                   <p className="rounded-xl border border-teal-500/30 bg-teal-950/50 px-3 py-2 text-xs leading-relaxed text-teal-100">
                     {pwaHint}

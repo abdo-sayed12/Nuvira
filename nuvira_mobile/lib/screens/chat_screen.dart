@@ -6,6 +6,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:speech_to_text/speech_to_text.dart' as stt;
@@ -36,8 +37,8 @@ class ChatScreen extends StatefulWidget {
 
 class _ChatScreenState extends State<ChatScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  // 0: Home, 1: Sources, 2: Safety, 3: Services, 4: Chat (Requires Auth), 5: Auth, 6: Terms
-  int _activePage = 0;
+  // 1: Sources, 2: Safety, 3: Services, 4: Chat (Default ChatGPT-style), 5: Auth, 6: Terms
+  int _activePage = 4;
   bool _isAuthenticated = false;
   String _userName = '';
   String _userEmail = '';
@@ -197,7 +198,7 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Future<void> _checkForUpdates() async {
-    const int currentVersionCode = 2;
+    const int currentVersionCode = 4;
     final info = await ApiService.checkAppUpdate(currentVersionCode);
     if (!mounted || info == null) return;
     final isAr = widget.lang.toLowerCase() == 'ar';
@@ -701,7 +702,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
     try {
       if (await _audioRecorder.hasPermission()) {
-        final outPath = '${Directory.systemTemp.path}/nuvira_voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
+        final tempDir = await getTemporaryDirectory();
+        final outPath = '${tempDir.path}/nuvira_voice_${DateTime.now().millisecondsSinceEpoch}.m4a';
         await _audioRecorder.start(
           const RecordConfig(
             encoder: AudioEncoder.aacLc,
@@ -718,9 +720,20 @@ class _ChatScreenState extends State<ChatScreen> {
           });
         }
         return;
+      } else if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            backgroundColor: AppTheme.dangerRed,
+            content: Text(
+              widget.lang == 'ar'
+                  ? '🎙️ يرجى السماح بصلاحية الميكروفون للتسجيل الصوتي.'
+                  : '🎙️ Please allow microphone permission to record.',
+            ),
+          ),
+        );
       }
-    } catch (_) {
-      // Fallback to native SpeechToText if hardware AudioRecorder is unavailable
+    } catch (e) {
+      debugPrint('AudioRecorder start failed: $e');
     }
 
     try {
@@ -834,7 +847,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         titleSpacing: 0,
         title: GestureDetector(
-          onTap: () => setState(() => _activePage = 0),
+          onTap: () => setState(() => _activePage = _isAuthenticated ? 4 : 5),
           child: Row(
             children: [
               ClipRRect(
@@ -858,6 +871,12 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
         ),
         actions: [
+          if (_isAuthenticated)
+            IconButton(
+              tooltip: t('new_chat'),
+              icon: const Icon(Icons.add_comment_outlined, color: AppTheme.turquoise, size: 21),
+              onPressed: _createNewSession,
+            ),
           PopupMenuButton<String>(
             color: AppTheme.glassDark,
             onSelected: widget.onLanguageChanged,
@@ -914,12 +933,6 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _buildBody(String Function(String) t) {
     switch (_activePage) {
-      case 0:
-        return HomeView(
-          lang: widget.lang,
-          onStartChat: _openChatProtected,
-          onExploreServices: () => setState(() => _activePage = 3),
-        );
       case 1:
         return SourcesView(lang: widget.lang);
       case 2:
@@ -1090,6 +1103,55 @@ class _ChatScreenState extends State<ChatScreen> {
                     style: const TextStyle(color: AppTheme.turquoise, fontWeight: FontWeight.bold),
                   ),
                 ),
+              ],
+            ),
+          ),
+        // شريط حالة التسجيل الصوتي أو التفريغ عبر Whisper
+        if (_isRecordingWhisper || _isListening || _isTranscribing)
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            decoration: BoxDecoration(
+              color: _isTranscribing
+                  ? AppTheme.turquoise.withOpacity(0.14)
+                  : AppTheme.dangerRed.withOpacity(0.16),
+              border: Border(
+                top: BorderSide(
+                  color: _isTranscribing
+                      ? AppTheme.turquoise.withOpacity(0.45)
+                      : AppTheme.dangerRed.withOpacity(0.5),
+                ),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  _isTranscribing ? Icons.graphic_eq_rounded : Icons.fiber_manual_record_rounded,
+                  color: _isTranscribing ? AppTheme.turquoise : AppTheme.dangerRed,
+                  size: 16,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    _isTranscribing
+                        ? (widget.lang == 'ar'
+                            ? 'جاري تحويل الصوت إلى نص عبر Whisper...'
+                            : 'Transcribing voice with Whisper...')
+                        : (widget.lang == 'ar'
+                            ? 'جاري التسجيل... تحدّث الآن ثم اضغط إيقاف'
+                            : 'Recording... Speak now, then tap Stop'),
+                    style: const TextStyle(fontSize: 12.5, color: Colors.white, fontWeight: FontWeight.w600),
+                  ),
+                ),
+                if (!_isTranscribing)
+                  TextButton.icon(
+                    onPressed: _toggleMic,
+                    icon: const Icon(Icons.stop_circle_rounded, color: AppTheme.dangerRed, size: 18),
+                    label: Text(
+                      widget.lang == 'ar' ? 'إيقاف' : 'Stop',
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12),
+                    ),
+                  ),
               ],
             ),
           ),
@@ -1274,12 +1336,11 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
               ),
             ),
-            _drawerNavTile(0, Icons.home_rounded, t('nav_home')),
+            _drawerNavTile(4, _isAuthenticated ? Icons.chat_bubble_rounded : Icons.lock_person_rounded, t('nav_chat')),
             _drawerNavTile(1, Icons.public_rounded, t('nav_sources')),
             _drawerNavTile(2, Icons.shield_rounded, t('nav_safety')),
             _drawerNavTile(3, Icons.medical_services_rounded, t('nav_services')),
             _drawerNavTile(6, Icons.description_outlined, t('nav_terms')),
-            _drawerNavTile(4, _isAuthenticated ? Icons.chat_bubble_rounded : Icons.lock_person_rounded, t('nav_chat')),
             const Divider(color: Colors.white12),
             if (_isAuthenticated)
               Expanded(
@@ -1357,7 +1418,7 @@ class _ChatScreenState extends State<ChatScreen> {
                           _userName = '';
                           _userEmail = '';
                           _sessions.clear();
-                          _activePage = 0;
+                          _activePage = 5;
                         });
                         if (mounted) Navigator.pop(context);
                       } else {
