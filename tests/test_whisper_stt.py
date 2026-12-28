@@ -150,7 +150,8 @@ async def test_transcribe_with_groq_whisper_posts_multipart_json():
     assert captured["data"]["model"] == "whisper-large-v3"
     assert captured["data"]["temperature"] == "0"
     assert captured["data"]["response_format"] == "verbose_json"
-    assert "صداع" in captured["data"]["prompt"]
+    assert "prompt" not in captured["data"]
+    assert "language" not in captured["data"]
 
 
 @pytest.mark.asyncio
