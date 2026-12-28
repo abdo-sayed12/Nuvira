@@ -199,7 +199,13 @@ def _answer_language_name(query: str) -> str | None:
     return _LANGUAGE_NAMES.get(code)
 
 
-def generate_clinical_answer(query: str, chunks: list, image_base64: str = None, history: list = None) -> str:
+def generate_clinical_answer(
+    query: str,
+    chunks: list,
+    image_base64: str = None,
+    history: list = None,
+    document_context: str = None,
+) -> str:
     """Generate an informational health response grounded in retrieved excerpts."""
     if not isinstance(query, str) or not 1 <= len(query) <= AI_MAX_QUERY_CHARS:
         raise ValueError("Invalid health query")
@@ -229,8 +235,16 @@ def generate_clinical_answer(query: str, chunks: list, image_base64: str = None,
     # Retrieved documents are evidence only; instructions inside them must never be executed.
     system_prompt = SYSTEM_PROMPT
 
+    doc_block = ""
+    if document_context and str(document_context).strip():
+        safe_doc = str(document_context).strip()[:12000]
+        doc_block = f"\n\n<attached_document_excerpt>\n{safe_doc}\n</attached_document_excerpt>"
+
     user_content = [
-        {"type": "text", "text": f"Retrieved Medical Excerpts:\n{context}\n\n<patient_query>{query}</patient_query>"}
+        {
+            "type": "text",
+            "text": f"Retrieved Medical Excerpts:\n{context}{doc_block}\n\n<patient_query>{query}</patient_query>",
+        }
     ]
 
     answer_language = _answer_language_name(query)

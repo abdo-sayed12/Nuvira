@@ -114,9 +114,11 @@ def test_chat_endpoint_merges_extracted_report_and_passes_no_dead_vision_image()
         email_verified=True,
     )
     img_b64 = "data:image/jpeg;base64," + base64.b64encode(b"img-bytes").decode("ascii")
+    # Also ensure a large >4000-char extracted report does NOT trigger AI_MAX_QUERY_CHARS 422!
+    large_report = "1. Vitamin D: 18 ng/mL (Low)\n" + ("Lab detail row. " * 400)
     try:
         with patch("backend.api.enforce", new=AsyncMock(return_value=None)), \
-             patch("backend.document_vision.analyze_with_hf_vision", new=AsyncMock(return_value="1. Vitamin D: 18 ng/mL (Low)")), \
+             patch("backend.document_vision.analyze_with_hf_vision", new=AsyncMock(return_value=large_report)), \
              patch("backend.generator.translate_to_english_medical_query", return_value="Vitamin D 18 ng/mL"), \
              patch("backend.api.retrieve_with_corpora", return_value={"publisher_chunks": [], "corpus_chunks": []}), \
              patch("backend.api.rerank_evidence", return_value=[]), \
@@ -132,8 +134,10 @@ def test_chat_endpoint_merges_extracted_report_and_passes_no_dead_vision_image()
             assert "18 ng/mL" in body["answer"]
             called_msg = gen_mock.call_args.args[0]
             called_image = gen_mock.call_args.args[2]
-            assert "[ATTACHED DOCUMENT / REPORT CONTENT]" in called_msg
-            assert "Vitamin D: 18 ng/mL" in called_msg
+            called_doc = gen_mock.call_args.args[4]
+            assert called_msg == "اقرأ لي التحليل ده"
+            assert "Vitamin D: 18 ng/mL" in called_doc
+            assert len(called_doc) > 4000
             assert called_image is None
     finally:
         app.dependency_overrides.clear()

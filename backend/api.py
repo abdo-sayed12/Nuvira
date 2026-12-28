@@ -725,13 +725,16 @@ async def chat_endpoint(
                     print("Error processing attached document:", file_err)
 
             final_file_base64 = None
-
-            # Merge extracted document/report content into the message
             final_message = query_request.message
-            if extracted_doc_text:
-                final_message += f"\n\n[ATTACHED DOCUMENT / REPORT CONTENT]:\n{extracted_doc_text}"
-            elif query_request.file_base64:
-                final_message += "\n\n[ATTACHED DOCUMENT]: A file was attached, but no readable text or visual values could be extracted from it."
+            doc_context_for_llm = extracted_doc_text
+            if not doc_context_for_llm and query_request.file_base64:
+                doc_context_for_llm = "A file was attached, but no readable text or visual values could be extracted from it."
+
+            retrieval_text = (
+                f"{final_message}\n\n{extracted_doc_text[:1200]}".strip()
+                if extracted_doc_text
+                else final_message
+            )
 
             clean_history = []
             if query_request.history and isinstance(query_request.history, list):
@@ -756,11 +759,11 @@ async def chat_endpoint(
                     except Exception:
                         continue
 
-            search_query_context = final_message
+            search_query_context = retrieval_text
             if len(clean_history) >= 2:
                 last_user = clean_history[-2]["content"]
                 last_asst = clean_history[-1]["content"]
-                search_query_context = f"Previous Context: {last_user} -> {last_asst}\n\nCurrent Topic: {final_message}"
+                search_query_context = f"Previous Context: {last_user} -> {last_asst}\n\nCurrent Topic: {retrieval_text}"
 
             # 2. Scope gate: Nuvira answers health-information questions only.
             scope = classify_scope(query_request.message)
@@ -811,7 +814,7 @@ async def chat_endpoint(
                 corpus_bundle = await asyncio.wait_for(
                     asyncio.to_thread(
                         retrieve_with_corpora,
-                        final_message,
+                        retrieval_text,
                         5,
                         user.user_id,
                         english_query,
@@ -863,7 +866,14 @@ async def chat_endpoint(
                 publisher_active = top_chunks if verified_source_dicts else []
                 active_chunks = publisher_active + list(corpus_chunks)
                 raw_answer = await asyncio.wait_for(
-                    asyncio.to_thread(generate_clinical_answer, final_message, active_chunks, final_file_base64, clean_history),
+                    asyncio.to_thread(
+                        generate_clinical_answer,
+                        final_message,
+                        active_chunks,
+                        final_file_base64,
+                        clean_history,
+                        doc_context_for_llm,
+                    ),
                     timeout=AI_PROVIDER_TIMEOUT_SECONDS,
                 )
                 cleaned_answer = strip_ungrounded_references(raw_answer)
@@ -945,7 +955,8 @@ async def chat_endpoint(
         
     except asyncio.TimeoutError:
         raise HTTPException(status_code=504, detail="The health information service timed out. Please try again.")
-    except ValueError:
+    except ValueError as err:
+        print("Chat 422 ValueError:", repr(err))
         raise HTTPException(status_code=422, detail="Invalid request")
     except Exception:
         raise HTTPException(status_code=503, detail="The health information service is temporarily unavailable")
