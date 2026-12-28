@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { api } from "../lib/api";
 
 /* ================================================================
    useSpeech
@@ -8,6 +9,60 @@ import { useEffect, useRef, useState } from "react";
    SpeechRecognition has been retired in favor of server-side
    Whisper transcription (`/api/transcribe`) inside ChatInputArea.
    ================================================================ */
+
+const splitTextForStreamingTts = (text: string): string[] => {
+  const normalized = text.trim();
+  if (!normalized) return [];
+  if (normalized.length <= 220) return [normalized];
+
+  const segments = normalized
+    .split(/(?<=[.!?؟\n])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const chunks: string[] = [];
+  let current = "";
+  let firstChunkDone = false;
+
+  const pushOversized = (part: string, limit: number) => {
+    let remaining = part;
+    while (remaining.length > limit) {
+      let cut = remaining.lastIndexOf(" ", limit);
+      if (cut < Math.floor(limit * 0.5)) cut = limit;
+      chunks.push(remaining.slice(0, cut).trim());
+      remaining = remaining.slice(cut).trim();
+    }
+    return remaining;
+  };
+
+  for (const segment of segments.length ? segments : [normalized]) {
+    const limit = firstChunkDone ? 450 : 180;
+    if (!current) {
+      if (segment.length > limit) {
+        current = pushOversized(segment, limit);
+        firstChunkDone = true;
+      } else {
+        current = segment;
+      }
+      continue;
+    }
+
+    if (`${current} ${segment}`.length <= limit) {
+      current = `${current} ${segment}`;
+    } else {
+      chunks.push(current);
+      firstChunkDone = true;
+      if (segment.length > 450) {
+        current = pushOversized(segment, 450);
+      } else {
+        current = segment;
+      }
+    }
+  }
+
+  if (current) chunks.push(current);
+  return chunks.filter(Boolean);
+};
 
 /* ----------------------------------------------------------------
    TTS SANITIZATION
@@ -213,6 +268,7 @@ export function useSpeech({
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const abortAudioQueueRef = useRef(false);
+  const ttsAbortControllerRef = useRef<AbortController | null>(null);
   const speakingIdRef = useRef<string | null>(null);
 
   const audioCacheRef = useRef<Map<string, string>>(new Map());
@@ -225,6 +281,7 @@ export function useSpeech({
     return () => {
       window.speechSynthesis.cancel();
       abortAudioQueueRef.current = true;
+      ttsAbortControllerRef.current?.abort();
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
@@ -255,10 +312,61 @@ export function useSpeech({
      PROFESSIONAL TTS
      ============================================================== */
 
+  async function fetchChunkAudioUrl(
+    chunkText: string,
+    signal: AbortSignal
+  ): Promise<string> {
+    const cacheKey = `${lang}:${chunkText}`;
+    const existing = audioCacheRef.current.get(cacheKey);
+    if (existing) return existing;
+
+    const audioBlob = await api.ttsAudio(chunkText, lang, signal);
+    if (!audioBlob) throw new Error("Empty backend TTS audio");
+
+    const audioUrl = URL.createObjectURL(audioBlob);
+    if (audioCacheRef.current.size > 24) {
+      audioCacheRef.current.forEach((url) => URL.revokeObjectURL(url));
+      audioCacheRef.current.clear();
+    }
+    audioCacheRef.current.set(cacheKey, audioUrl);
+    return audioUrl;
+  }
+
+  function playAudioUrl(url: string, signal: AbortSignal): Promise<void> {
+    return new Promise((resolve, reject) => {
+      if (signal.aborted) {
+        resolve();
+        return;
+      }
+      const audio = new Audio(url);
+      audioRef.current = audio;
+      const cleanup = () => signal.removeEventListener("abort", onAbort);
+      const onAbort = () => {
+        cleanup();
+        audio.pause();
+        resolve();
+      };
+      signal.addEventListener("abort", onAbort, { once: true });
+      audio.onended = () => {
+        cleanup();
+        resolve();
+      };
+      audio.onerror = () => {
+        cleanup();
+        reject(new Error("Audio playback failed"));
+      };
+      audio.play().catch((err) => {
+        cleanup();
+        reject(err);
+      });
+    });
+  }
+
   async function toggleSpeech(id: string, text: string) {
     if (speakingId === id) {
       window.speechSynthesis.cancel();
       abortAudioQueueRef.current = true;
+      ttsAbortControllerRef.current?.abort();
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.currentTime = 0;
@@ -270,11 +378,12 @@ export function useSpeech({
 
     window.speechSynthesis.cancel();
     abortAudioQueueRef.current = true;
+    ttsAbortControllerRef.current?.abort();
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
     }
-    
+
     setSpeakingId(id);
     speakingIdRef.current = id;
 
@@ -288,54 +397,36 @@ export function useSpeech({
     }
 
     abortAudioQueueRef.current = false;
+    const controller = new AbortController();
+    ttsAbortControllerRef.current = controller;
 
-    const cachedUrl = audioCacheRef.current.get(cleanText);
-    if (cachedUrl) {
-      const cachedAudio = new Audio(cachedUrl);
-      audioRef.current = cachedAudio;
-      cachedAudio.onended = () => {
-        setSpeakingId(null);
-        speakingIdRef.current = null;
-      };
-      await cachedAudio.play();
-      return;
-    }
-
+    const chunks = splitTextForStreamingTts(cleanText);
     try {
-      const response = await fetch("/api/tts", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: cleanText, lang }),
-      });
+      let nextPromise = fetchChunkAudioUrl(chunks[0], controller.signal);
 
-      if (response.status === 204 || !response.ok) throw new Error("Backend TTS failed");
+      for (let i = 0; i < chunks.length; i++) {
+        const audioUrl = await nextPromise;
+        if (abortAudioQueueRef.current || speakingIdRef.current !== id) return;
 
-      const audioBlob = await response.blob();
-      if (!audioBlob.size) throw new Error("Empty audio");
-      if (abortAudioQueueRef.current || speakingIdRef.current !== id) return;
+        // Pre-fetch the next sentence block while this clip plays for gapless audio.
+        if (i + 1 < chunks.length) {
+          nextPromise = fetchChunkAudioUrl(chunks[i + 1], controller.signal);
+          nextPromise.catch(() => {});
+        }
 
-      const audioUrl = URL.createObjectURL(audioBlob);
-      if (audioCacheRef.current.size > 12) {
-        audioCacheRef.current.forEach((url) => URL.revokeObjectURL(url));
-        audioCacheRef.current.clear();
+        await playAudioUrl(audioUrl, controller.signal);
+        if (abortAudioQueueRef.current || speakingIdRef.current !== id) return;
       }
-      audioCacheRef.current.set(cleanText, audioUrl);
-      const audio = new Audio(audioUrl);
-      audioRef.current = audio;
 
-      audio.onended = () => {
+      if (speakingIdRef.current === id) {
         setSpeakingId(null);
         speakingIdRef.current = null;
-      };
-
-      audio.onerror = () => {
-        setSpeakingId(null);
-        speakingIdRef.current = null;
-      };
-
-      await audio.play();
+      }
       return;
     } catch (e) {
+      if (controller.signal.aborted || abortAudioQueueRef.current || speakingIdRef.current !== id) {
+        return;
+      }
       console.warn("Backend TTS failed, falling back to browser speech synthesis", e);
     }
 
@@ -430,6 +521,7 @@ export function useSpeech({
   function resetSpeech() {
     window.speechSynthesis.cancel();
     abortAudioQueueRef.current = true;
+    ttsAbortControllerRef.current?.abort();
     if (audioRef.current) {
       audioRef.current.pause();
       audioRef.current.currentTime = 0;
