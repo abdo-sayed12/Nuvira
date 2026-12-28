@@ -110,11 +110,14 @@ async def test_transcribe_with_groq_whisper_posts_multipart_json():
     captured = {}
 
     class FakeResp:
+        def __init__(self, json_data):
+            self._json = json_data
+
         def raise_for_status(self):
             return None
 
         def json(self):
-            return {"text": "ألم في الصدر"}
+            return self._json
 
     class FakeAsyncClient:
         def __init__(self, *args, **kwargs):
@@ -130,16 +133,56 @@ async def test_transcribe_with_groq_whisper_posts_multipart_json():
             captured["url"] = url
             captured["headers"] = headers
             captured["data"] = data
-            return FakeResp()
+            return FakeResp(
+                {
+                    "text": "عندي اصدقاء في دماغي وواجع في عيني وقلم في بطني",
+                    "segments": [{"no_speech_prob": 0.05, "avg_logprob": -0.25}],
+                }
+            )
 
     with patch.dict(os.environ, {"GROQ_API_KEY": "gsk_test_key"}), \
          patch("backend.stt.httpx.AsyncClient", FakeAsyncClient):
         result = await transcribe_with_groq_whisper(b"RIFFdemo", filename="voice.webm", content_type="audio/webm")
 
-    assert result == "ألم في الصدر"
+    assert result == "عندي صداع في دماغي ووجع في عيني وألم في بطني"
     assert captured["url"] == "https://api.groq.com/openai/v1/audio/transcriptions"
     assert captured["headers"] == {"Authorization": "Bearer gsk_test_key"}
-    assert captured["data"]["model"] == "whisper-large-v3-turbo"
+    assert captured["data"]["model"] == "whisper-large-v3"
+    assert captured["data"]["temperature"] == "0"
+    assert captured["data"]["response_format"] == "verbose_json"
+    assert "صداع" in captured["data"]["prompt"]
+
+
+@pytest.mark.asyncio
+async def test_transcribe_with_groq_whisper_drops_silence_hallucinations():
+    class FakeResp:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {
+                "text": "ترجمة نانسي قنقر",
+                "segments": [{"no_speech_prob": 0.85, "avg_logprob": -0.82}],
+            }
+
+    class FakeAsyncClient:
+        def __init__(self, *args, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return False
+
+        async def post(self, *args, **kwargs):
+            return FakeResp()
+
+    with patch.dict(os.environ, {"GROQ_API_KEY": "gsk_test_key"}), \
+         patch("backend.stt.httpx.AsyncClient", FakeAsyncClient):
+        result = await transcribe_with_groq_whisper(b"RIFFdemo")
+
+    assert result == ""
 
 
 @pytest.mark.asyncio

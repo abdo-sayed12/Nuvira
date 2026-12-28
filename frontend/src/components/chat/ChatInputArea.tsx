@@ -152,7 +152,19 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
 
     try {
       setError(undefined);
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: {
+            echoCancellation: true,
+            noiseSuppression: true,
+            autoGainControl: true,
+            channelCount: 1,
+          },
+        });
+      } catch {
+        stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      }
       mediaStreamRef.current = stream;
       chunksRef.current = [];
       shouldTranscribeRef.current = false;
@@ -160,10 +172,10 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
       const mimeType = preferredAudioMimeType();
       let recorder: MediaRecorder;
       try {
-        // 32 kbps Opus/AAC keeps voice payloads compact (<50 KB) for near-instant uploads.
+        // 96 kbps mono preserves consonant clarity (ص/ق/ع) while remaining tiny (~12 KB/s).
         const options: MediaRecorderOptions = mimeType
-          ? { mimeType, audioBitsPerSecond: 32000 }
-          : { audioBitsPerSecond: 32000 };
+          ? { mimeType, audioBitsPerSecond: 96000 }
+          : { audioBitsPerSecond: 96000 };
         recorder = new MediaRecorder(stream, options);
       } catch {
         recorder = mimeType
