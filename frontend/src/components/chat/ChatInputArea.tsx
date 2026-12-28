@@ -1,70 +1,110 @@
 import React, { useState, useRef, useEffect } from "react";
-import { CornerDownLeft, Mic, Send, Square, Paperclip, X, FileText, Image as ImageIcon } from "lucide-react";
+import { CornerDownLeft, Mic, Square, Paperclip, X, FileText, Loader2 } from "lucide-react";
 import { LiquidButton } from "../LiquidButton";
+import { api } from "../../lib/api";
 
 import type { useChat } from "../../hooks/useChat";
 import type { useSpeech } from "../../hooks/useSpeech";
-
-// We assume api.ts has been updated to export api.transcribe if it was missing, 
-// wait I didn't add api.transcribe to api.ts, I should do that. I'll import API_BASE from somewhere or just fetch.
-import { supabase } from "../../auth/lib/supabase";
-const API_BASE = (import.meta as any).env.VITE_API_BASE_URL ?? "/api";
 
 interface ChatInputAreaProps {
   chat: ReturnType<typeof useChat>;
   speech: ReturnType<typeof useSpeech>;
 }
 
+function preferredAudioMimeType(): string {
+  if (typeof MediaRecorder === "undefined") return "";
+  for (const candidate of [
+    "audio/webm;codecs=opus",
+    "audio/webm",
+    "audio/mp4",
+    "audio/ogg;codecs=opus",
+  ]) {
+    if (MediaRecorder.isTypeSupported(candidate)) {
+      return candidate;
+    }
+  }
+  return "";
+}
+
+function extensionForMime(mime: string): string {
+  const lower = (mime || "").toLowerCase();
+  if (lower.includes("mp4") || lower.includes("m4a")) return "m4a";
+  if (lower.includes("ogg")) return "ogg";
+  if (lower.includes("wav")) return "wav";
+  return "webm";
+}
+
 export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
-  const { draft, setDraft, loading, submit, send, stopGenerating, t } = chat;
-  const { handleInput, handleKeyDown } = speech; // We bypass speech's native listening
+  const { draft, setDraft, loading, send, stopGenerating, setError, lang, t } = chat;
+  const { handleInput, handleKeyDown } = speech;
+  const isRtl = lang === "ar";
 
   // Attachment state
   const [attachedFile, setAttachedFile] = useState<File | null>(null);
   const [filePreview, setFilePreview] = useState<string | null>(null);
-  
-  // Audio state
-  const [isRecording, setIsRecording] = useState(false);
-  const [recordingTime, setRecordingTime] = useState(0);
 
+  // Audio recording & Whisper transcription state
+  const [isRecording, setIsRecording] = useState(false);
+  const [isTranscribing, setIsTranscribing] = useState(false);
+  const [recordingTime, setRecordingTime] = useState(0);
   const [audioLevel, setAudioLevel] = useState(0);
-  
+
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
   const audioContextRef = useRef<AudioContext | null>(null);
   const analyserRef = useRef<AnalyserNode | null>(null);
-  const animationFrameRef = useRef<number | null>(null);
+  const levelIntervalRef = useRef<number | null>(null);
   const timerRef = useRef<number | null>(null);
   const chunksRef = useRef<Blob[]>([]);
+  const shouldTranscribeRef = useRef<boolean>(false);
 
-  const speechRecognitionRef = useRef<any>(null);
-  const speechBufferRef = useRef<string>("");
+  const stopAudioHardware = () => {
+    if (timerRef.current) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    if (levelIntervalRef.current) {
+      clearInterval(levelIntervalRef.current);
+      levelIntervalRef.current = null;
+    }
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((track) => track.stop());
+      mediaStreamRef.current = null;
+    }
+    if (audioContextRef.current) {
+      audioContextRef.current.close().catch(() => {});
+      audioContextRef.current = null;
+    }
+    analyserRef.current = null;
+    setAudioLevel(0);
+  };
 
-  // Cleanup
   useEffect(() => {
     return () => {
-      if (filePreview && attachedFile?.type.startsWith('image/')) {
+      if (filePreview && attachedFile?.type.startsWith("image/")) {
         URL.revokeObjectURL(filePreview);
       }
-      if (speechRecognitionRef.current) {
-        try { speechRecognitionRef.current.stop(); } catch(e){}
+      shouldTranscribeRef.current = false;
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+        try {
+          mediaRecorderRef.current.stop();
+        } catch {}
       }
-      if (timerRef.current) clearInterval(timerRef.current);
-      if (animationFrameRef.current) clearInterval(animationFrameRef.current);
+      stopAudioHardware();
     };
   }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    
-    // Only accept PDF and images
+
     if (!file.type.startsWith("image/") && file.type !== "application/pdf") {
-      alert("Please upload a PDF or an Image.");
+      setError(isRtl ? "يرجى إرفاق ملف PDF أو صورة فقط." : "Please upload a PDF or an Image.");
       return;
     }
-    
+
     if (file.size > 5 * 1024 * 1024) {
-      alert("File size must be under 5MB.");
+      setError(isRtl ? "يجب ألا يتجاوز حجم الملف 5 ميجابايت." : "File size must be under 5MB.");
       return;
     }
 
@@ -72,13 +112,13 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
     if (file.type.startsWith("image/")) {
       setFilePreview(URL.createObjectURL(file));
     } else {
-      setFilePreview(null); // PDF preview uses an icon
+      setFilePreview(null);
     }
   };
 
   const clearAttachment = () => {
     setAttachedFile(null);
-    if (filePreview && attachedFile?.type.startsWith('image/')) {
+    if (filePreview && attachedFile?.type.startsWith("image/")) {
       URL.revokeObjectURL(filePreview);
     }
     setFilePreview(null);
@@ -86,8 +126,8 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
 
   const handleCustomSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading || (!draft.trim() && !attachedFile)) return;
-    
+    if (loading || isTranscribing || (!draft.trim() && !attachedFile)) return;
+
     let base64File: string | undefined = undefined;
     if (attachedFile) {
       base64File = await new Promise((resolve, reject) => {
@@ -102,82 +142,128 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
     await send(draft, undefined, base64File);
   };
 
-  const [speechLanguage, setSpeechLanguage] = useState(
-    document.documentElement.dir === 'rtl' ? 'ar-EG' : 'en-US'
-  );
+  const startRecording = async () => {
+    if (isRecording || isTranscribing || loading) return;
 
-  const startRecording = () => {
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === "undefined") {
+      setError(isRtl ? "تسجيل الصوت غير مدعوم في هذا المتصفح." : "Audio recording is not supported in this browser.");
+      return;
+    }
+
     try {
-      const SpeechRecognition = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        alert("Your browser does not support Speech Recognition.");
-        return;
-      }
-      
-      const recognition = new SpeechRecognition();
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.lang = speechLanguage;
+      setError(undefined);
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+      chunksRef.current = [];
+      shouldTranscribeRef.current = false;
 
-      let currentDraft = draft.trim();
-      if (currentDraft.length > 0) currentDraft += " ";
+      const mimeType = preferredAudioMimeType();
+      const recorder = mimeType
+        ? new MediaRecorder(stream, { mimeType })
+        : new MediaRecorder(stream);
+      mediaRecorderRef.current = recorder;
 
-      recognition.onresult = (event: any) => {
-        let interimTranscript = "";
-        let finalSegment = "";
-        
-        for (let i = event.resultIndex; i < event.results.length; ++i) {
-          if (event.results[i].isFinal) {
-            finalSegment += event.results[i][0].transcript;
-          } else {
-            interimTranscript += event.results[i][0].transcript;
-          }
+      recorder.ondataavailable = (event: BlobEvent) => {
+        if (event.data && event.data.size > 0) {
+          chunksRef.current.push(event.data);
         }
-        
-        currentDraft += finalSegment;
-        setDraft(currentDraft + interimTranscript);
       };
 
-      recognition.onerror = (e: any) => {
-        console.error("Speech error", e);
-      };
-      
-      recognition.onend = () => {
-        stopAndTranscribe();
+      recorder.onstop = async () => {
+        const shouldTranscribe = shouldTranscribeRef.current;
+        const activeMime = recorder.mimeType || mimeType || "audio/webm";
+        const recordedChunks = [...chunksRef.current];
+        chunksRef.current = [];
+        stopAudioHardware();
+        setIsRecording(false);
+
+        if (!shouldTranscribe) return;
+
+        const audioBlob = new Blob(recordedChunks, { type: activeMime });
+        if (audioBlob.size < 512) {
+          setError(isRtl ? "التسجيل قصير جداً، يرجى المحاولة مرة أخرى." : "Recording was too short. Please try again.");
+          return;
+        }
+
+        setIsTranscribing(true);
+        try {
+          const ext = extensionForMime(activeMime);
+          const result = await api.transcribe(audioBlob, `recording.${ext}`);
+          const spokenText = (result.text || "").trim();
+          if (spokenText) {
+            setDraft(draft.trim() ? `${draft.trim()} ${spokenText}` : spokenText);
+          } else {
+            setError(isRtl ? "لم يتم التعرف على كلام واضح في التسجيل." : "No clear speech was detected in the recording.");
+          }
+        } catch (err) {
+          setError(
+            err instanceof Error
+              ? err.message
+              : isRtl
+                ? "تعذر تحويل الصوت إلى نص الآن."
+                : "Could not transcribe audio right now."
+          );
+        } finally {
+          setIsTranscribing(false);
+        }
       };
 
-      recognition.start();
-      speechRecognitionRef.current = recognition;
+      // Live microphone waveform levels via Web Audio AnalyserNode
+      const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+      if (AudioCtx) {
+        const audioCtx = new AudioCtx();
+        const source = audioCtx.createMediaStreamSource(stream);
+        const analyser = audioCtx.createAnalyser();
+        analyser.fftSize = 64;
+        source.connect(analyser);
+        audioContextRef.current = audioCtx;
+        analyserRef.current = analyser;
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+
+        levelIntervalRef.current = window.setInterval(() => {
+          if (!analyserRef.current) return;
+          analyserRef.current.getByteFrequencyData(dataArray);
+          const avg = dataArray.reduce((sum, val) => sum + val, 0) / dataArray.length;
+          setAudioLevel(Math.min(255, Math.round(avg * 2.2)));
+        }, 80);
+      }
+
+      recorder.start(250);
       setIsRecording(true);
       setRecordingTime(0);
 
       timerRef.current = window.setInterval(() => {
         setRecordingTime((prev) => prev + 1);
       }, 1000);
-      
-      animationFrameRef.current = window.setInterval(() => {
-        setAudioLevel(Math.random() * 255);
-      }, 100);
-
-    } catch (err) {
-      alert("Microphone access denied or unavailable.");
+    } catch {
+      stopAudioHardware();
+      setIsRecording(false);
+      setError(
+        isRtl
+          ? "تعذر الوصول إلى الميكروفون. تأكد من منح الصلاحية في المتصفح."
+          : "Microphone access denied or unavailable."
+      );
     }
   };
 
   const stopAndTranscribe = () => {
-    if (speechRecognitionRef.current) {
-      try {
-        speechRecognitionRef.current.stop();
-      } catch (e) {}
+    if (!mediaRecorderRef.current || mediaRecorderRef.current.state === "inactive") {
+      setIsRecording(false);
+      stopAudioHardware();
+      return;
     }
-    setIsRecording(false);
-    if (timerRef.current) clearInterval(timerRef.current);
-    if (animationFrameRef.current) clearInterval(animationFrameRef.current);
-    setAudioLevel(0);
+    shouldTranscribeRef.current = true;
+    mediaRecorderRef.current.stop();
   };
 
   const cancelRecording = () => {
-    stopAndTranscribe();
+    shouldTranscribeRef.current = false;
+    if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+      mediaRecorderRef.current.stop();
+    } else {
+      stopAudioHardware();
+      setIsRecording(false);
+    }
   };
 
   return (
@@ -201,7 +287,7 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
         {/* ATTACHMENT THUMBNAIL */}
         {attachedFile && (
           <div className="flex items-center gap-2 mb-2 p-2 rounded-lg bg-slate-800/60 border border-slate-700/50 max-w-fit shadow-md">
-            {attachedFile.type.startsWith('image/') && filePreview ? (
+            {attachedFile.type.startsWith("image/") && filePreview ? (
               <img src={filePreview} alt="Preview" className="w-10 h-10 object-cover rounded-md" />
             ) : (
               <div className="w-10 h-10 flex items-center justify-center bg-slate-700/50 rounded-md">
@@ -218,16 +304,17 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
           </div>
         )}
 
-        {/* RECORDING OVERLAY OR NORMAL INPUT */}
+        {/* RECORDING / TRANSCRIBING OVERLAY OR NORMAL INPUT */}
         {isRecording ? (
-          <div className="relative flex items-center justify-between gap-3 shadow-lg"
+          <div
+            className="relative flex items-center justify-between gap-3 shadow-lg"
             style={{
               minHeight: "48px",
               padding: "6px 16px",
               borderRadius: "20px",
               background: "rgba(15, 23, 42, 0.8)",
               border: "1px solid rgba(239, 68, 68, 0.4)",
-              backdropFilter: "blur(16px)"
+              backdropFilter: "blur(16px)",
             }}
           >
             <div className="flex items-center gap-3">
@@ -236,22 +323,47 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
                 {Math.floor(recordingTime / 60)}:{(recordingTime % 60).toString().padStart(2, "0")}
               </span>
             </div>
-            
+
             <div className="flex-1 flex items-center justify-center gap-1 overflow-hidden h-[30px] px-4">
               {[...Array(15)].map((_, i) => (
-                <div key={i} className="w-1 bg-red-400/80 rounded-full transition-all duration-75"
-                     style={{ height: `${Math.max(4, (audioLevel / 255) * 24 * (1 - Math.abs(i - 7) / 7))}px` }} />
+                <div
+                  key={i}
+                  className="w-1 bg-red-400/80 rounded-full transition-all duration-75"
+                  style={{ height: `${Math.max(4, (audioLevel / 255) * 24 * (1 - Math.abs(i - 7) / 7))}px` }}
+                />
               ))}
             </div>
-            
+
             <div className="flex items-center gap-2">
               <button type="button" onClick={cancelRecording} className="text-slate-400 hover:text-white px-2 py-1 text-sm font-medium transition-colors">
-                Cancel
+                {isRtl ? "إلغاء" : "Cancel"}
               </button>
-              <button type="button" onClick={stopAndTranscribe} className="bg-red-500 hover:bg-red-600 text-white rounded-full p-2 flex items-center justify-center transition-colors shadow-md">
+              <button
+                type="button"
+                onClick={stopAndTranscribe}
+                className="bg-red-500 hover:bg-red-600 text-white rounded-full p-2 flex items-center justify-center transition-colors shadow-md"
+                title={isRtl ? "إيقاف وتحويل الصوت" : "Stop and transcribe"}
+              >
                 <Square size={16} fill="currentColor" />
               </button>
             </div>
+          </div>
+        ) : isTranscribing ? (
+          <div
+            className="relative flex items-center justify-center gap-3 shadow-lg"
+            style={{
+              minHeight: "48px",
+              padding: "6px 16px",
+              borderRadius: "20px",
+              background: "rgba(15, 23, 42, 0.8)",
+              border: "1px solid rgba(45, 212, 191, 0.4)",
+              backdropFilter: "blur(16px)",
+            }}
+          >
+            <Loader2 size={18} className="animate-spin text-teal-400" />
+            <span className="text-sm font-medium text-teal-200">
+              {isRtl ? "جاري تحويل الصوت إلى نص عبر Whisper..." : "Transcribing speech with Whisper..."}
+            </span>
           </div>
         ) : (
           <form
@@ -263,11 +375,12 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
               borderRadius: "20px",
               background: "rgba(15, 23, 42, 0.65)",
               border: "1px solid rgba(16, 185, 129, 0.28)",
-              backdropFilter: "blur(16px)"
+              backdropFilter: "blur(16px)",
             }}
           >
             {/* ATTACH BUTTON */}
-            <label className="relative flex shrink-0 items-center justify-center transition-all duration-300 rounded-full bg-transparent text-slate-400 hover:bg-slate-700/50 hover:text-teal-400 cursor-pointer"
+            <label
+              className="relative flex shrink-0 items-center justify-center transition-all duration-300 rounded-full bg-transparent text-slate-400 hover:bg-slate-700/50 hover:text-teal-400 cursor-pointer"
               style={{ width: "36px", height: "36px", marginBottom: "1px" }}
               title="Attach PDF or Image"
             >
@@ -288,31 +401,18 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
               dir="auto"
             />
 
-            {/* LANGUAGE SELECTOR & MICROPHONE */}
+            {/* MICROPHONE (Whisper STT) */}
             {!draft.trim() && !loading && !attachedFile && (
-              <div className="flex items-center gap-1">
-                <select
-                  value={speechLanguage}
-                  onChange={(e) => setSpeechLanguage(e.target.value)}
-                  className="bg-transparent text-slate-400 text-[10px] outline-none cursor-pointer border border-slate-700/50 rounded px-1 py-1 hover:text-teal-400"
-                  title="Speech Language"
-                >
-                  <option value="ar-EG">🇪🇬 AR</option>
-                  <option value="en-US">🇺🇸 EN</option>
-                  <option value="fr-FR">🇫🇷 FR</option>
-                  <option value="es-ES">🇪🇸 ES</option>
-                  <option value="zh-CN">🇨🇳 ZH</option>
-                </select>
-                <button
-                  type="button"
-                  onClick={startRecording}
-                  className="relative flex shrink-0 items-center justify-center transition-all duration-300 rounded-full bg-transparent text-teal-500 hover:bg-teal-500/10 hover:text-teal-400"
-                  style={{ width: "32px", height: "32px", marginBottom: "1px" }}
-                  title="Use Microphone"
-                >
-                  <Mic size={18} className="relative z-10" />
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => void startRecording()}
+                className="relative flex shrink-0 items-center justify-center transition-all duration-300 rounded-full bg-transparent text-teal-500 hover:bg-teal-500/10 hover:text-teal-400"
+                style={{ width: "34px", height: "34px", marginBottom: "1px" }}
+                title={isRtl ? "التحدث عبر Whisper" : "Speak with Whisper"}
+                aria-label={isRtl ? "التحدث عبر Whisper" : "Speak with Whisper"}
+              >
+                <Mic size={18} className="relative z-10" />
+              </button>
             )}
 
             {/* SEND / STOP */}
@@ -320,7 +420,10 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
               <LiquidButton
                 variant="destructive"
                 size="icon"
-                onClick={(e) => { e.preventDefault(); stopGenerating(); }}
+                onClick={(e: React.MouseEvent) => {
+                  e.preventDefault();
+                  stopGenerating();
+                }}
                 className="mb-[1px] shrink-0 bg-red-500/20 text-red-400 shadow-md"
                 aria-label="Stop Generating"
               >
@@ -331,7 +434,7 @@ export function ChatInputArea({ chat, speech }: ChatInputAreaProps) {
                 type="submit"
                 variant="primary"
                 size="icon"
-                disabled={loading || isRecording}
+                disabled={loading || isRecording || isTranscribing}
                 className="mb-[1px] shrink-0 shadow-md"
                 aria-label="Send question"
               >

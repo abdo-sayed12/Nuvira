@@ -3,50 +3,11 @@ import { useEffect, useRef, useState } from "react";
 /* ================================================================
    useSpeech
    ----------------------------------------------------------------
-   Owns every Web Speech API concern for the chat page:
-
-     - Speech-to-text (microphone dictation into the draft field)
-     - Text-to-speech ("read aloud" on assistant messages)
-     - Text sanitization before it is spoken (strip markdown, URLs,
-       emoji, etc. — the on-screen message itself is never touched)
-     - Voice + language selection for both directions
-
-   Nothing here knows about chat sessions, sending messages, or
-   local storage — that lives in `useChat.ts`. The two hooks are
-   composed together by the `ChatPage` orchestrator.
+   Owns text-to-speech ("read aloud" on assistant messages) and
+   chat-input keyboard/draft helpers. Browser Web Speech API
+   SpeechRecognition has been retired in favor of server-side
+   Whisper transcription (`/api/transcribe`) inside ChatInputArea.
    ================================================================ */
-
-/* ----------------------------------------------------------------
-   MICROPHONE LANGUAGE
-   ---------------------------------------------------------------- */
-
-const getSmartMicLang = () => {
-  try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    const osLangs = navigator.languages || [navigator.language || "en-US"];
-
-    const middleEast = [
-      "Africa/Cairo",
-      "Asia/Riyadh",
-      "Asia/Dubai",
-      "Asia/Amman",
-      "Asia/Baghdad",
-      "Asia/Damascus",
-      "Asia/Jerusalem",
-    ];
-
-    if (
-      middleEast.includes(tz) ||
-      osLangs.some((l) => l.toLowerCase().startsWith("ar"))
-    ) {
-      return "ar-EG";
-    }
-
-    return osLangs[0] || "en-US";
-  } catch (e) {
-    return "ar-EG";
-  }
-};
 
 /* ----------------------------------------------------------------
    TTS SANITIZATION
@@ -248,17 +209,13 @@ export function useSpeech({
   setError,
   onSubmit,
 }: UseSpeechParams) {
-  const [isListening, setIsListening] = useState(false);
   const [speakingId, setSpeakingId] = useState<string | null>(null);
 
-  const recognitionRef = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const abortAudioQueueRef = useRef(false);
   const speakingIdRef = useRef<string | null>(null);
-  
+
   const audioCacheRef = useRef<Map<string, string>>(new Map());
-  const baseTextRef = useRef("");
-  const userEditedRef = useRef(false);
 
   /* ==============================================================
      CLEANUP ON UNMOUNT
@@ -274,116 +231,23 @@ export function useSpeech({
       }
       audioCacheRef.current.forEach((url) => URL.revokeObjectURL(url));
       audioCacheRef.current.clear();
-
-      if (recognitionRef.current) {
-        try {
-          recognitionRef.current.stop();
-        } catch {}
-      }
     };
   }, []);
 
   /* ==============================================================
-     MICROPHONE
-     ============================================================== */
-
-  const toggleListening = () => {
-    if (isListening) {
-      userEditedRef.current = true;
-      recognitionRef.current?.stop();
-      return;
-    }
-
-    const SpeechRecognition =
-      (window as any).SpeechRecognition ||
-      (window as any).webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-      setError("Voice not supported.");
-      return;
-    }
-
-    const recognition = new SpeechRecognition();
-    recognitionRef.current = recognition;
-
-    recognition.lang = getSmartMicLang();
-    recognition.continuous = true;
-    recognition.interimResults = true;
-
-    recognition.onstart = () => {
-      setIsListening(true);
-      userEditedRef.current = false;
-      baseTextRef.current = draft;
-
-      if (
-        baseTextRef.current.trim().length > 0 &&
-        !baseTextRef.current.endsWith(" ")
-      ) {
-        baseTextRef.current += " ";
-      }
-    };
-
-    recognition.onresult = (event: any) => {
-      if (userEditedRef.current) {
-        return;
-      }
-
-      let interimTranscript = "";
-      let finalTranscript = "";
-
-      for (let i = event.resultIndex; i < event.results.length; ++i) {
-        if (event.results[i].isFinal) {
-          finalTranscript += event.results[i][0].transcript;
-        } else {
-          interimTranscript += event.results[i][0].transcript;
-        }
-      }
-
-      if (finalTranscript) {
-        baseTextRef.current += finalTranscript + " ";
-      }
-
-      setDraft(baseTextRef.current + interimTranscript);
-    };
-
-    recognition.onerror = () => setIsListening(false);
-    recognition.onend = () => setIsListening(false);
-
-    recognition.start();
-  };
-
-  /* ==============================================================
-     INPUT (dictation-aware)
+     INPUT HELPERS
      ============================================================== */
 
   const handleInput = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setDraft(e.target.value);
-
-    if (isListening && !userEditedRef.current) {
-      userEditedRef.current = true;
-      recognitionRef.current?.stop();
-    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (
-      isListening &&
-      (e.key === "Backspace" || e.key === "Delete") &&
-      !userEditedRef.current
-    ) {
-      userEditedRef.current = true;
-      recognitionRef.current?.stop();
-    }
-
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-
-      if (isListening) {
-        userEditedRef.current = true;
-        recognitionRef.current?.stop();
+      if (draft.trim()) {
+        onSubmit();
       }
-
-      onSubmit();
     }
   };
 
@@ -575,9 +439,7 @@ export function useSpeech({
   }
 
   return {
-    isListening,
     speakingId,
-    toggleListening,
     toggleSpeech,
     handleInput,
     handleKeyDown,
